@@ -2027,6 +2027,42 @@
   const API = DEFAULT_API;
   const live = Boolean(inTelegram && tg.initData);
 
+  // One event per visible main document, not per poll, tab switch or foreground event.
+  // Telegram may retain a closed WebView: a foreground transition alone proves no new open.
+  const HOME_VISIT = (() => {
+    let id = null, sent = false, busy = false, attempts = 0;
+    try {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      id = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    } catch (_) { /* No secure randomness: omit analytics rather than invent duplicate IDs. */ }
+    async function send() {
+      if (!live || !id || sent || busy || document.hidden || attempts >= 3) return;
+      busy = true;
+      attempts += 1;
+      let retry = true;
+      try {
+        const response = await fetch(API.replace(/\/$/, "") + "/api/visits/home", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ initData: tg.initData, visit_id: id }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (response.ok) {
+          const data = await response.json();
+          sent = data.ok === true;
+        } else if (response.status >= 400 && response.status < 500 && response.status !== 429) {
+          retry = false;
+          attempts = 3;
+        }
+      } catch (_) { /* Analytics never interrupts gameplay. Retries keep this document's ID. */ }
+      finally {
+        busy = false;
+        if (!sent && retry && attempts < 3) setTimeout(send, attempts * 2000);
+      }
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) send(); });
+    return { start: send };
+  })();
+
   // Signed personal progress: the bot keeps all balances and only the page renders them.
   const PROGRESS = (() => {
     const loading = $("progress-loading"), offline = $("progress-offline"), content = $("progress-content");
@@ -3296,6 +3332,7 @@
   if (location.hash === "#battlepass") showTab("battlepass");
   if (location.hash === "#invite") shareReferral();
   if (roll) replay(roll[1]);
+  HOME_VISIT.start();
   LIVE.start();
 </script>
 <script src="battle-pass.js?v=0220"></script>
