@@ -678,56 +678,219 @@ const store = {
 };
 
 // ---------- sound: a barely audible generated tune and soft effects, one switch for both ----------
+// The original soft tune is replaced by our own 140 BPM industrial-metal arrangement.
+// Synthesized locally: no borrowed recordings, extra downloads or changes to replay physics.
 const AUDIO = (() => {
-  let ctx = null, music = null, sfx = null, timer = null, beat = 0, lastHit = 0;
+  let ctx = null, music = null, sfx = null, guitar = null, master = null, noiseBuffer = null;
+  let timer = null, next = 0, step = 0, activated = false, pageAway = false, waking = false;
   let on = store.get("cb_sound", "1") !== "0";
-  const NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];     // C major pentatonic
-  function tone(bus, freq, at, dur, gain, type = "sine", to = null) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, at);
-    if (to) o.frequency.exponentialRampToValueAtTime(to, at + dur);
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.linearRampToValueAtTime(gain, at + Math.min(0.4, dur * 0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    o.connect(g); g.connect(bus); o.start(at); o.stop(at + dur + 0.05);
+  const voices = new Set(), lastEffect = new Map();
+  const STEP = 60 / 140 / 4, LOOKAHEAD = .14, MAX_VOICES = 48;
+  // Original four-bar, syncopated riff: -1 is a deliberate palm-muted rest.
+  const RIFFS = [
+    [0, -1, 0, 0, -1, 7, 0, -1, 0, 0, 3, -1, 0, 7, 3, -1],
+    [0, 0, -1, 0, 7, -1, 0, 0, -1, 3, 0, -1, 10, 7, 3, -1],
+    [0, -1, 0, 7, -1, 0, 3, -1, 0, 0, -1, 7, 3, -1, 0, 0],
+    [0, 0, -1, 3, 0, -1, 7, -1, 0, 3, 7, 10, -1, 7, 3, 0],
+  ];
+  function curve(drive, ceiling = 1) {
+    const data = new Float32Array(2049);
+    for (let i = 0; i < data.length; i++) data[i] = Math.tanh((i / 1024 - 1) * drive) * ceiling;
+    return data;
   }
-  function tick() {
-    if (!ctx || ctx.state !== "running") return;
-    const at = ctx.currentTime + 0.05;
-    if (beat % 4 === 0) tone(music, beat % 8 === 0 ? 130.81 : 110, at, 7, 0.5);                // a slow low drone
-    if (Math.random() < 0.8) tone(music, NOTES[Math.floor(Math.random() * NOTES.length)], at, 3.4, 0.6);
-    if (Math.random() < 0.25) tone(music, NOTES[Math.floor(Math.random() * 4)] * 2, at + 0.9, 2.6, 0.3);
-    beat++;
+  function finish(voice) {
+    if (!voices.delete(voice)) return;
+    for (const node of voice.nodes) { try { node.disconnect(); } catch (_) { /* Already detached. */ } }
+  }
+  function silence() {
+    if (timer !== null) { clearInterval(timer); timer = null; }
+    for (const v of [...voices]) {
+      try { v.source.stop(); } catch (_) { /* A voice may have ended during suspension. */ }
+      finish(v);
+    }
+    lastEffect.clear();
+  }
+  function tone(bus, frequency, at, duration, gain, type = "sine", to = null) {
+    if (!ctx || voices.size >= MAX_VOICES) return;
+    const source = ctx.createOscillator(), envelope = ctx.createGain();
+    source.type = type;
+    source.frequency.setValueAtTime(frequency, at);
+    if (to) source.frequency.exponentialRampToValueAtTime(to, at + duration);
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.linearRampToValueAtTime(gain, at + Math.min(.006, duration / 5));
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    source.connect(envelope); envelope.connect(bus);
+    const v = { source, nodes: [source, envelope] }; voices.add(v);
+    source.onended = () => finish(v);
+    source.start(at); source.stop(at + duration + .015);
+  }
+  function noise(bus, at, duration, gain, frequency, type = "highpass") {
+    if (!ctx || voices.size >= MAX_VOICES) return;
+    const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), envelope = ctx.createGain();
+    source.buffer = noiseBuffer; filter.type = type;
+    filter.frequency.value = frequency; filter.Q.value = .7;
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.linearRampToValueAtTime(gain, at + .002);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    source.connect(filter); filter.connect(envelope); envelope.connect(bus);
+    const v = { source, nodes: [source, filter, envelope] }; voices.add(v);
+    source.onended = () => finish(v);
+    source.start(at); source.stop(at + duration + .015);
+  }
+  function kick(at, force = 1) { tone(music, 148, at, .19, .8 * force, "sine", 43); }
+  function snare(at, force = 1) {
+    noise(music, at, .12, .38 * force, 1100);
+    tone(music, 178, at, .08, .22 * force, "triangle", 95);
+  }
+  function scheduleStep(index, at) {
+    const beat = index % 16, bar = Math.floor(index / 16) % 4;
+    const semitone = RIFFS[bar][beat], root = [55, 55, 65.406, 58.27][bar];
+    if (semitone >= 0) {
+      const hz = root * Math.pow(2, semitone / 12), length = beat % 4 === 0 ? .105 : .063;
+      tone(guitar, hz, at, length, .38, "sawtooth");
+      tone(guitar, hz * 1.5, at, length, .22, "sawtooth");
+      tone(music, hz, at, length + .045, .25, "triangle");
+    }
+    if ([0, 6, 8, 11].includes(beat)) kick(at, beat === 0 ? 1 : .8);
+    if (beat === 4 || beat === 12) snare(at);
+    if (beat % 2 === 0) noise(music, at, .035, beat % 4 === 0 ? .11 : .07, 6200);
+    if (bar === 3 && beat >= 14) snare(at, .45);
+  }
+  function audible() { return on && activated && !document.hidden && !pageAway; }
+  function pump() {
+    if (!ctx || ctx.state !== "running" || !audible()) return;
+    // Never catch up a throttled background interval with a burst of old notes.
+    if (next < ctx.currentTime - STEP) { next = ctx.currentTime + .025; step = 0; }
+    while (next < ctx.currentTime + LOOKAHEAD) {
+      scheduleStep(step++, next); next += STEP;
+    }
+  }
+  function begin() {
+    if (!ctx || ctx.state !== "running" || !audible() || timer !== null) return;
+    next = ctx.currentTime + .025; step = 0;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(0, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(.78, ctx.currentTime + .06);
+    music.gain.cancelScheduledValues(ctx.currentTime);
+    music.gain.setValueAtTime(.65, ctx.currentTime);
+    timer = setInterval(pump, 25); pump();
+  }
+  function wake() {
+    if (!ctx || !audible() || waking) return;
+    if (ctx.state === "running") { begin(); return; }
+    waking = true;
+    try {
+      Promise.resolve(ctx.resume()).then(() => {
+        waking = false;
+        if (audible()) begin(); else suspend();
+      }, () => { waking = false; });
+    } catch (_) { waking = false; }
+  }
+  function suspend() {
+    silence();
+    if (!ctx) return;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(0, ctx.currentTime);
+    try {
+      Promise.resolve(ctx.suspend()).then(() => { if (audible()) wake(); }, () => {});
+    } catch (_) { /* WebView teardown. */ }
   }
   function start() {
-    if (ctx) { if (on) ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    ctx = new AC();
-    music = ctx.createGain(); music.gain.value = 0.028;       // background: almost not there
-    sfx = ctx.createGain(); sfx.gain.value = 0.16;
-    const soft = ctx.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 1400;
-    music.connect(soft); soft.connect(ctx.destination); sfx.connect(ctx.destination);
-    timer = setInterval(tick, 1700);
-    if (!on) ctx.suspend(); else tick();
+    // This method is called by Play or the sound button, never by an animation frame.
+    activated = true;
+    if (!on || document.hidden || pageAway) return;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      let created = null;
+      try {
+        created = new AC(); ctx = created;
+        music = ctx.createGain(); sfx = ctx.createGain(); guitar = ctx.createWaveShaper();
+        master = ctx.createGain(); master.gain.value = 0;
+        const guitarLevel = ctx.createGain(), lowpass = ctx.createBiquadFilter();
+        guitar.curve = curve(7); guitarLevel.gain.value = .20;
+        lowpass.type = "lowpass"; lowpass.frequency.value = 2900; lowpass.Q.value = .7;
+        guitar.connect(lowpass); lowpass.connect(guitarLevel); guitarLevel.connect(music);
+        music.gain.value = .65; sfx.gain.value = .70;
+        const compressor = ctx.createDynamicsCompressor(), safety = ctx.createWaveShaper();
+        compressor.threshold.value = -15; compressor.knee.value = 8; compressor.ratio.value = 8;
+        compressor.attack.value = .003; compressor.release.value = .12;
+        // The final saturator bounds output even if many objects break in one simulation step.
+        safety.curve = curve(1.2, .88);
+        music.connect(compressor); sfx.connect(compressor); compressor.connect(safety);
+        safety.connect(master); master.connect(ctx.destination);
+        noiseBuffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * .6), ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let seed = 0x51f15e;
+        for (let i = 0; i < data.length; i++) {
+          seed = (Math.imul(seed, 1664525) + 1013904223) | 0;
+          data[i] = (seed >>> 0) / 2147483648 - 1;
+        }
+        ctx.onstatechange = () => {
+          if (ctx !== created) return;
+          if (ctx.state === "running" && audible()) begin();
+          else { silence(); master.gain.setValueAtTime(0, ctx.currentTime); }
+        };
+      } catch (_) {
+        ctx = null;
+        if (created) { try { Promise.resolve(created.close()).catch(() => {}); } catch (_) {} }
+        return; // Audio is optional; a restricted WebView must still let the player play.
+      }
+    }
+    wake();
+  }
+  function duck(at, length = .22) {
+    music.gain.cancelScheduledValues(at);
+    music.gain.setValueAtTime(.34, at);
+    music.gain.linearRampToValueAtTime(.65, at + length);
   }
   function play(kind, power = 1) {
-    if (!ctx || !on || ctx.state !== "running") return;
-    const at = ctx.currentTime;
-    if (kind === "launch") { tone(sfx, 520, at, 0.22, 0.4, "sine", 170); tone(sfx, 220, at, 0.09, 0.18, "triangle", 110); }
-    else if (kind === "pop") { tone(sfx, 320, at, 0.14, 0.55, "sine", 760); tone(sfx, 900, at + 0.05, 0.1, 0.2, "triangle"); }
-    else if (kind === "break") { tone(sfx, power, at, 0.13, 0.3, "triangle", power * 0.5); tone(sfx, power * 1.4, at + 0.015, 0.08, 0.12, "sine", power * 0.8); }
-    else if (kind === "poof") tone(sfx, 240, at, 0.18, 0.3, "sine", 120);
-    else if (kind === "hit") { if (at - lastHit < 0.09) return; lastHit = at; tone(sfx, 115, at, 0.12, Math.min(0.6, 0.16 + power * 0.05), "triangle", 60); }
-    else if (kind === "win") [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(sfx, f, at + i * 0.12, 0.35, 0.5, "triangle"));
-    else if (kind === "lose") [392, 329.63, 261.63].forEach((f, i) => tone(sfx, f, at + i * 0.18, 0.4, 0.4, "sine"));
+    if (!ctx || ctx.state !== "running" || !audible()) return;
+    const at = ctx.currentTime + .005;
+    const gap = { hit: .085, break: .055, pop: .07, poof: .08, win: .6, lose: .6 }[kind] || .04;
+    if (at - (lastEffect.get(kind) ?? -Infinity) < gap) return;
+    lastEffect.set(kind, at);
+    power = Number.isFinite(power) ? Math.max(0, Math.min(2000, power)) : 1;
+    if (kind === "launch") {
+      duck(at); tone(sfx, 185, at, .17, .65, "triangle", 48);
+      noise(sfx, at, .12, .16, 850, "bandpass");
+      tone(sfx, 780, at + .015, .17, .12, "sine", 160);
+    } else if (kind === "hit") {
+      duck(at, .12); tone(sfx, 100, at, .12, Math.min(.62, .25 + power * .035), "sine", 34);
+      noise(sfx, at, .045, .16, 700, "bandpass");
+    } else if (kind === "break") {
+      duck(at);
+      if (power >= 1000) { // Existing event contract: glass=1300, wood=210, stone=120.
+        [1700, 2380, 3110].forEach((hz, i) => tone(sfx, hz, at + i * .014, .15, .12, "sine", hz * .75));
+        noise(sfx, at, .16, .18, 3200);
+      } else if (power >= 180) {
+        noise(sfx, at, .1, .40, 900, "bandpass"); tone(sfx, 196, at, .09, .28, "triangle", 71);
+      } else {
+        noise(sfx, at, .19, .35, 450, "lowpass"); tone(sfx, 86, at, .22, .50, "sine", 32);
+      }
+    } else if (kind === "pop") {
+      duck(at); tone(sfx, 240, at, .11, .38, "triangle", 570);
+      noise(sfx, at, .07, .19, 1800, "bandpass");
+    } else if (kind === "poof") {
+      noise(sfx, at, .12, .14, 1300, "bandpass"); tone(sfx, 230, at, .11, .16, "sine", 88);
+    } else if (kind === "win") {
+      duck(at, .65);
+      [110, 164.814, 220, 293.665, 440].forEach((hz, i) => tone(sfx, hz, at + i * .085, .22, .26, "triangle"));
+      tone(sfx, 70, at, .24, .55, "sine", 36); noise(sfx, at, .3, .18, 4600);
+    } else if (kind === "lose") {
+      duck(at, .5); [146.832, 130.813, 110].forEach((hz, i) => tone(sfx, hz, at + i * .12, .19, .25, "triangle"));
+    }
   }
   function toggle() {
     on = !on; store.set("cb_sound", on ? "1" : "0");
-    if (ctx) { if (on) ctx.resume(); else ctx.suspend(); }
+    if (on) start(); else suspend();
     return on;
   }
-  document.addEventListener("visibilitychange", () => { if (ctx) { if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); } });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) suspend(); else wake();
+  });
+  window.addEventListener("pagehide", () => { pageAway = true; suspend(); });
+  window.addEventListener("pageshow", () => { pageAway = false; wake(); });
   return { start, play, toggle, isOn: () => on };
 })();
 
@@ -1321,8 +1484,14 @@ function leave() { if (BACK) location.href = BACK; else if (inTelegram) tg.close
 
 $("restart").addEventListener("click", () => { if (game) startLevel(level); });
 $("back").addEventListener("click", leave);
-$("snd").textContent = AUDIO.isOn() ? "🔈" : "🔇";
-$("snd").addEventListener("click", () => { AUDIO.start(); $("snd").textContent = AUDIO.toggle() ? "🔈" : "🔇"; });
+function updateSoundButton() {
+  const enabled = AUDIO.isOn();
+  $("snd").textContent = enabled ? "🔊" : "🔇";
+  $("snd").setAttribute("aria-label", enabled ? "Выключить музыку и эффекты" : "Включить музыку и эффекты");
+  $("snd").setAttribute("aria-pressed", String(enabled));
+}
+updateSoundButton();
+$("snd").addEventListener("click", () => { AUDIO.toggle(); updateSoundButton(); });
 
 addEventListener("resize", resize);
 
