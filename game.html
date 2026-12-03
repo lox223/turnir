@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Цыпа-бум · YooSkins</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -92,7 +92,8 @@
     #lvl { max-width: 90px; font-size: 12px; } .card { padding: 18px 15px; } }
   @media (max-height: 480px) { .card { max-width: 600px; padding: 14px 22px; } .big { font-size: 30px; }
     .card h1 { font-size: 23px; } #shot-help { bottom: 7px; padding: 5px 10px; font-size: 12px; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } #modal { backdrop-filter: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } #modal { backdrop-filter: none; } }
+  .card { touch-action: pan-y pinch-zoom; }
   /* A warm field notebook for the flock, with controls that remain legible over the scenery. */
   :root { --cream: #fff9e8; --sun: #ffcf33; --ink: #563719; --soil: #84521e; --leaf: #557c52; }
   .card { max-width: 460px; background: #fff9e8; border: 1px solid #fffef7;
@@ -634,7 +635,9 @@ const BACK = (() => {
   } catch (e) { /* Invalid return links never become executable navigation. */ }
   return null;
 })();
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+let reducedMotion = motionPreference.matches;
+motionPreference.addEventListener?.("change", event => { reducedMotion = event.matches; });
 
 // state: what the bot knows (is there a giveaway, how far the player got in it, were the tickets given). null: no answer.
 let apiQueue = Promise.resolve();
@@ -1129,7 +1132,7 @@ function drawSling(front, pos) {
 }
 
 function burst(x, y, n, colors, speed, size) {
-  n = reducedMotion ? Math.min(n, 3) : n;
+  if (reducedMotion) return; // Decorative particles never affect the simulation or replay.
   if (parts.length > 180) return;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * 6.283, v = speed * (0.4 + Math.random() * 0.6);
@@ -1330,7 +1333,7 @@ function rewardLine() {
       (place ? `Твоё место: <b>${place}</b>. ` : "Пройди все девять уровней по порядку. ") +
       "Первым трём — по два дополнительных открытия после общей цели. Всем участникам штурма — ещё один билет в этом розыгрыше. Обычная награда за игру сохраняется.";
   }
-  if (!signed) return "🎟 За прохождение всех уровней дают <b>+5 билетов</b>, если открыть игру из бота. Сейчас можно играть просто так.";
+  if (!signed) return "5 билетов — после подтверждённого прохождения через бота. Нужны активный розыгрыш и участие; награда один раз за розыгрыш. Сейчас можно играть без наград.";
   if (server && server.reward) return `🎟 <b>+${Number(server.reward) || 0} билетов</b> начислены! Теперь у тебя <b>${Number(server.tickets) || 0}</b>.`;
   if (!server) return "Не получилось связаться с ботом — пока играй просто так.";
   if (!server.giveaway) return "Сейчас розыгрыша нет — играй ради удовольствия. Начнётся новый — за прохождение всех уровней дадут <b>+5 билетов</b>.";

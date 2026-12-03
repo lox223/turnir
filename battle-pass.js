@@ -65,7 +65,44 @@
     $("bp-launch").hidden = !showLaunch;
     $("bp-refresh").hidden = !signed();
   }
+  function renderNext() {
+    const card = $("bp-next"), button = $("bp-next-action");
+    card.hidden = !state;
+    if (!state) return;
+    const ready = state.rewards.find(isReady), next = state.rewards.find(item => item.xp > state.xp);
+    const task = state.tasks.find(item => !item.done);
+    const mark = $("bp-next-state");
+    mark.dataset.state = busy === "claim" ? "confirming" : ready || caseCount() ? "available" : "wait";
+    mark.textContent = busy === "claim" ? "Подтверждаем" : ready || caseCount() ? "Доступно" : "Нужно подождать";
+    button.hidden = false;
+    button.disabled = Boolean(busy);
+    if (ready) {
+      $("bp-next-title").textContent = ready.name;
+      $("bp-next-detail").textContent = "Награда уровня " + ready.level + " готова. Получение подтвердит бот.";
+      button.textContent = "Перейти к награде";
+      button.dataset.target = "reward";
+      button.dataset.level = String(ready.level);
+    } else if (caseCount() || retrySpin()) {
+      $("bp-next-title").textContent = "Кейс пропуска готов";
+      $("bp-next-detail").textContent = retrySpin() ? "Проверь результат прошлого открытия: кейс не спишется дважды."
+        : "Открытий: " + number(caseCount()) + ". Ежедневная попытка не расходуется. Результат и условия проверяет бот.";
+      button.textContent = retrySpin() ? "Проверить открытие" : "Перейти к кейсу";
+      button.dataset.target = "open";
+    } else if (seasonActive() && task && next) {
+      mark.textContent = "Следующий шаг";
+      mark.dataset.state = "checking";
+      $("bp-next-title").textContent = "До уровня " + next.level + " — " + number(next.xp - state.xp) + " XP";
+      $("bp-next-detail").textContent = task.title + ". " + task.detail + " Прогресс: " + task.value + " / " + task.goal + ".";
+      button.dataset.target = ({case: "daily", level: "play", quiz: "quiz", chest: "bot-tasks"})[taskKind(task.id)];
+      button.textContent = ({daily: "Открыть кейс", play: "Играть в Цыпа-бум", quiz: "Открыть викторину", "bot-tasks": "К сундуку в боте"})[button.dataset.target];
+    } else {
+      $("bp-next-title").textContent = state.status === "none" ? "Сезон ещё не начался" : !seasonActive() ? "Сезон завершён" : "Все задания выполнены";
+      $("bp-next-detail").textContent = seasonActive() ? "Прогресс сохранён. Уровни и полученные награды — ниже." : "Полученные награды и кейсы остаются в аккаунте.";
+      button.hidden = true;
+    }
+  }
   function updateControls() {
+    renderNext();
     const item = reward();
     $("bp-refresh").setAttribute("aria-disabled", String(Boolean(busy)));
     $("bp-claim").disabled = Boolean(busy) || !isReady(item);
@@ -165,6 +202,7 @@
     $("bp-badges").textContent = Array.isArray(state.badges) && state.badges.length ? "Твои значки: " + state.badges.join(", ") : "";
   }
   function render() {
+    window.YooUI?.update("pass", state);
     const started = state && state.status !== "none";
     $("bp-content").hidden = !state;
     $("bp-progress").hidden = !started;
@@ -318,8 +356,20 @@
   game.searchParams.set("mode", "battlepass");
   game.searchParams.set("back", location.pathname + location.search + "#battlepass");
   $("bp-play").href = game.pathname + game.search;
+  $("bp-next-action").addEventListener("click", () => {
+    const button = $("bp-next-action");
+    if (busy || !state) return;
+    if (button.dataset.target === "reward") {
+      selected = Number(button.dataset.level);
+      markSelection(); renderReward(); revealSelection();
+      $("bp-reward").scrollIntoView({block: "center"});
+      $("bp-claim").focus({preventScroll: true});
+    } else if (button.dataset.target === "open") {
+      $("bp-open").click();
+    } else $("bp-" + button.dataset.target)?.click();
+  });
   document.addEventListener("battlepass-tab", event => {
-    if (event.detail === "battlepass") {
+    if (event.detail === "battlepass" || event.detail === "progress") {
       if (state) requestAnimationFrame(revealSelection);
       refresh();
     }
@@ -329,5 +379,5 @@
     else refresh();
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !root.classList.contains("hidden")) refresh(); });
-  if (!root.classList.contains("hidden")) refresh();
+  if (!root.classList.contains("hidden") || !$("tab-progress").classList.contains("hidden")) refresh();
 })();
