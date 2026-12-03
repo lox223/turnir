@@ -564,8 +564,41 @@
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
 <link rel="stylesheet" href="ui-refresh.css?v=0225">
+<link rel="stylesheet" href="ui-background.css?v=1">
 </head>
 <body class="bp-preview">
+<div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
+  <div class="ambient-field">
+    <svg class="ambient-ribbon" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <defs>
+        <linearGradient id="ambient-metal" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stop-color="#354150" stop-opacity="0"/>
+          <stop offset=".24" stop-color="#697786" stop-opacity=".65"/>
+          <stop offset=".53" stop-color="#a0acb8"/>
+          <stop offset=".77" stop-color="#697786" stop-opacity=".65"/>
+          <stop offset="1" stop-color="#354150" stop-opacity="0"/>
+        </linearGradient>
+        <g id="ambient-contours">
+          <path d="M-190 1110C690 900-330 390 490-150"/>
+          <path d="M-162 1120C718 910-302 400 518-140"/>
+          <path d="M-134 1130C746 920-274 410 546-130"/>
+          <path d="M-106 1140C774 930-246 420 574-120"/>
+          <path d="M-78 1150C802 940-218 430 602-110"/>
+          <path d="M-50 1160C830 950-190 440 630-100"/>
+          <path d="M-22 1170C858 960-162 450 658-90"/>
+          <path d="M6 1180C886 970-134 460 686-80"/>
+          <path d="M34 1190C914 980-106 470 714-70"/>
+          <path d="M62 1200C942 990-78 480 742-60"/>
+          <path d="M90 1210C970 1000-50 490 770-50"/>
+          <path d="M118 1220C998 1010-22 500 798-40"/>
+        </g>
+      </defs>
+      <use href="#ambient-contours"/>
+    </svg>
+    <svg class="ambient-ribbon ambient-ribbon--back" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#ambient-contours"/></svg>
+    <svg class="ambient-ribbon ambient-ribbon--edge" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#ambient-contours"/></svg>
+  </div>
+</div>
 <div id="splash">
   <img id="splash-poster" src="splash-ak47-poster-v7.webp?v=1" alt="" aria-hidden="true" fetchpriority="high">
   <video id="splash-video" playsinline preload="none" aria-hidden="true">
@@ -2771,6 +2804,7 @@
     const stageText = (p) => STAGES.find(([lim]) => p < lim)[1];
 
     function sensorOn(onData, onFail) {
+      window.YooBackdrop?.pause("shake");
       let dead = false;
       const changed = () => { const a = tg.Accelerometer; if (typeof a.x === "number") onData(a.x, a.y, a.z); };
       const failed = () => { if (!dead) onFail(); };
@@ -2883,6 +2917,7 @@
       document.body.classList.remove("sk-lock");
       stage.style.transform = ""; crate.style.transform = "";
       try { if (tg.enableVerticalSwipes) tg.enableVerticalSwipes(); } catch (e) { /* older Telegram */ }
+      window.YooBackdrop?.resume("shake");
     }
 
     async function finish() {
@@ -3376,5 +3411,6 @@
   LIVE.start();
 </script>
 <script src="battle-pass.js?v=0225"></script>
+<script src="ui-background.js?v=1"></script>
 </body>
 </html>
