@@ -2,7 +2,8 @@
 (function () {
   "use strict";
   const layer = document.getElementById("ambient-bg");
-  if (!layer || window.YooBackdrop) return;
+  const field = layer?.querySelector(".ambient-field");
+  if (!field || window.YooBackdrop) return;
   const tg = window.Telegram?.WebApp;
   const accelerometer = tg?.Accelerometer;
   const nativeMotion = Boolean(["android", "android_x", "ios"].includes(tg?.platform)
@@ -14,33 +15,41 @@
   let active = false, interacted = false, away = false, nativeFailed = false;
   let permission = typeof browserMotion?.requestPermission === "function" ? "prompt" : "granted";
   let requesting = false, releaseSensor = null, generation = 0;
-  let frame = 0, lastFrame = 0, gravity = null, neutral = null;
-  let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+  let frame = 0, lastFrame = 0, neutral = null;
+  let targetX = 0, targetY = 0, currentX = 0, currentY = 0, velocityX = 0, velocityY = 0;
   const clamp = value => Math.max(-1, Math.min(1, value));
 
+  function paint() {
+    // Change one composited layer, not inherited custom properties across the SVG subtree.
+    field.style.transform = "translate3d(" + (currentX * 10).toFixed(3) + "px, "
+      + (currentY * 8).toFixed(3) + "px, 0) rotate("
+      + (currentX * 1.6 + currentY * .35).toFixed(3) + "deg)";
+  }
   function resetPosition() {
     if (frame) cancelAnimationFrame(frame);
-    frame = 0; lastFrame = 0; gravity = null; neutral = null;
-    targetX = targetY = currentX = currentY = 0;
-    layer.style.setProperty("--ambient-x", "0px");
-    layer.style.setProperty("--ambient-y", "0px");
-    layer.style.setProperty("--ambient-turn", "0deg");
+    frame = 0; lastFrame = 0; neutral = null;
+    targetX = targetY = currentX = currentY = velocityX = velocityY = 0;
+    paint();
   }
   function draw(now) {
     frame = 0;
     if (!active) return;
-    if (lastFrame && now - lastFrame < 1000 / 30) { frame = requestAnimationFrame(draw); return; }
-    const delta = lastFrame ? Math.min(80, now - lastFrame) : 34;
+    const delta = Math.max(0, Math.min(50, now - lastFrame)) / 1000;
     lastFrame = now;
-    const ease = 1 - Math.exp(-delta / 115);
-    currentX += (targetX - currentX) * ease;
-    currentY += (targetY - currentY) * ease;
-    layer.style.setProperty("--ambient-x", (currentX * 10).toFixed(3) + "px");
-    layer.style.setProperty("--ambient-y", (currentY * 8).toFixed(3) + "px");
-    layer.style.setProperty("--ambient-turn", (currentX * 1.6 + currentY * .35).toFixed(3) + "deg");
-    if (Math.abs(targetX - currentX) + Math.abs(targetY - currentY) > .002)
-      frame = requestAnimationFrame(draw);
-    else lastFrame = 0;
+    // Exact critically damped spring: continuous velocity, independent of display/sensor rate.
+    const speed = 16, decay = Math.exp(-speed * delta);
+    const dx = currentX - targetX, dy = currentY - targetY;
+    const stepX = (velocityX + speed * dx) * delta;
+    const stepY = (velocityY + speed * dy) * delta;
+    currentX = clamp(targetX + (dx + stepX) * decay);
+    currentY = clamp(targetY + (dy + stepY) * decay);
+    velocityX = (velocityX - speed * stepX) * decay;
+    velocityY = (velocityY - speed * stepY) * decay;
+    const moving = Math.abs(targetX - currentX) + Math.abs(targetY - currentY)
+      + (Math.abs(velocityX) + Math.abs(velocityY)) / speed > .0005;
+    if (!moving) { currentX = targetX; currentY = targetY; velocityX = velocityY = 0; }
+    paint();
+    if (moving) frame = requestAnimationFrame(draw);
   }
   function sample(x, y, z) {
     if (!active || ![x, y, z].every(value => typeof value === "number" && Number.isFinite(value))) return;
@@ -50,12 +59,12 @@
     const angle = (Number.isFinite(rawAngle) ? rawAngle : 0) * Math.PI / 180;
     const sx = x * Math.cos(angle) + y * Math.sin(angle);
     const sy = y * Math.cos(angle) - x * Math.sin(angle);
-    if (!gravity) { gravity = {x: sx, y: sy}; neutral = {x: sx, y: sy}; return; }
-    gravity.x += (sx - gravity.x) * .14;
-    gravity.y += (sy - gravity.y) * .14;
-    targetX = clamp((gravity.x - neutral.x) / 4);
-    targetY = clamp((gravity.y - neutral.y) / 4);
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (!neutral) { neutral = {x: sx, y: sy}; return; }
+    const nextX = clamp((sx - neutral.x) / 4), nextY = clamp((sy - neutral.y) / 4);
+    // Ignore sub-pixel sensor noise; motion between readings is interpolated on every display frame.
+    if (Math.hypot(nextX - targetX, nextY - targetY) < .006) return;
+    targetX = nextX; targetY = nextY;
+    if (!frame) { lastFrame = performance.now(); frame = requestAnimationFrame(draw); }
   }
   function stopSensor() {
     generation++;
@@ -103,7 +112,7 @@
       // Observe an existing owner without changing its rate or stopping its sensor later.
       if (!accelerometer.isStarted) {
         owned = true;
-        accelerometer.start({refresh_rate: 100}, ok => { if (ok === false) failed(); });
+        accelerometer.start({refresh_rate: 40}, ok => { if (ok === false) failed(); });
       }
       if (releaseSensor === release) layer.dataset.sensor = "telegram";
     } catch (_) { failed(); }

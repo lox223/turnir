@@ -16,34 +16,37 @@ main { position: relative; z-index: 1; }
 .ambient-field {
   position: absolute;
   inset: -24px;
-  transform: translate3d(var(--ambient-x, 0px), var(--ambient-y, 0px), 0) rotate(var(--ambient-turn, 0deg));
+  transform: translate3d(0, 0, 0);
   transform-origin: center;
+  will-change: transform;
 }
-.ambient-ribbon {
+/* Animate HTML wrappers; the smaller SVG textures stay static, without animated scale or opacity. */
+.ambient-orbit {
   position: absolute;
-  width: 145%;
-  height: 125%;
-  left: -22%;
-  top: -12%;
-  fill: none;
-  stroke: url(#ambient-metal);
-  stroke-width: .8;
+  inset: 0;
   opacity: .25;
   transform-origin: 52% 45%;
+  will-change: transform;
   animation: graphite-orbit 46s ease-in-out infinite alternate;
 }
-.ambient-ribbon--back {
-  left: -37%;
-  top: 17%;
+.ambient-orbit--back {
   opacity: .13;
   transform-origin: 45% 60%;
   animation: graphite-counter-orbit 61s ease-in-out infinite alternate;
 }
-.ambient-ribbon--edge {
-  left: 9%;
-  top: -29%;
-  opacity: .12;
-  animation: graphite-edge-orbit 73s ease-in-out infinite alternate;
+.ambient-ribbon {
+  position: absolute;
+  width: 128%;
+  height: 114%;
+  left: -14%;
+  top: -7%;
+  fill: none;
+  stroke: url(#ambient-metal);
+  stroke-width: .8;
+}
+.ambient-orbit--back .ambient-ribbon {
+  left: -26%;
+  top: 12%;
 }
 .ambient-bg::after {
   content: "";
@@ -51,22 +54,18 @@ main { position: relative; z-index: 1; }
   inset: 0;
   background: linear-gradient(180deg, #17212b00 0%, #17212b55 46%, #17212b22 78%, #17212b88 100%);
 }
-.ambient-bg[data-motion="paused"] .ambient-ribbon { animation-play-state: paused; }
+.ambient-bg[data-motion="paused"] .ambient-orbit { animation-play-state: paused; }
+.ambient-bg[data-motion="paused"] :is(.ambient-field, .ambient-orbit) { will-change: auto; }
 @keyframes graphite-orbit {
-  from { transform: translate3d(-2%, -1%, 0) rotate(-12deg) scale(1.02); opacity: .2; }
-  to { transform: translate3d(3%, 2%, 0) rotate(10deg) scale(1.08); opacity: .3; }
+  from { transform: translate3d(-2%, -1%, 0) rotate(-12deg); }
+  to { transform: translate3d(3%, 2%, 0) rotate(10deg); }
 }
 @keyframes graphite-counter-orbit {
-  from { transform: translate3d(2%, 3%, 0) rotate(151deg) scale(.95); opacity: .1; }
-  to { transform: translate3d(-3%, -2%, 0) rotate(172deg) scale(1.06); opacity: .18; }
-}
-@keyframes graphite-edge-orbit {
-  from { transform: translate3d(0, -2%, 0) rotate(38deg) scale(.88); opacity: .09; }
-  to { transform: translate3d(-2%, 3%, 0) rotate(19deg) scale(1.03); opacity: .15; }
+  from { transform: translate3d(2%, 3%, 0) rotate(151deg); }
+  to { transform: translate3d(-3%, -2%, 0) rotate(172deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ambient-field { transform: none; }
-  .ambient-ribbon { animation: none; transform: rotate(-9deg); }
-  .ambient-ribbon--back { transform: rotate(160deg); }
-  .ambient-ribbon--edge { transform: rotate(28deg); }
+  .ambient-field { transform: none !important; will-change: auto; }
+  .ambient-orbit { animation: none; transform: rotate(-9deg); will-change: auto; }
+  .ambient-orbit--back { transform: rotate(160deg); }
 }

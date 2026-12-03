@@ -564,11 +564,12 @@
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
 <link rel="stylesheet" href="ui-refresh.css?v=0225">
-<link rel="stylesheet" href="ui-background.css?v=1">
+<link rel="stylesheet" href="ui-background.css?v=2">
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
   <div class="ambient-field">
+    <div class="ambient-orbit">
     <svg class="ambient-ribbon" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
       <defs>
         <linearGradient id="ambient-metal" x1="0" y1="1" x2="1" y2="0">
@@ -595,8 +596,10 @@
       </defs>
       <use href="#ambient-contours"/>
     </svg>
-    <svg class="ambient-ribbon ambient-ribbon--back" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#ambient-contours"/></svg>
-    <svg class="ambient-ribbon ambient-ribbon--edge" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#ambient-contours"/></svg>
+    </div>
+    <div class="ambient-orbit ambient-orbit--back">
+      <svg class="ambient-ribbon" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#ambient-contours"/></svg>
+    </div>
   </div>
 </div>
 <div id="splash">
@@ -3411,6 +3414,6 @@
   LIVE.start();
 </script>
 <script src="battle-pass.js?v=0225"></script>
-<script src="ui-background.js?v=1"></script>
+<script src="ui-background.js?v=2"></script>
 </body>
 </html>
