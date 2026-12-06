@@ -275,6 +275,7 @@
     }
   }
   async function refresh() {
+    if (window.YooSponsor && !window.YooSponsor.allowed) return;
     if (busy) return;
     if (!signed()) {
       state = null;
@@ -379,5 +380,8 @@
     else refresh();
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !root.classList.contains("hidden")) refresh(); });
+  document.addEventListener("sponsor-access", event => {
+    if (event.detail.allowed && (!root.classList.contains("hidden") || !$("tab-progress").classList.contains("hidden"))) refresh();
+  });
   if (!root.classList.contains("hidden") || !$("tab-progress").classList.contains("hidden")) refresh();
 })();

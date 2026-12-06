@@ -1,0 +1,27 @@
+/* Compact sponsor interstitial; inherits YooSkins typography and dark chrome. */
+html.sponsor-locked { overflow: hidden; }
+#sponsor-gate[hidden] { display: none !important; }
+#sponsor-gate { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; overflow: auto; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); box-sizing: border-box; background: rgba(13, 19, 26, .97); color: #edf3fa; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#sponsor-gate * { box-sizing: border-box; }
+#sponsor-gate .sponsor-sheet { width: 100%; max-width: 380px; margin: auto; padding: 25px 22px 20px; background: #17212b; border: 1px solid #334354; border-radius: 22px; box-shadow: 0 18px 70px #0005; }
+#sponsor-gate .sponsor-emblem { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: #233746; color: #8fcaff; margin-bottom: 18px; }
+#sponsor-gate svg { width: 39px; height: 39px; }
+#sponsor-gate h1 { font-size: 23px; line-height: 1.2; letter-spacing: -.6px; margin: 0 0 5px; color: #edf3fa; overflow-wrap: anywhere; }
+#sponsor-gate .sponsor-lead { color: #a9c6dd; margin: 0 0 17px; font-size: 14px; }
+#sponsor-gate #sponsor-copy { color: #c5d1de; margin: 0 0 21px; font-size: 14px; }
+#sponsor-gate .sponsor-growth { padding: 13px 0 18px; border-top: 1px solid #334354; }
+#sponsor-gate .sponsor-growth div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 11px; color: #a9bbcc; }
+#sponsor-gate .sponsor-growth strong { font-weight: 600; color: #e3edf7; text-align: right; }
+#sponsor-gate progress { display: block; appearance: none; border: 0; border-radius: 9px; height: 5px; width: 100%; overflow: hidden; margin-top: 10px; background: #2d3a48; accent-color: #8fcaff; }
+#sponsor-gate progress::-webkit-progress-bar { background: #2d3a48; }
+#sponsor-gate progress::-webkit-progress-value { background: #8fcaff; border-radius: 9px; }
+#sponsor-gate progress::-moz-progress-bar { background: #8fcaff; }
+#sponsor-gate .sponsor-primary, #sponsor-gate button { display: block; width: 100%; min-height: 44px; padding: 11px 14px; text-align: center; font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; border-radius: 11px; text-decoration: none; cursor: pointer; letter-spacing: normal; }
+#sponsor-gate .sponsor-primary { background: #8fcaff; border: 1px solid #8fcaff; color: #102333; margin: 0 0 9px; }
+#sponsor-gate button { background: transparent; border: 1px solid #52677b; color: #edf3fa; box-shadow: none; }
+#sponsor-gate button:disabled { opacity: .6; cursor: wait; }
+#sponsor-gate :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#sponsor-gate #sponsor-status { min-height: 38px; color: #c5d1de; margin: 14px 0 11px; font-size: 12px; }
+#sponsor-gate .sponsor-terms { color: #a2b3c4; font-size: 11px; line-height: 1.55; margin: 0; }
+@media (max-width: 350px) { #sponsor-gate .sponsor-sheet { padding: 20px 17px 17px; } #sponsor-gate h1 { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { #sponsor-gate, #sponsor-gate * { animation: none !important; transition: none !important; } }

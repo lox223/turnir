@@ -11,7 +11,7 @@
     && typeof tg?.offEvent === "function");
   const browserMotion = window.DeviceMotionEvent;
   const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  const holds = new Set();
+  const holds = new Set(document.documentElement.classList.contains("sponsor-locked") ? ["sponsor"] : []);
   let active = false, interacted = false, away = false, nativeFailed = false;
   let permission = typeof browserMotion?.requestPermission === "function" ? "prompt" : "granted";
   let requesting = false, releaseSensor = null, generation = 0;

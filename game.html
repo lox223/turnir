@@ -140,6 +140,7 @@
   @media (max-height: 480px) { .menu-mascot { width: 50px; height: 50px; flex-basis: 50px; font-size: 30px; }
     .progress-board { margin: 8px 0; padding: 8px 12px; } .levels button { min-height: 48px; } }
 </style>
+<link rel="stylesheet" href="sponsor-gate.css?v=1">
 </head>
 <body>
 <div id="stage"><div id="wrap">
@@ -166,6 +167,7 @@
 <div id="game-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Цыпа-бум"><div class="card" id="card"></div></div>
 
+<script src="sponsor-gate.js?v=1"></script>
 <script>
 "use strict";
 // ============================================================================================
@@ -627,6 +629,7 @@ const BOT = params.get("bot") || "YooStonkBot";
 const DEFAULT_API = "https://posh-cauterize-buffing.ngrok-free.dev";
 const API = DEFAULT_API;
 const signed = Boolean(inTelegram && tg.initData);
+window.YooSponsor?.init({api: API, telegram: tg, splash: false});
 const BACK = (() => {
   try {
     // Only navigate within the page's own origin; never trust an arbitrary return URL.
@@ -1522,8 +1525,15 @@ if (inTelegram) {
 }
 resize();
 requestAnimationFrame(frame);
-welcome();
-api("state").then((r) => { if (r) { server = r; if (!game) welcome(); } else if (signed && !game) welcome(); });
+window.YooSponsor?.whenAllowed(() => {
+  welcome();
+  api("state").then((r) => { if (r) { server = r; if (!game) welcome(); } else if (signed && !game) welcome(); });
+});
+document.addEventListener("sponsor-access", event => {
+  if (!event.detail.allowed) { cancelAim(); paused = true; }
+  else if (game && !$("modal").classList.contains("hidden")) paused = true;
+  else if (game) paused = false;
+});
 </script>
 </body>
 </html>

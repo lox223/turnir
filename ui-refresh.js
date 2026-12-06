@@ -79,6 +79,7 @@
     else location.href = link.href;
   }
   async function refreshCase() {
+    if (window.YooSponsor && !window.YooSponsor.allowed) return;
     if (loading || state.spinning || !signed()) { render(); return; }
     loading = true;
     const id = ++generation;
