@@ -566,6 +566,7 @@
 <link rel="stylesheet" href="ui-refresh.css?v=0225">
 <link rel="stylesheet" href="sponsor-gate.css?v=1">
 <link rel="stylesheet" href="ui-background.css?v=3">
+<link rel="stylesheet" href="upgrade.css?v=20261208-1">
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -721,10 +722,47 @@
   <nav class="tabs" aria-label="Разделы приложения">
     <button type="button" data-tab="progress" class="on" aria-current="page"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4ZM15 8v8"/></svg><span>Билеты</span></button>
     <button type="button" data-tab="case"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4M12 11v10M7.5 5l9 4v5"/></svg><span>Кейс</span></button>
+    <button type="button" data-tab="upgrade"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21V4m-6 6 6-6 6 6M4 17v4h16v-4"/></svg><span>Апгрейдер</span></button>
     <button type="button" data-tab="battlepass"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 2h6v5H9ZM8 11h3v3H8Zm6 0h2m-2 3h2m-8 4h8"/></svg><span>Пропуск</span></button>
     <button type="button" data-tab="tourney"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v4a4 4 0 0 0 4 4m8-8h4v4a4 4 0 0 1-4 4M12 14v6m-5 1h10"/></svg><span>Турнир</span></button>
     <button type="button" data-tab="reviews"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4Zm4 4h8m-8 4h5"/></svg><span>Отзывы</span></button>
   </nav>
+<section id="tab-upgrade" class="hidden" aria-label="Апгрейдер скинов">
+  <header class="section-heading ug-heading">
+    <h1>Апгрейдер</h1><p class="sub">Поставь свой скин. Выбери, во что его улучшить.</p>
+    <button id="ug-sound" class="ug-sound" type="button" aria-pressed="false" aria-label="Включить звук">♫ <span>Выкл.</span></button>
+  </header>
+  <nav class="ug-subtabs" role="tablist" aria-label="Разделы апгрейдера">
+    <button id="ug-tab-upgrade" role="tab" aria-selected="true" aria-controls="ug-upgrade-panel" data-upgrade-tab="upgrade">Апгрейд</button>
+    <button id="ug-tab-inventory" role="tab" aria-selected="false" aria-controls="ug-inventory-panel" data-upgrade-tab="inventory" tabindex="-1">Мои скины <span id="ug-inventory-count">0</span></button>
+    <button id="ug-tab-history" role="tab" aria-selected="false" aria-controls="ug-history-panel" data-upgrade-tab="history" tabindex="-1">История</button>
+  </nav>
+  <p id="ug-demo-banner" class="ug-notice" hidden>Локальное демо. Только тестовые предметы, не рабочий бот.</p>
+  <p id="ug-disabled-banner" class="ug-notice" hidden>Ставки выключены. Можно посмотреть инвентарь, скины не списываются.</p>
+  <div class="ug-connection"><div id="ug-feedback" class="ug-feedback" role="status" aria-live="polite">Открой из бота, чтобы увидеть свои скины.</div><button id="ug-refresh" class="ug-refresh" type="button">Обновить</button></div>
+  <section id="ug-upgrade-panel" role="tabpanel" aria-labelledby="ug-tab-upgrade">
+    <div class="ug-workbench">
+      <div class="ug-dial-wrap">
+        <div class="ug-dial" id="ug-dial" role="img" aria-label="Шанс успеха: 1 из 3, примерно 33,33%">
+          <div class="ug-dial-track"></div><div class="ug-dial-ticks"></div><div class="ug-dial-sector"></div>
+          <div class="ug-pointer" id="ug-pointer"><i></i></div>
+          <div class="ug-dial-center"><span id="ug-chance-number">33,33<span>%</span></span><span id="ug-chance-fraction">1 из 3</span><small>Шанс успеха</small></div>
+        </div>
+        <span class="ug-dial-caption"><i></i> Сектор успеха</span>
+      </div>
+      <button class="ug-socket" id="ug-stake-slot" type="button" aria-label="Выбрать предмет ставки"><span class="ug-socket-label">Твой скин</span><div id="ug-stake-view" class="ug-slot-view"><span class="ug-empty-symbol">＋</span><strong>Выбери предмет</strong><small>Из своего инвентаря</small></div></button>
+      <button class="ug-socket ug-reward-socket" id="ug-target-slot" type="button" aria-label="Выбрать награду"><span class="ug-socket-label">Твоя цель</span><div id="ug-target-view" class="ug-slot-view"><span class="ug-empty-symbol">↗</span><strong>Выбери награду</strong><small>Из каталога бота</small></div></button>
+    </div>
+    <div class="ug-controls"><div class="ug-modes" role="group" aria-label="Множитель"><button type="button" data-multiplier="3" aria-pressed="true">x3 <small>≈ 33,33%</small></button><button type="button" data-multiplier="5" aria-pressed="false">x5 <small>20%</small></button></div><button id="ug-upgrade-button" class="ug-primary" type="button" disabled>Выбери ставку и цель</button></div>
+    <p id="ug-price-rule" class="ug-risk">Награда не дешевле x3 от ставки. Цены каталога не меняются. При неудаче поставленный предмет теряется.</p>
+    <section class="ug-picker" aria-labelledby="ug-picker-title"><div class="ug-section-heading"><h2 id="ug-picker-title">Выбери предмет</h2><div class="ug-picker-switch"><button id="ug-pick-inventory" type="button" aria-pressed="true">Мои скины</button><button id="ug-pick-target" type="button" aria-pressed="false">Награды</button></div></div><p id="ug-picker-help">Твои предметы, которые не находятся на выводе.</p><div id="ug-item-grid" class="ug-item-grid"></div><div class="ug-pagination"><button id="ug-previous" type="button" hidden>Предыдущие</button><button id="ug-next" type="button" hidden>Следующие</button></div></section>
+  </section>
+  <section id="ug-inventory-panel" role="tabpanel" aria-labelledby="ug-tab-inventory" hidden><h2>Твои предметы</h2><p>Это инвентарь бота, не отдельный кошелёк. Выигрыш появляется здесь. Вывод — в разделе «Мои призы» в боте.</p><div id="ug-inventory-grid" class="ug-item-grid"></div><button id="ug-inventory-next" type="button" hidden>Следующая страница</button></section>
+  <section id="ug-history-panel" role="tabpanel" aria-labelledby="ug-tab-history" hidden><h2>История апгрейдов</h2><p>Последние 30 завершённых ставок. Повторная проверка результата не создаёт новую ставку.</p><div id="ug-history-list"></div></section>
+  <dialog id="ug-confirm-dialog" aria-labelledby="ug-confirm-title"><button id="ug-close-dialog" class="ug-dialog-close" type="button" aria-label="Закрыть подтверждение">×</button><h2 id="ug-confirm-title">Подтвердить апгрейд?</h2><div id="ug-quote-summary"></div><p class="ug-risk-box">При неудаче ты потеряешь поставленный скин. При успехе он заменится выбранной наградой.</p><button id="ug-confirm-button" class="ug-primary" type="button">Подтвердить ставку</button><button id="ug-cancel-button" class="ug-secondary" type="button">Отмена, оставить скин</button></dialog>
+  <dialog id="ug-result-dialog" aria-labelledby="ug-result-title"><span id="ug-result-sign" class="ug-result-sign" aria-hidden="true">↗</span><h2 id="ug-result-title"></h2><div id="ug-result-item"></div><p id="ug-result-copy"></p><small id="ug-operation-label"></small><button id="ug-result-inventory" class="ug-primary" type="button">Открыть инвентарь</button><button id="ug-result-close" class="ug-secondary" type="button">К апгрейдеру</button></dialog>
+</section>
+
   <section id="tab-progress">
     <header class="section-heading">
       <h1>🎯 Билеты и шансы</h1>
@@ -3337,8 +3375,11 @@
     $("tab-tourney").classList.toggle("hidden", name !== "tourney");
     $("tab-reviews").classList.toggle("hidden", name !== "reviews");
     $("tab-battlepass").classList.toggle("hidden", name !== "battlepass");
+    $("tab-upgrade").classList.toggle("hidden", name !== "upgrade");
+    document.dispatchEvent(new CustomEvent("upgrade-tab", {detail: name}));
+    document.querySelector(`.tabs button[data-tab="${name}"]`)?.scrollIntoView({block: "nearest", inline: "nearest"});
     document.dispatchEvent(new CustomEvent("battlepass-tab", {detail: name}));
-    $("game-link").classList.toggle("hidden", name === "reviews" || name === "battlepass");
+    $("game-link").classList.toggle("hidden", name === "reviews" || name === "battlepass" || name === "upgrade");
     ASSAULT.setTicketsTab(name === "progress");
     $("note").textContent = "";
     // The case and progress tabs have their own controls; Telegram's bottom button is only for the tournament form.
@@ -3416,6 +3457,7 @@
     showTab(roll || location.hash === "#case" || location.hash === "#bonus-case" ? "case" : location.hash === "#tourney" ? "tourney" : location.hash === "#reviews" ? "reviews" : "progress");
     if (location.hash === "#bonus-case") BONUS_CASE.open();
     if (location.hash === "#battlepass") showTab("battlepass");
+    if (location.hash === "#upgrade") showTab("upgrade");
     if (location.hash === "#invite") shareReferral();
     if (roll) replay(roll[1]);
     HOME_VISIT.start();
@@ -3426,5 +3468,6 @@
 </script>
 <script src="battle-pass.js?v=0226-sponsor"></script>
 <script src="ui-background.js?v=3"></script>
+<script src="upgrade.js?v=20261208-1"></script>
 </body>
 </html>

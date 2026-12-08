@@ -1,0 +1,119 @@
+/* Existing YooSkins surfaces and type. Every new rule is scoped to the upgrade section. */
+main > .tabs { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+main > .tabs button[data-tab] { flex: 0 0 60px !important; overflow-wrap: normal; white-space: nowrap; }
+main > .tabs button[data-tab="upgrade"] { flex-basis: 83px !important; }
+#tab-upgrade { --ug-line: var(--ui-line, #3c4a5c); --ug-muted: var(--ui-muted, #aab8c7); --ug-surface: var(--ui-surface, #232e3c); --ug-action: var(--ui-action, #ffd43b); --chance: 120deg; }
+#tab-upgrade button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+#tab-upgrade button:disabled { cursor: not-allowed; opacity: .55; }
+#tab-upgrade button:focus-visible { outline: 2px solid #ffe39c; outline-offset: 3px; }
+#tab-upgrade .ug-heading { padding-right: 65px; }
+#tab-upgrade .ug-sound { position: absolute; right: 0; top: 0; border: 1px solid var(--ug-line); border-radius: 8px; background: var(--ug-surface); min-height: 40px; padding: 7px 9px; }
+#tab-upgrade .ug-sound span { font-size: 10px; }
+#tab-upgrade .ug-sound[aria-pressed="true"] { color: #ffe39c; }
+#tab-upgrade .ug-subtabs { display: flex; border-bottom: 1px solid var(--ug-line); margin-bottom: 12px; }
+#tab-upgrade .ug-subtabs button { flex: 1; border: 0; border-bottom: 2px solid transparent; background: none; padding: 10px 3px; min-height: 42px; color: var(--ug-muted); font-size: 12px; }
+#tab-upgrade .ug-subtabs button[aria-selected="true"] { border-bottom-color: var(--ug-action); color: var(--text); font-weight: 700; }
+#ug-inventory-count { display: inline-block; min-width: 16px; padding: 1px 3px; background: #ffffff0b; border-radius: 4px; font-size: 10px; }
+#tab-upgrade .ug-notice { border-left: 3px solid var(--ug-action); padding: 10px 12px; background: #ffd43b0a; font-size: 12px; line-height: 1.5; }
+#tab-upgrade .ug-connection { display: flex; align-items: flex-start; gap: 12px; }
+#tab-upgrade .ug-feedback { flex: 1; color: var(--ug-muted); font-size: 11px; line-height: 1.5; min-height: 30px; }
+#tab-upgrade .ug-feedback.error { color: var(--ui-error, #ffb5b5); }
+#tab-upgrade .ug-refresh { border: 0; padding: 0 3px; background: none; min-height: 32px; font-size: 11px; color: #ffe39c; }
+#tab-upgrade .ug-workbench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 0; }
+#tab-upgrade .ug-dial-wrap { grid-column: 1/-1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 0 5px; }
+#tab-upgrade .ug-dial { width: 230px; height: 230px; border-radius: 50%; position: relative; background: #1c2835; border: 1px solid #546276; box-shadow: inset 0 0 0 5px #263442, inset 0 0 0 6px #435062; }
+#tab-upgrade .ug-dial-track { position: absolute; inset: 16px; border: 11px solid #3c4a5c; border-radius: 50%; }
+#tab-upgrade .ug-dial-sector { position: absolute; inset: 16px; border-radius: 50%; background: conic-gradient(var(--ug-action) 0deg calc(var(--chance) - .5deg), transparent calc(var(--chance) - .5deg) 360deg); mask: radial-gradient(transparent 62%, #000 63%); -webkit-mask: radial-gradient(transparent 62%, #000 63%); }
+#tab-upgrade .ug-dial-ticks { position: absolute; inset: 34px; background: repeating-conic-gradient(from -.6deg, #6e7f92 0deg 1deg, transparent 1deg 10deg); border-radius: 50%; mask: radial-gradient(transparent 65%, #000 66%); -webkit-mask: radial-gradient(transparent 65%, #000 66%); }
+#tab-upgrade .ug-dial-center { position: absolute; inset: 54px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: var(--bg); }
+#ug-chance-number { font-size: 32px; font-weight: 800; letter-spacing: -1.4px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#ug-chance-number span { font-size: 17px; margin-left: 1px; }
+#ug-chance-fraction { font-size: 12px; font-weight: 650; }
+#tab-upgrade .ug-dial-center small { color: var(--ug-muted); font-size: 9px; }
+#tab-upgrade .ug-pointer { position: absolute; inset: 6px; border-radius: 50%; pointer-events: none; z-index: 1; }
+#tab-upgrade .ug-pointer i { position: absolute; top: 0; left: calc(50% - 6px); width: 12px; height: 25px; background: #f5f5f5; clip-path: polygon(0 0,100% 0,50% 100%); }
+#tab-upgrade .ug-dial-caption { color: var(--ug-muted); font-size: 10px; display: flex; align-items: center; gap: 6px; }
+#tab-upgrade .ug-dial-caption i { width: 6px; height: 6px; background: var(--ug-action); border-radius: 50%; }
+#tab-upgrade .ug-socket { min-width: 0; padding: 12px; border: 1px solid #526173; border-radius: 12px; background: var(--ug-surface); text-align: left; min-height: 174px; }
+#tab-upgrade .ug-reward-socket { border-color: #aa9254; }
+#tab-upgrade .ug-socket-label { display: block; font-size: 10px; color: var(--ug-muted); margin-bottom: 6px; }
+#tab-upgrade .ug-slot-view { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 126px; }
+#tab-upgrade .ug-slot-view strong { font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+#tab-upgrade .ug-slot-view small, #tab-upgrade .ug-wear { font-size: 10px; color: var(--ug-muted); }
+#tab-upgrade .ug-slot-view .ug-price { font-size: 20px; font-weight: 750; }
+#tab-upgrade .ug-empty-symbol { font-size: 36px; font-weight: 300; line-height: 1; color: #7d91a8; }
+#tab-upgrade .ug-reward-socket .ug-empty-symbol { color: #c2a75e; }
+#tab-upgrade .ug-controls { display: flex; flex-direction: column; gap: 12px; padding: 7px 0 0; }
+#tab-upgrade .ug-modes { display: flex; align-self: center; background: var(--ug-surface); border: 1px solid var(--ug-line); padding: 4px; gap: 4px; border-radius: 11px; }
+#tab-upgrade .ug-modes button { min-width: 110px; min-height: 55px; padding: 6px 20px; border: 0; border-radius: 7px; background: none; font-size: 24px; font-weight: 750; }
+#tab-upgrade .ug-modes small { display: block; font-size: 10px; font-weight: 500; margin-top: 2px; }
+#tab-upgrade .ug-modes button[aria-pressed="true"] { color: #2e2508; background: var(--ug-action); }
+#tab-upgrade .ug-primary { min-height: 48px; padding: 12px 16px; border: 1px solid #ffeaa066; border-radius: 10px; background: var(--ug-action); color: #2e2508; font-weight: 750; font-size: 14px; }
+#tab-upgrade .ug-primary:not(:disabled):active { transform: translateY(1px); }
+#tab-upgrade .ug-primary:disabled { background: #2b3949; color: var(--ug-muted); border-color: var(--ug-line); opacity: 1; }
+#tab-upgrade .ug-risk { margin: 12px auto 22px; color: var(--ug-muted); text-align: center; font-size: 10px; line-height: 1.6; }
+#tab-upgrade .ug-picker { border-top: 1px solid var(--ug-line); padding-top: 10px; }
+#tab-upgrade .ug-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#tab-upgrade h2 { margin: 14px 0 10px; font-size: 18px; letter-spacing: -.3px; }
+#tab-upgrade .ug-picker-switch { display: flex; gap: 2px; }
+#tab-upgrade .ug-picker-switch button { border: 0; border-radius: 7px; background: none; min-height: 38px; font-size: 11px; padding: 8px; color: var(--ug-muted); }
+#tab-upgrade .ug-picker-switch button[aria-pressed="true"] { color: #f5f5f5; background: #3c4a5c; }
+#ug-picker-help, #ug-inventory-panel > p, #ug-history-panel > p { color: var(--ug-muted); font-size: 11px; line-height: 1.6; margin: 8px 0 14px; }
+#tab-upgrade .ug-item-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+#tab-upgrade .ug-item { position: relative; min-width: 0; padding: 0; border: 1px solid var(--ug-line); border-radius: 10px; background: var(--ug-surface); text-align: left; overflow: hidden; }
+#tab-upgrade .ug-item[aria-pressed="true"] { border-color: var(--ug-action); box-shadow: 0 0 0 1px var(--ug-action); }
+#tab-upgrade .ug-item[aria-pressed="true"]::after { content: '✓'; position: absolute; right: 7px; top: 7px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: #2e2508; background: var(--ug-action); font-size: 12px; }
+#tab-upgrade .ug-art { height: 92px; position: relative; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #ffffff08, transparent 70%); }
+#tab-upgrade .ug-art img { width: 100%; height: 100%; max-width: 190px; object-fit: contain; filter: drop-shadow(0 6px 6px #0004); }
+#tab-upgrade .ug-art svg { height: 60%; width: 72%; color: #8197b5; }
+#tab-upgrade .ug-art-label { position: absolute; bottom: 3px; color: var(--ug-muted); font-size: 8px; }
+#tab-upgrade .ug-slot-view .ug-art { height: 59px; }
+#tab-upgrade .ug-slot-view .ug-art img { max-width: 145px; }
+#tab-upgrade .ug-item-info { padding: 10px; }
+#tab-upgrade .ug-item-info strong { display: block; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+#tab-upgrade .ug-item-info small { display: block; font-size: 10px; color: var(--ug-muted); margin: 5px 0 8px; }
+#tab-upgrade .ug-item-info .ug-price { font-size: 17px; font-weight: 750; }
+#tab-upgrade .ug-empty-state { grid-column: 1/-1; padding: 12px 0; font-size: 12px; color: var(--ug-muted); line-height: 1.7; }
+#tab-upgrade .ug-pagination { display: flex; justify-content: center; gap: 12px; margin: 16px 0; }
+#tab-upgrade .ug-pagination button, #ug-inventory-next { border: 1px solid var(--ug-line); background: none; border-radius: 8px; min-height: 40px; padding: 8px 14px; font-size: 12px; }
+#tab-upgrade .ug-history-row { display: grid; grid-template-columns: 66px minmax(0,1fr) auto; align-items: start; gap: 8px; padding: 14px 0; border-top: 1px solid var(--ug-line); font-size: 11px; }
+#tab-upgrade .ug-history-row strong { display: block; font-size: 11px; overflow-wrap: anywhere; margin-bottom: 5px; }
+#tab-upgrade .ug-history-row small { display: block; color: var(--ug-muted); font-size: 9px; line-height: 1.6; overflow-wrap: anywhere; }
+#tab-upgrade .ug-history-row .ug-state { font-weight: 700; }
+#tab-upgrade .ug-state.won { color: var(--ui-success, #9ad4bd); }
+#tab-upgrade .ug-state.lost { color: var(--ui-error, #ffb5b5); }
+#tab-upgrade .ug-history-row .ug-price { text-align: right; }
+#tab-upgrade dialog { max-width: 410px; width: calc(100% - 28px); max-height: 88vh; overflow: auto; border: 1px solid #526173; border-radius: 16px; padding: 25px 20px; background: #232e3c; color: #f5f5f5; box-shadow: 0 24px 80px #0008; }
+#tab-upgrade dialog::backdrop { background: #0e1722ba; backdrop-filter: blur(4px); }
+#tab-upgrade dialog h2 { font-size: 22px; margin: 4px 0 18px; padding-right: 12px; }
+#tab-upgrade dialog .ug-primary, #tab-upgrade dialog .ug-secondary { display: block; width: 100%; }
+#tab-upgrade .ug-secondary { min-height: 44px; padding: 10px; border: 0; background: none; font-size: 12px; margin-top: 8px; }
+#tab-upgrade .ug-dialog-close { position: absolute; right: 8px; top: 6px; width: 36px; height: 36px; border: 0; background: none; font-size: 27px; }
+#tab-upgrade .ug-quote-line { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ug-line); padding: 10px 0; line-height: 1.5; font-size: 12px; }
+#tab-upgrade .ug-quote-line span { flex-shrink: 0; color: var(--ug-muted); }
+#tab-upgrade .ug-quote-line strong { text-align: right; overflow-wrap: anywhere; }
+#tab-upgrade .ug-risk-box { background: #ffd43b0b; border-left: 2px solid #d4ad40; padding: 11px; font-size: 12px; line-height: 1.6; margin: 16px 0; }
+#tab-upgrade .ug-result-sign { display: block; text-align: center; font-size: 46px; color: var(--ui-success, #9ad4bd); }
+#tab-upgrade .ug-result-sign.lost { color: var(--ui-error, #ffb5b5); }
+#ug-result-dialog h2 { text-align: center; padding: 0; }
+#ug-result-item { max-width: 210px; margin: 0 auto; }
+#ug-result-copy { text-align: center; font-size: 12px; line-height: 1.6; }
+#ug-operation-label { display: block; text-align: center; color: var(--ug-muted); font-size: 9px; overflow-wrap: anywhere; margin: 15px 0 20px; }
+#tab-upgrade .ug-landed { animation: ug-land .6s ease-out; }
+#tab-upgrade.ug-resolving .ug-dial { box-shadow: inset 0 0 0 5px #263442, 0 0 24px #ffd43b15; }
+@keyframes ug-land { from { transform: translateY(-18px); opacity: .1; } to { transform: translateY(0); opacity: 1; } }
+@media (max-width: 350px) {
+  #tab-upgrade .ug-section-heading { align-items: flex-start; flex-direction: column; gap: 0; }
+  #tab-upgrade .ug-socket { padding: 10px; }
+  #tab-upgrade .ug-history-row { grid-template-columns: 55px minmax(0,1fr); }
+  #tab-upgrade .ug-history-row .ug-price { grid-column: 2; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tab-upgrade *, #tab-upgrade *::before, #tab-upgrade *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  #tab-upgrade .ug-dial-track, #tab-upgrade .ug-dial-sector { border: 10px solid CanvasText; }
+  #tab-upgrade .ug-dial-sector { border-style: dotted; }
+  #tab-upgrade .ug-pointer i { background: CanvasText; }
+  #tab-upgrade .ug-item[aria-pressed="true"] { outline: 3px solid Highlight; }
+}
