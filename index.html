@@ -3478,10 +3478,8 @@
 
   const SPLASH = (() => {
     const splash = $("splash"), poster = $("splash-poster"), video = $("splash-video"), start = $("splash-start");
-    const posterTime = 1;
     let closed = false;
     const reduced = Boolean(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-    video.pause();
     function close() {
       if (closed) return;
       closed = true;
@@ -3495,24 +3493,23 @@
       }, reduced ? 0 : 280);
     }
     if (reduced) close();
-    function cuePosterFrame() {
-      if (Number.isFinite(video.duration)) video.currentTime = Math.min(posterTime, Math.max(0, video.duration - .05));
-    }
-    if (video.readyState >= 1) cuePosterFrame();
-    else video.addEventListener("loadedmetadata", cuePosterFrame, { once: true });
     start.addEventListener("click", () => {
+      if (closed || start.disabled) return;
       start.disabled = true;
-      SFX.unlock();
-      video.currentTime = 0;
+      // The static poster does not depend on the video's playback position.
+      // Rewind only if a previous attempt actually advanced the video.
+      if (video.currentTime > 0) video.currentTime = 0;
       video.muted = false;
       video.volume = 1;
       video.play().then(() => {
+        if (closed) return;
         start.hidden = true;
         poster.classList.add("leaving");
         setTimeout(() => poster.remove(), 190);
       }).catch(() => {
-        start.disabled = false;
+        if (!closed) start.disabled = false;
       });
+      SFX.unlock();
     });
     video.addEventListener("ended", close, { once: true });
     video.addEventListener("error", close, { once: true });
