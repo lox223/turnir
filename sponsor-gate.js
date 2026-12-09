@@ -109,6 +109,7 @@
     panel.setAttribute("aria-labelledby", "sponsor-heading"); panel.setAttribute("aria-describedby", "sponsor-copy");
     panel.innerHTML = '<div class="sponsor-sheet"><div class="sponsor-emblem" aria-hidden="true">'
       + '<svg viewBox="0 0 48 48" fill="none"><path d="M9 23 38 12l-6 27-10-8-6 5 1-10 16-10-20 8-4-1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>'
+      + '<button id="sponsor-language" data-locale-switch type="button" aria-label="Switch to English" disabled><span aria-hidden="true">🌐</span><span>ENG</span></button>'
       + '<h1 id="sponsor-heading">Канал спонсора</h1><p class="sponsor-lead">Подписка открывает приложение</p>'
       + '<p id="sponsor-copy">Спонсор помогает провести розыгрыш. Подпишись на канал, чтобы продолжить и участвовать.</p>'
       + '<div class="sponsor-growth"><div><span>До снятия плашки</span><strong id="sponsor-progress"></strong></div>'
@@ -116,7 +117,9 @@
       + '<a id="sponsor-subscribe" class="sponsor-primary" target="_blank" rel="noopener noreferrer">Подписаться</a>'
       + '<button id="sponsor-check" type="button">Проверить подписку</button>'
       + '<p id="sponsor-status" role="status" aria-live="polite" aria-atomic="true"></p>'
-      + '<p class="sponsor-terms">После +125 подписчиков плашка исчезнет. Для участия в этом розыгрыше оставайся в канале до итогов. Отписка исключает из участия.</p></div>';
+      + '<p class="sponsor-terms">После +125 подписчиков плашка исчезнет. Для участия в этом розыгрыше оставайся в канале до итогов. Отписка исключает из участия.</p>'
+      + '<p class="sponsor-help"><a id="sponsor-rules" data-locale-page="rules" href="rules.html#ru" target="_blank" rel="noopener noreferrer">Правила и получение призов</a></p>'
+      + '<p id="sponsor-locale-feedback" data-locale-feedback role="status" hidden></p></div>';
     document.body.append(panel);
     statusNode = document.getElementById("sponsor-status"); subscribe = document.getElementById("sponsor-subscribe");
     check = document.getElementById("sponsor-check"); meter = document.getElementById("sponsor-meter");
@@ -131,7 +134,9 @@
       if (allowed || !splashDone) return;
       if (event.key === "Escape") { event.preventDefault(); return; }
       if (event.key !== "Tab") return;
-      const nodes = [subscribe, check].filter(node => !node.disabled);
+      const nodes = [document.getElementById("sponsor-language"), subscribe, check,
+        document.getElementById("sponsor-rules")]
+        .filter(node => node && !node.disabled);
       const first = nodes[0], last = nodes[nodes.length - 1];
       if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
         event.preventDefault(); last.focus();

@@ -5,7 +5,6 @@
   const telegram = window.Telegram?.WebApp;
   const initData = telegram?.initData;
   const button = document.getElementById("locale-switch");
-  const feedback = document.getElementById("locale-feedback");
   const detect = (code) => (typeof code === "string" && code.trim())
     ? (code.trim().split(/[-_]/, 1)[0].toLowerCase() === "en" ? "en" : "ru") : null;
   const device = detect(navigator.language || navigator.languages?.[0]);
@@ -37,33 +36,41 @@
   }
 
   function showSwitch(language) {
-    if (!button) return;
     const english = language === "en";
-    button.querySelector("span:last-child").textContent = english ? "RU" : "ENG";
-    button.setAttribute("aria-label", english ? "Switch to Russian" : "Switch to English");
-    button.disabled = false;
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      feedback.hidden = true;
-      try {
-        const selected = await syncLanguage(english ? "ru" : "en");
-        const next = new URL(location.href);
-        next.searchParams.set("lang", selected);
-        const tab = document.querySelector(".tabs [aria-current='page']")?.dataset.tab;
-        if (tab) next.hash = tab;
-        if (next.search === location.search) {
-          history.replaceState(history.state, "", next.href);
-          location.reload();
-        } else {
-          location.replace(next.href);
+    for (const link of document.querySelectorAll("[data-locale-page]")) {
+      link.href = "rules.html#" + (english ? "en" : "ru");
+    }
+    for (const control of document.querySelectorAll("#locale-switch, [data-locale-switch]")) {
+      control.querySelector("span:last-child").textContent = english ? "RU" : "ENG";
+      control.setAttribute("aria-label", english ? "Switch to Russian" : "Switch to English");
+      control.disabled = false;
+      control.addEventListener("click", async () => {
+        const controls = [...document.querySelectorAll("#locale-switch, [data-locale-switch]")];
+        const messages = [...document.querySelectorAll("#locale-feedback, [data-locale-feedback]")];
+        controls.forEach(node => { node.disabled = true; });
+        messages.forEach(node => { node.hidden = true; });
+        try {
+          const selected = await syncLanguage(english ? "ru" : "en");
+          const next = new URL(location.href);
+          next.searchParams.set("lang", selected);
+          const tab = document.querySelector(".tabs [aria-current='page']")?.dataset.tab;
+          if (tab) next.hash = tab;
+          if (next.search === location.search) {
+            history.replaceState(history.state, "", next.href);
+            location.reload();
+          } else {
+            location.replace(next.href);
+          }
+        } catch (_) {
+          for (const message of messages) {
+            message.dataset.originalLanguage = "";
+            message.textContent = english ? "Couldn't switch languages. Try again." : "Не удалось переключить язык. Попробуй ещё раз.";
+            message.hidden = false;
+          }
+          controls.forEach(node => { node.disabled = false; });
         }
-      } catch (_) {
-        feedback.dataset.originalLanguage = "";
-        feedback.textContent = english ? "Couldn't switch languages. Try again." : "Не удалось переключить язык. Попробуй ещё раз.";
-        feedback.hidden = false;
-        button.disabled = false;
-      }
-    });
+      });
+    }
   }
 
   function highlightSwitch() {
@@ -140,7 +147,7 @@
 
   function loadEnglish() {
     window.YooLocaleEnglish = {translate};
-    return fetch(new URL("i18n-en.json?v=2", document.baseURI)).then((response) => {
+    return fetch(new URL("i18n-en.json?v=4", document.baseURI)).then((response) => {
       if (!response.ok) throw new Error("English catalog unavailable");
       return response.json();
     }).then((catalog) => {
