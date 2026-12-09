@@ -168,6 +168,7 @@
 <div id="modal" role="dialog" aria-modal="true" aria-label="Цыпа-бум"><div class="card" id="card"></div></div>
 
 <script src="sponsor-gate.js?v=1"></script>
+<script defer src="i18n-en.js?v=1"></script>
 <script>
 "use strict";
 // ============================================================================================
@@ -634,7 +635,10 @@ const BACK = (() => {
   try {
     // Only navigate within the page's own origin; never trust an arbitrary return URL.
     const u = new URL(params.get("back") || "index.html", location.href);
-    if (u.origin === location.origin && /^https?:$/.test(u.protocol) && !u.username && !u.password) return u.href;
+    if (u.origin === location.origin && /^https?:$/.test(u.protocol) && !u.username && !u.password) {
+      if (params.get("lang") === "en") u.searchParams.set("lang", "en");
+      return u.href;
+    }
   } catch (e) { /* Invalid return links never become executable navigation. */ }
   return null;
 })();
@@ -1212,7 +1216,8 @@ function updateHUD() {
   const aiming = drag && !drag.pan;
   const panning = drag && drag.pan;
   for (const [id, text] of [["ammo", "🐥 " + game.birdsLeft], ["foes", "😈 " + game.foes.length]]) {
-    if ($(id).textContent !== text) $(id).textContent = text;
+    const label = window.YooLocaleEnglish?.translate(text) ?? text;
+    if ($(id).textContent !== label) $(id).textContent = label;
   }
   $("shot-help").classList.toggle("active", Boolean(aiming || panning));
   $("shot-help").classList.toggle("panning", Boolean(panning));

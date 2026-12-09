@@ -1,0 +1,101 @@
+(() => {
+  "use strict";
+
+  if (new URLSearchParams(location.search).get("lang") !== "en") return;
+
+  const cyrillic = /[А-Яа-яЁё]/;
+  const marker = /⟦(\d+)⟧/g;
+  const uiAttributes = ["alt", "placeholder", "title", "aria-label", "aria-description"];
+  const selector = uiAttributes.map((attr) => "[" + attr + "]").join(",");
+  const escapeRegex = (text) => text.replace(/[.*+?^\$\{\}()|[\]\\]/g, "\\$&");
+  const cache = new Map();
+  let texts = {}, templates = [];
+
+  function lineTranslation(line) {
+    const source = line.trim();
+    if (!cyrillic.test(source)) return line;
+    let english = Object.hasOwn(texts, source) ? texts[source] : null;
+    if (english === null) {
+      for (const [pattern, target] of templates) {
+        const match = pattern.exec(source);
+        if (!match) continue;
+        english = target.replace(marker, (_, number) => {
+          const value = match.groups["p" + number];
+          return Object.hasOwn(texts, value) ? texts[value] : value;
+        });
+        break;
+      }
+    }
+    if (english === null && line.includes(" · ")) {
+      return line.split(" · ").map((part) => Object.hasOwn(texts, part) ? texts[part] : part).join(" · ");
+    }
+    return english === null ? line : line.replace(source, () => english);
+  }
+
+  function translate(text) {
+    if (typeof text !== "string" || !cyrillic.test(text)) return text;
+    if (cache.has(text)) return cache.get(text);
+    const english = text.split("\n").map(lineTranslation).join("\n");
+    if (cache.size >= 500) cache.clear();
+    cache.set(text, english);
+    return english;
+  }
+
+  function updateText(node) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest("script, style, textarea, [data-original-language]")) return;
+    const value = translate(node.nodeValue);
+    if (value === node.nodeValue) return;
+    if (parent.matches("option:not([value])")) parent.value = parent.value;
+    node.nodeValue = value;
+  }
+
+  function updateAttributes(element) {
+    if (element.closest("[data-original-language]")) return;
+    for (const name of uiAttributes) {
+      const current = element.getAttribute(name);
+      const english = translate(current);
+      if (english !== current) element.setAttribute(name, english);
+    }
+  }
+
+  function update(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      updateText(node);
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      updateAttributes(node);
+      for (const element of node.querySelectorAll(selector)) updateAttributes(element);
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) updateText(walker.currentNode);
+    }
+  }
+
+  window.YooLocaleEnglish = {translate};
+  fetch(new URL("i18n-en.json?v=1", document.baseURI)).then((response) => {
+    if (!response.ok) throw new Error("English catalog unavailable");
+    return response.json();
+  }).then((catalog) => {
+    texts = catalog.text;
+    templates = Object.entries(catalog.templates).map(([source, target]) => {
+      const parts = source.split(marker);
+      let pattern = escapeRegex(parts[0]);
+      for (let i = 1; i < parts.length; i += 2) {
+        pattern += "(?<p" + parts[i] + ">.*?)" + escapeRegex(parts[i + 1]);
+      }
+      return [new RegExp("^" + pattern + "$"), target];
+    });
+    cache.clear();
+    document.documentElement.lang = "en";
+    update(document.documentElement);
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "attributes") updateAttributes(mutation.target);
+        else if (mutation.type === "characterData") updateText(mutation.target);
+        else mutation.addedNodes.forEach(update);
+      }
+    });
+    observer.observe(document.documentElement, {
+      attributes: true, attributeFilter: uiAttributes, childList: true, characterData: true, subtree: true,
+    });
+  }).catch((error) => console.warn("English catalog could not be loaded", error));
+})();
