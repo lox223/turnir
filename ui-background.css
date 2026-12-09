@@ -10,8 +10,8 @@ main { position: relative; z-index: 1; }
   pointer-events: none;
   user-select: none;
   background:
-    radial-gradient(ellipse at 85% 16%, #6977860c, transparent 57%),
-    radial-gradient(ellipse at 6% 78%, #35415026, transparent 62%);
+    radial-gradient(ellipse at 85% 16%, #6a8f850d, transparent 57%),
+    radial-gradient(ellipse at 6% 78%, #455c4c25, transparent 62%);
 }
 .ambient-field {
   position: absolute;
@@ -52,7 +52,7 @@ main { position: relative; z-index: 1; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #17212b00 0%, #17212b55 46%, #17212b22 78%, #17212b88 100%);
+  background: linear-gradient(180deg, #111c2600 0%, #111c2655 46%, #111c2622 78%, #111c2688 100%);
 }
 .ambient-bg[data-motion="paused"] .ambient-orbit { animation-play-state: paused; }
 .ambient-bg[data-motion="paused"] :is(.ambient-field, .ambient-orbit) { will-change: auto; }

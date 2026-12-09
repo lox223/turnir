@@ -12,7 +12,7 @@
   function theme() {
     document.documentElement.dataset.uiTheme = "dark";
     for (const method of ["setHeaderColor", "setBackgroundColor", "setBottomBarColor"]) {
-      try { tg?.[method]?.("#17212b"); } catch (_) { /* Older Telegram clients may not expose every chrome color. */ }
+      try { tg?.[method]?.("#111c26"); } catch (_) { /* Older Telegram clients may not expose every chrome color. */ }
     }
   }
   theme();

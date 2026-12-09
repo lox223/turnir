@@ -1,5 +1,5 @@
 main > .tabs button[data-tab] {
-  font-size: clamp(.65625rem, 2.85vw, .75rem); white-space: nowrap; overflow-wrap: normal;
+  font-size: clamp(.65625rem, 2.85vw, .75rem); white-space: normal; overflow-wrap: anywhere;
 }
 @media (max-width: 359px) {
   main > .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -85,3 +85,25 @@ main > .tabs button[data-tab] {
 #upgrade-confirm p { color: var(--ui-muted); font-size: .875rem; line-height: 1.45; }
 #upgrade-confirm .upgrade-links { justify-content: flex-end; }
 #upgrade-confirm button[value="confirm"] { background: var(--ui-action); color: var(--ui-on-action); font-weight: 750; }
+
+/* Upgrade inventory shares the main shell while keeping rarity information visible. */
+.upgrade-panel { padding: clamp(15px, 4vw, 22px); border-color: #40535b; border-radius: 18px; background: #1b2b37; }
+.upgrade-panel label { color: #c4d2d2; font-size: .875rem; }
+#upgrade-stake { padding: 10px 12px; border-radius: 11px; background: #111f29; }
+.upgrade-items, .upgrade-modes { gap: 10px; margin-top: 12px; }
+.upgrade-item { min-height: 145px; padding: 12px 9px; border-radius: 14px; background: #14232d; }
+.upgrade-item[data-upgrade-card="target"] { background-color: #302f25; }
+.upgrade-item img { height: clamp(70px, 21vw, 110px); }
+.upgrade-item strong { font-size: .875rem; }
+.upgrade-item span, .upgrade-item small { font-size: .75rem; }
+.upgrade-modes button, .upgrade-links button { min-height: 48px; border-radius: 11px; }
+.upgrade-modes button[aria-pressed="true"] { border-color: var(--ui-action); background: #f1bf5524; }
+.upgrade-attempt { margin-top: 18px; }
+.upgrade-dial { width: 96px; height: 96px; }
+#upgrade-play { min-height: 50px; border-radius: 12px; }
+#upgrade-confirm { border-radius: 18px; background: var(--ui-surface); }
+@media (max-width: 359px) {
+  .upgrade-dial { width: 76px; height: 76px; }
+  .upgrade-item { min-height: 125px; }
+}
+

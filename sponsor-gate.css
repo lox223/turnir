@@ -1,33 +1,77 @@
 /* Compact sponsor interstitial; inherits YooSkins typography and dark chrome. */
+/* Mandatory sponsor interstitial — styled as a reward-inventory access card. */
 html.sponsor-locked { overflow: hidden; }
 #sponsor-gate[hidden] { display: none !important; }
-#sponsor-gate { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; overflow: auto; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); box-sizing: border-box; background: rgba(13, 19, 26, .97); color: #edf3fa; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+#sponsor-gate {
+  --gate-ink: #111c26;
+  --gate-panel: #1b2b37;
+  --gate-raised: #273c48;
+  --gate-paper: #f4f3e9;
+  --gate-gold: #f1bf55;
+  --gate-aqua: #86cfc5;
+  --gate-muted: #b6c7c8;
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center; overflow: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  box-sizing: border-box; color: var(--gate-paper);
+  background: radial-gradient(circle at 82% 10%, rgba(134, 207, 197, .12), transparent 29rem), var(--gate-ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
 #sponsor-gate * { box-sizing: border-box; }
-#sponsor-gate .sponsor-sheet { position: relative; width: 100%; max-width: 380px; margin: auto; padding: 25px 22px 20px; background: #17212b; border: 1px solid #334354; border-radius: 22px; box-shadow: 0 18px 70px #0005; }
-#sponsor-gate .sponsor-emblem { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: #233746; color: #8fcaff; margin-bottom: 18px; }
-#sponsor-gate svg { width: 39px; height: 39px; }
-#sponsor-gate h1 { font-size: 23px; line-height: 1.2; letter-spacing: -.6px; margin: 0 0 5px; color: #edf3fa; overflow-wrap: anywhere; }
-#sponsor-gate .sponsor-lead { color: #a9c6dd; margin: 0 0 17px; font-size: 14px; }
-#sponsor-gate #sponsor-copy { color: #c5d1de; margin: 0 0 21px; font-size: 14px; }
-#sponsor-gate .sponsor-growth { padding: 13px 0 18px; border-top: 1px solid #334354; }
-#sponsor-gate .sponsor-growth div { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 11px; color: #a9bbcc; }
-#sponsor-gate .sponsor-growth strong { font-weight: 600; color: #e3edf7; text-align: right; }
-#sponsor-gate progress { display: block; appearance: none; border: 0; border-radius: 9px; height: 5px; width: 100%; overflow: hidden; margin-top: 10px; background: #2d3a48; accent-color: #8fcaff; }
-#sponsor-gate progress::-webkit-progress-bar { background: #2d3a48; }
-#sponsor-gate progress::-webkit-progress-value { background: #8fcaff; border-radius: 9px; }
-#sponsor-gate progress::-moz-progress-bar { background: #8fcaff; }
-#sponsor-gate .sponsor-primary, #sponsor-gate button { display: block; width: 100%; min-height: 44px; padding: 11px 14px; text-align: center; font: 600 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; border-radius: 11px; text-decoration: none; cursor: pointer; letter-spacing: normal; }
-#sponsor-gate .sponsor-primary { background: #8fcaff; border: 1px solid #8fcaff; color: #102333; margin: 0 0 9px; }
-#sponsor-gate button { background: transparent; border: 1px solid #52677b; color: #edf3fa; box-shadow: none; }
-#sponsor-gate button:disabled { opacity: .6; cursor: wait; }
-#sponsor-gate :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-#sponsor-gate #sponsor-status { min-height: 38px; color: #c5d1de; margin: 14px 0 11px; font-size: 12px; }
-#sponsor-gate .sponsor-terms { color: #a2b3c4; font-size: 11px; line-height: 1.55; margin: 0; }
-#sponsor-gate #sponsor-language { position: absolute; top: 20px; right: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 70px; min-height: 44px; padding: 8px 12px; }
-#sponsor-gate .sponsor-help { margin: 10px 0 0; }
-#sponsor-gate .sponsor-help a { display: flex; align-items: center; min-height: 44px; color: #b9d9f5; font-size: 12px; text-underline-offset: 3px; }
-#sponsor-gate [data-locale-feedback] { color: #c5d1de; font-size: 12px; }
+#sponsor-gate .sponsor-sheet {
+  position: relative; width: 100%; max-width: 408px; margin: auto; padding: 30px 24px 22px;
+  overflow: hidden; background: var(--gate-panel); border: 1px solid rgba(244, 243, 233, .15);
+  border-radius: 18px; box-shadow: 0 24px 80px rgba(0, 0, 0, .48);
+}
+#sponsor-gate .sponsor-sheet::before {
+  content: ""; position: absolute; top: 0; left: 24px; right: 24px; height: 3px;
+  background: var(--gate-gold); box-shadow: 0 0 18px rgba(241, 191, 85, .32);
+}
+#sponsor-gate .sponsor-emblem {
+  width: 54px; height: 54px; display: grid; place-items: center; margin-bottom: 19px;
+  border: 1px solid rgba(134, 207, 197, .48); border-radius: 15px; background: var(--gate-raised);
+  color: var(--gate-aqua); box-shadow: inset 0 -8px 20px rgba(17, 28, 38, .3);
+}
+#sponsor-gate svg { width: 31px; height: 31px; }
+#sponsor-gate h1 { margin: 0 0 5px; padding-right: 82px; color: var(--gate-paper); font-size: clamp(23px, 6vw, 27px); line-height: 1.16; letter-spacing: -.55px; overflow-wrap: anywhere; }
+#sponsor-gate .sponsor-lead { margin: 0 0 19px; color: var(--gate-aqua); font-size: 14px; font-weight: 600; }
+#sponsor-gate #sponsor-copy { margin: 0 0 21px; color: #d4dfda; font-size: 14px; }
+#sponsor-gate .sponsor-growth { margin: 0 0 19px; padding: 14px; border: 1px solid rgba(244, 243, 233, .1); border-radius: 12px; background: var(--gate-raised); }
+#sponsor-gate .sponsor-growth div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; color: var(--gate-muted); font-size: 12px; }
+#sponsor-gate .sponsor-growth strong { color: var(--gate-paper); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+#sponsor-gate progress { display: block; width: 100%; height: 7px; margin-top: 11px; overflow: hidden; border: 0; border-radius: 999px; background: #111c26; accent-color: var(--gate-gold); }
+#sponsor-gate progress::-webkit-progress-bar { background: #111c26; }
+#sponsor-gate progress::-webkit-progress-value { border-radius: 999px; background: var(--gate-gold); }
+#sponsor-gate progress::-moz-progress-bar { border-radius: 999px; background: var(--gate-gold); }
+#sponsor-gate .sponsor-primary, #sponsor-gate button {
+  display: block; width: 100%; min-height: 48px; padding: 11px 14px; border-radius: 10px;
+  text-align: center; font: 700 14px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: .01em; text-decoration: none; cursor: pointer;
+}
+#sponsor-gate .sponsor-primary { margin: 0 0 9px; border: 1px solid var(--gate-aqua); background: var(--gate-aqua); color: #10252b; box-shadow: 0 3px 0 #4f938d; }
+#sponsor-gate .sponsor-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #4f938d; }
+#sponsor-gate button { border: 1px solid rgba(244, 243, 233, .29); background: transparent; color: var(--gate-paper); }
+#sponsor-gate button:active:not(:disabled) { background: rgba(244, 243, 233, .08); }
+#sponsor-gate button:disabled { opacity: .62; cursor: wait; }
+#sponsor-gate :focus-visible { outline: 3px solid var(--gate-gold); outline-offset: 3px; }
+#sponsor-gate #sponsor-status { min-height: 38px; margin: 15px 0 10px; color: #d4dfda; font-size: 12px; }
+#sponsor-gate .sponsor-terms { margin: 0; color: var(--gate-muted); font-size: 11px; line-height: 1.55; }
+#sponsor-gate #sponsor-language { position: absolute; top: 18px; right: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: auto; min-width: 76px; min-height: 44px; padding: 8px 10px; border-color: rgba(134, 207, 197, .45); color: var(--gate-aqua); font-size: 12px; }
+#sponsor-gate .sponsor-help { margin: 11px 0 0; }
+#sponsor-gate .sponsor-help a { display: flex; align-items: center; min-height: 44px; color: var(--gate-aqua); font-size: 12px; text-underline-offset: 3px; }
+#sponsor-gate [data-locale-feedback] { color: #d4dfda; font-size: 12px; }
 .locale-help { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 20px; }
-.locale-help a { display: inline-flex; align-items: center; min-height: 44px; color: #a6b3c1; font-size: 12px; text-underline-offset: 3px; }
-@media (max-width: 350px) { #sponsor-gate .sponsor-sheet { padding: 20px 17px 17px; } #sponsor-gate h1 { font-size: 21px; } }
+.locale-help a { display: inline-flex; align-items: center; min-height: 44px; color: #b6c7c8; font-size: 12px; text-underline-offset: 3px; }
+@media (max-width: 350px) {
+  #sponsor-gate { padding-inline: 10px; }
+  #sponsor-gate .sponsor-sheet { padding: 27px 17px 17px; border-radius: 15px; }
+  #sponsor-gate h1 { padding-right: 68px; font-size: 22px; }
+  #sponsor-gate #sponsor-language { top: 13px; right: 13px; min-width: 62px; padding-inline: 7px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #sponsor-gate { align-items: flex-start; padding-block: 12px; }
+  #sponsor-gate .sponsor-sheet { max-width: 620px; padding-top: 23px; }
+  #sponsor-gate .sponsor-emblem { width: 42px; height: 42px; margin-bottom: 10px; }
+  #sponsor-gate .sponsor-growth { margin-bottom: 11px; padding-block: 9px; }
+}
 @media (prefers-reduced-motion: reduce) { #sponsor-gate, #sponsor-gate * { animation: none !important; transition: none !important; } }
