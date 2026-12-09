@@ -566,7 +566,7 @@
 <link rel="stylesheet" href="ui-refresh.css?v=0225">
 <link rel="stylesheet" href="sponsor-gate.css?v=1">
 <link rel="stylesheet" href="ui-background.css?v=3">
-<link rel="stylesheet" href="skin-upgrade.css?v=2">
+<link rel="stylesheet" href="skin-upgrade.css?v=3">
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -1123,7 +1123,7 @@
 </main>
 
 <script src="sponsor-gate.js?v=1"></script>
-<script src="skin-upgrade.js?v=1"></script>
+<script src="skin-upgrade.js?v=2"></script>
 <script src="ui-refresh.js?v=0226-sponsor"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1951,7 +1951,36 @@
       caseTone(330, v * .7, .045, 0, 170, "triangle");
       caseNoise(v * .7, .032, 1800, 700);
     }
-    return { load, unlock, play, toggle, rig, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase };
+    function upgradeStart() {
+      caseTone(138, .14, .28, 0, 68);
+      caseTone(420, .075, .085, .022, 240, "triangle");
+      caseNoise(.095, .23, 640, 1850);
+      caseTone(190, .05, .34, .075, 455, "triangle");
+    }
+    function upgradeTick(progress) {
+      const brake = Math.max(0, (progress - .55) / .45);
+      const pitch = 1100 - brake * 370;
+      caseTone(pitch, .037 + brake * .026, .035 + brake * .018, 0, pitch * .53, "triangle");
+      caseNoise(.042 + brake * .016, .031, 2200 - brake * 560, 780);
+      if (brake > .3) caseTone(165, .042 * brake, .075, 0, 87);
+    }
+    function upgradeResult(won) {
+      if (won) {
+        caseTone(147, .14, .36, 0, 73);
+        caseNoise(.085, .32, 1900, 550);
+        [293.66, 369.99, 440, 587.33].forEach((note, i) => {
+          caseTone(note, .068, .47, .04 + i * .067);
+          caseTone(note * 2, .019, .32, .045 + i * .067, note * 2, "triangle");
+        });
+        return;
+      }
+      caseNoise(.092, .15, 970, 360);
+      caseTone(155, .11, .26, 0, 53);
+      caseTone(260, .065, .095, .018, 132, "triangle");
+      caseTone(116.54, .046, .24, .085, 83);
+    }
+    return { load, unlock, play, toggle, rig, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
+      upgradeStart, upgradeTick, upgradeResult };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.

@@ -42,16 +42,25 @@ main > .tabs button[data-tab] {
 .upgrade-modes button:disabled, .upgrade-links button:disabled { opacity: .58; cursor: default; }
 .upgrade-attempt { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .upgrade-dial {
-  position: relative; display: grid; place-items: center; flex: none; width: 78px; height: 78px;
+  position: relative; display: grid; place-items: center; flex: none; width: 86px; height: 86px;
   border-radius: 50%; background: conic-gradient(var(--ui-action) var(--upgrade-arc), var(--ui-line) 0);
   font-weight: 750; font-size: .875rem; font-variant-numeric: tabular-nums; --upgrade-arc: 120deg;
 }
 .upgrade-dial::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ui-surface); }
-.upgrade-dial span { position: relative; }
+.upgrade-dial::after {
+  content: ""; position: absolute; inset: 8px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(#aab8c73d 0 1.5deg, transparent 1.5deg 36deg);
+  mask-image: radial-gradient(circle, transparent 58%, #000 60% 69%, transparent 71%);
+}
+.upgrade-dial span { position: relative; z-index: 1; }
+.upgrade-dial[data-motion="spinning"] { box-shadow: 0 0 16px #ffd43b45; }
+.upgrade-dial[data-motion="spinning"] .upgrade-needle { will-change: transform; }
+.upgrade-dial[data-motion="won"] { box-shadow: 0 0 22px #ffd43b9e, inset 0 0 8px #fff3bb; }
+.upgrade-dial[data-motion="lost"] { box-shadow: 0 0 12px #ffb5b547; }
 .upgrade-needle { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .upgrade-needle::before {
-  content: ""; position: absolute; top: -3px; left: calc(50% - 2px); width: 4px; height: 11px;
-  border-radius: 3px; background: #fff; box-shadow: 0 0 6px #0009;
+  content: ""; position: absolute; top: -3px; left: calc(50% - 2px); width: 4px; height: 13px;
+  border-radius: 3px; background: #fff7db; box-shadow: 0 0 7px #000a;
 }
 .upgrade-play { flex: 1; min-width: 0; }
 #upgrade-play {

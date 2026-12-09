@@ -17,7 +17,7 @@
     const priceText = (price) => money.format(price / 100) + " ₽";
     const nameFor = (code) => itemsByCode.get(code)?.name || "Скин";
     let items = [], multiplier = 3, visible = false, loading = false, busy = false;
-    let pending = null, outcome = null, animation = null;
+    let pending = null, outcome = null, stopSpin = null;
 
     function paintCard(card, item, placeholder) {
       const entry = itemsByCode.get(item?.code);
@@ -129,26 +129,68 @@
       }
     }
 
-    async function reveal(result) {
-      if (!visible || document.hidden) return;
-      const arc = 360 / result.multiplier;
-      const angle = result.won ? arc * .62 : arc + (360 - arc) * .54;
-      const end = "rotate(" + angle + "deg)";
-      if (!reducedMotion.matches && needle.animate) {
-        animation = needle.animate(
-          [{transform: "rotate(0deg)"}, {transform: "rotate(" + (720 + angle) + "deg)"}],
-          {duration: 960, easing: "cubic-bezier(.15,.55,.3,1)"},
-        );
-        const ticks = setInterval(() => { if (visible && !document.hidden) sounds.caseTick(.35); }, 145);
-        try { await animation.finished; } catch (_) { /* Tab or page was hidden. */ }
-        finally { clearInterval(ticks); animation = null; }
-      }
-      if (!visible || document.hidden) return;
-      needle.style.transform = end;
-      if (result.won) sounds.caseWin(result.target.code, true);
-      else sounds.secretBurn();
-      try { telegram?.HapticFeedback?.notificationOccurred?.(result.won ? "success" : "warning"); }
+    function playResult(won) {
+      sounds.upgradeResult(won);
+      try { telegram?.HapticFeedback?.notificationOccurred?.(won ? "success" : "warning"); }
       catch (_) { /* Haptics can be unavailable in the Telegram client. */ }
+    }
+
+    function reveal(result) {
+      if (!visible || document.hidden) return;
+      if (reducedMotion.matches) {
+        playResult(result.won);
+        return;
+      }
+      const arc = 360 / result.multiplier;
+      // Use the server's outcome to choose a sector. Animate to a point inside it.
+      const sectorStart = result.won ? 0 : arc;
+      const sectorSize = result.won ? arc : 360 - arc;
+      const angle = sectorStart + sectorSize * (.12 + Math.random() * .76);
+      const duration = 4000 + Math.random() * 2000;
+      const travelTime = duration - 360;
+      const totalAngle = (4 + Math.floor(Math.random() * 2)) * 360 + angle;
+      const started = performance.now();
+      let frame, lastNotch = 0, lastTick = started, landed = false;
+
+      play.textContent = "Апгрейд…";
+      dial.dataset.motion = "spinning";
+      sounds.upgradeStart();
+      return new Promise((resolve) => {
+        stopSpin = () => {
+          cancelAnimationFrame(frame);
+          delete dial.dataset.motion;
+          needle.style.transform = "";
+          stopSpin = null;
+          resolve();
+        };
+
+        function draw(now) {
+          const elapsed = Math.max(0, now - started);
+          const progress = Math.min(1, elapsed / travelTime);
+          if (progress < 1) {
+            // Accelerate for the first 12%, then ease out to a stop.
+            const position = progress < .12 ? .16 * (progress / .12) ** 2
+              : 1 - .84 * ((1 - progress) / .88) ** 2.8;
+            const degrees = totalAngle * position;
+            needle.style.transform = "rotate(" + degrees + "deg)";
+            const notch = Math.floor(degrees / 36);
+            if (notch > lastNotch && now - lastTick >= 55) {
+              sounds.upgradeTick(progress);
+              lastNotch = notch;
+              lastTick = now;
+            }
+          } else if (!landed) {
+            landed = true;
+            needle.style.transform = "rotate(" + angle + "deg)";
+            dial.dataset.motion = result.won ? "won" : "lost";
+            playResult(result.won);
+          }
+          if (elapsed < duration) frame = requestAnimationFrame(draw);
+          else stopSpin();
+        }
+
+        frame = requestAnimationFrame(draw);
+      });
     }
 
     async function runAttempt() {
@@ -165,7 +207,7 @@
       outcome = null;
       needle.style.transform = "";
       render();
-      sounds.unlock().then(() => { if (busy && visible && !document.hidden) sounds.caseOpen(); });
+      sounds.unlock();
       let reload = false;
       let errorMessage = "";
       try {
@@ -223,14 +265,16 @@
     refreshButton.addEventListener("click", refresh);
     caseButton.addEventListener("click", () => showTab("case"));
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) animation?.cancel();
+      if (document.hidden) stopSpin?.();
     });
     return {
       setVisible(value) {
+        const wasVisible = visible;
         visible = value;
         if (visible) refresh();
         else {
-          animation?.cancel();
+          stopSpin?.();
+          if (wasVisible) sounds.clearCase();
           if (confirmDialog.open) confirmDialog.close("cancel");
         }
       },
