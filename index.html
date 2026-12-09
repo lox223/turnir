@@ -563,11 +563,11 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=0225">
+<link rel="stylesheet" href="ui-refresh.css?v=0232">
 <link rel="stylesheet" href="sponsor-gate.css?v=1">
 <link rel="stylesheet" href="ui-background.css?v=3">
 <link rel="stylesheet" href="skin-upgrade.css?v=3">
-<script defer src="i18n-en.js?v=1"></script>
+<script defer src="i18n-en.js?v=2"></script>
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -720,6 +720,12 @@
 </div>
 <button type="button" id="live-pill" class="hidden">🔴 Эфир</button>
 <main>
+  <div class="locale-bar">
+    <span id="locale-feedback" role="status" hidden></span>
+    <button id="locale-switch" type="button" aria-label="Switch to English" disabled>
+      <span aria-hidden="true">🌐</span><span>ENG</span>
+    </button>
+  </div>
   <nav class="tabs" aria-label="Разделы приложения">
     <button type="button" data-tab="progress" class="on" aria-current="page"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4ZM15 8v8"/></svg><span>Билеты</span></button>
     <button type="button" data-tab="case"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4M12 11v10M7.5 5l9 4v5"/></svg><span>Кейс</span></button>
@@ -1123,7 +1129,7 @@
   <div class="note" id="note"></div>
 </main>
 
-<script src="sponsor-gate.js?v=1"></script>
+<script src="sponsor-gate.js?v=2"></script>
 <script src="skin-upgrade.js?v=2"></script>
 <script src="ui-refresh.js?v=0226-sponsor"></script>
 <script>
@@ -2189,6 +2195,7 @@
   // A query parameter is not proof that the host belongs to this bot: never send initData to it.
   const DEFAULT_API = "https://posh-cauterize-buffing.ngrok-free.dev";
   const API = DEFAULT_API;
+  window.YooLocaleApi = API;
   const live = Boolean(inTelegram && tg.initData);
   window.YooSponsor?.init({api: API, telegram: tg, splash: true});
 

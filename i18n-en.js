@@ -1,7 +1,75 @@
 (() => {
   "use strict";
 
-  if (new URLSearchParams(location.search).get("lang") !== "en") return;
+  const search = new URLSearchParams(location.search);
+  const telegram = window.Telegram?.WebApp;
+  const initData = telegram?.initData;
+  const button = document.getElementById("locale-switch");
+  const feedback = document.getElementById("locale-feedback");
+  const detect = (code) => (typeof code === "string" && code.trim())
+    ? (code.trim().split(/[-_]/, 1)[0].toLowerCase() === "en" ? "en" : "ru") : null;
+  const device = detect(navigator.language || navigator.languages?.[0]);
+  const telegramLanguage = detect(telegram?.initDataUnsafe?.user?.language_code);
+  const initial = search.get("lang");
+  const fallback = ["en", "ru"].includes(initial) ? initial : device === "en" || telegramLanguage === "en" ? "en" : "ru";
+
+  async function syncLanguage(language) {
+    if (!initData || !window.YooLocaleApi) return language || fallback;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), language ? 8000 : 2400);
+    try {
+      const response = await fetch(window.YooLocaleApi + "/api/locale", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"},
+        body: JSON.stringify({initData, device_language: device, ...(language && {language})}),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error("Locale service unavailable");
+      const data = await response.json();
+      if (!["en", "ru"].includes(data.language)) throw new Error("Invalid locale");
+      return data.language;
+    } catch (error) {
+      if (language) throw error;
+      return fallback;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function showSwitch(language) {
+    if (!button) return;
+    const english = language === "en";
+    button.querySelector("span:last-child").textContent = english ? "RU" : "ENG";
+    button.setAttribute("aria-label", english ? "Switch to Russian" : "Switch to English");
+    button.disabled = false;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      feedback.hidden = true;
+      try {
+        const selected = await syncLanguage(english ? "ru" : "en");
+        const next = new URL(location.href);
+        next.searchParams.set("lang", selected);
+        const tab = document.querySelector(".tabs [aria-current='page']")?.dataset.tab;
+        if (tab) next.hash = tab;
+        if (next.search === location.search) {
+          history.replaceState(history.state, "", next.href);
+          location.reload();
+        } else {
+          location.replace(next.href);
+        }
+      } catch (_) {
+        feedback.dataset.originalLanguage = "";
+        feedback.textContent = english ? "Couldn't switch languages. Try again." : "Не удалось переключить язык. Попробуй ещё раз.";
+        feedback.hidden = false;
+        button.disabled = false;
+      }
+    });
+  }
+
+  function highlightSwitch() {
+    button.classList.add("locale-highlight");
+    setTimeout(() => button.classList.remove("locale-highlight"), 5000);
+  }
 
   const cyrillic = /[А-Яа-яЁё]/;
   const marker = /⟦(\d+)⟧/g;
@@ -70,32 +138,43 @@
     }
   }
 
-  window.YooLocaleEnglish = {translate};
-  fetch(new URL("i18n-en.json?v=1", document.baseURI)).then((response) => {
-    if (!response.ok) throw new Error("English catalog unavailable");
-    return response.json();
-  }).then((catalog) => {
-    texts = catalog.text;
-    templates = Object.entries(catalog.templates).map(([source, target]) => {
-      const parts = source.split(marker);
-      let pattern = escapeRegex(parts[0]);
-      for (let i = 1; i < parts.length; i += 2) {
-        pattern += "(?<p" + parts[i] + ">.*?)" + escapeRegex(parts[i + 1]);
-      }
-      return [new RegExp("^" + pattern + "$"), target];
-    });
-    cache.clear();
-    document.documentElement.lang = "en";
-    update(document.documentElement);
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === "attributes") updateAttributes(mutation.target);
-        else if (mutation.type === "characterData") updateText(mutation.target);
-        else mutation.addedNodes.forEach(update);
-      }
-    });
-    observer.observe(document.documentElement, {
-      attributes: true, attributeFilter: uiAttributes, childList: true, characterData: true, subtree: true,
-    });
-  }).catch((error) => console.warn("English catalog could not be loaded", error));
+  function loadEnglish() {
+    window.YooLocaleEnglish = {translate};
+    return fetch(new URL("i18n-en.json?v=1", document.baseURI)).then((response) => {
+      if (!response.ok) throw new Error("English catalog unavailable");
+      return response.json();
+    }).then((catalog) => {
+      texts = catalog.text;
+      templates = Object.entries(catalog.templates).map(([source, target]) => {
+        const parts = source.split(marker);
+        let pattern = escapeRegex(parts[0]);
+        for (let i = 1; i < parts.length; i += 2) {
+          pattern += "(?<p" + parts[i] + ">.*?)" + escapeRegex(parts[i + 1]);
+        }
+        return [new RegExp("^" + pattern + "$"), target];
+      });
+      cache.clear();
+      document.documentElement.lang = "en";
+      update(document.documentElement);
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          if (mutation.type === "attributes") updateAttributes(mutation.target);
+          else if (mutation.type === "characterData") updateText(mutation.target);
+          else mutation.addedNodes.forEach(update);
+        }
+      });
+      observer.observe(document.documentElement, {
+        attributes: true, attributeFilter: uiAttributes, childList: true, characterData: true, subtree: true,
+      });
+    }).catch((error) => console.warn("English catalog could not be loaded", error));
+  }
+
+  syncLanguage().then((language) => {
+    showSwitch(language);
+    if (button) {
+      if (window.YooSponsor) window.YooSponsor.whenAllowed(highlightSwitch);
+      else highlightSwitch();
+    }
+    if (language === "en") loadEnglish();
+  });
 })();

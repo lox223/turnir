@@ -161,7 +161,7 @@
         const endpoint = new URL(options.api, location.href);
         const method = String(config?.method || input?.method || "GET").toUpperCase();
         const protectedRequest = url.origin === endpoint.origin && url.pathname.startsWith("/api/")
-          && url.pathname !== "/api/sponsor" && method === "POST";
+          && !["/api/sponsor", "/api/locale"].includes(url.pathname) && method === "POST";
         if (protectedRequest && !allowed) throw new Error("Sponsor access not confirmed");
         const response = await nativeFetch(input, config);
         if (protectedRequest && [403, 503].includes(response.status)) {

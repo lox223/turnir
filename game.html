@@ -167,8 +167,8 @@
 <div id="game-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Цыпа-бум"><div class="card" id="card"></div></div>
 
-<script src="sponsor-gate.js?v=1"></script>
-<script defer src="i18n-en.js?v=1"></script>
+<script src="sponsor-gate.js?v=2"></script>
+<script defer src="i18n-en.js?v=2"></script>
 <script>
 "use strict";
 // ============================================================================================
@@ -629,6 +629,7 @@ const BOT = params.get("bot") || "YooStonkBot";
 // Neither a query parameter nor a hosting provider's domain proves ownership of an endpoint.
 const DEFAULT_API = "https://posh-cauterize-buffing.ngrok-free.dev";
 const API = DEFAULT_API;
+window.YooLocaleApi = API;
 const signed = Boolean(inTelegram && tg.initData);
 window.YooSponsor?.init({api: API, telegram: tg, splash: false});
 const BACK = (() => {
@@ -636,7 +637,8 @@ const BACK = (() => {
     // Only navigate within the page's own origin; never trust an arbitrary return URL.
     const u = new URL(params.get("back") || "index.html", location.href);
     if (u.origin === location.origin && /^https?:$/.test(u.protocol) && !u.username && !u.password) {
-      if (params.get("lang") === "en") u.searchParams.set("lang", "en");
+      const locale = params.get("lang");
+      if (locale === "en" || locale === "ru") u.searchParams.set("lang", locale);
       return u.href;
     }
   } catch (e) { /* Invalid return links never become executable navigation. */ }

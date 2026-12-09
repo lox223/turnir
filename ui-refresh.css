@@ -143,3 +143,24 @@ main :is(button, a, input, summary):focus-visible { outline: 2px solid var(--ui-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.locale-bar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 8px; }
+.locale-bar [role="status"] { color: var(--ui-error); font-size: .75rem; }
+#locale-switch {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 5px;
+  min-height: 44px; min-width: 70px; padding: 6px 10px; border: 1px solid #ffd43b8c;
+  border-radius: 9px; color: var(--ui-accent-ink); background: var(--ui-surface);
+  font-size: .8125rem; font-weight: 750; cursor: pointer;
+}
+#locale-switch.locale-highlight {
+  background: var(--ui-action); color: var(--ui-on-action);
+  box-shadow: 0 0 0 3px #ffd43b4a, 0 0 22px #ffd43b7a;
+  animation: locale-glow 1s ease-in-out infinite alternate;
+}
+@keyframes locale-glow {
+  from { box-shadow: 0 0 0 2px #ffd43b4a, 0 0 13px #ffd43b65; }
+  to { box-shadow: 0 0 0 4px #ffd43b60, 0 0 23px #ffd43b95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #locale-switch.locale-highlight { animation: none; }
+}
