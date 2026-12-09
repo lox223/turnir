@@ -1,4 +1,4 @@
-main > .tabs button {
+main > .tabs button[data-tab] {
   font-size: clamp(.65625rem, 2.85vw, .75rem); white-space: nowrap; overflow-wrap: normal;
 }
 @media (max-width: 359px) {
