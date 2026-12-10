@@ -1,5 +1,5 @@
 main > .tabs button[data-tab] {
-  font-size: clamp(.65625rem, 2.85vw, .75rem); white-space: normal; overflow-wrap: anywhere;
+  font-size: clamp(.625rem, 2.78vw, .75rem); white-space: normal; overflow-wrap: anywhere;
 }
 @media (max-width: 359px) {
   main > .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -115,7 +115,7 @@ main > .tabs button[data-tab] {
 .upgrade-dial { transition: box-shadow 240ms ease-out; }
 .upgrade-dial[data-motion="spinning"] .upgrade-needle::after {
   content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(from 300deg, transparent, #ffe39c70 58deg, transparent 60deg);
+  opacity: var(--trail, 0); background: conic-gradient(from 300deg, transparent, #ffe39c70 58deg, transparent 60deg);
   mask-image: radial-gradient(circle, transparent 62%, #000 64% 69%, transparent 71%);
 }
 @keyframes upgrade-glass {
@@ -133,3 +133,40 @@ main > .tabs button[data-tab] {
   .upgrade-item { min-height: 125px; }
 }
 
+
+/* Let the item artwork and its actual rarity lead the comparison. */
+.upgrade-panel { background: linear-gradient(155deg, #213444, #162632 70%); padding: 14px; }
+.upgrade-panel label { margin: 0 0 6px; }
+.upgrade-items { position: relative; gap: 12px; }
+.upgrade-items::after {
+  content: ""; pointer-events: none; position: absolute; top: 38%; left: 50%; width: 26px; height: 26px;
+  transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid #536574; background: #13222f
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10h12m-5-5 5 5-5 5' stroke='%23ffcf69' stroke-width='2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat;
+}
+.upgrade-item { isolation: isolate; border-bottom-width: 3px; padding: 10px 8px; }
+.upgrade-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: .3;
+  background: radial-gradient(ellipse at 50% 40%, var(--upgrade-rarity), transparent 67%);
+}
+.upgrade-item[data-upgrade-card="target"] { background-color: #242f3c; }
+.upgrade-item[data-upgrade-card="target"] span { color: var(--ui-accent-ink); }
+.upgrade-item span { font-weight: 650; letter-spacing: .04em; }
+.upgrade-item img { filter: drop-shadow(0 6px 5px #030c1970); }
+.upgrade-item b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.upgrade-attempt { border-top: 1px solid #ffffff17; padding-top: 14px; margin-top: 14px; }
+.upgrade-dial::before { background: radial-gradient(circle at 50% 35%, #293f50, #0d1b28); box-shadow: inset 0 2px 6px #08142191; }
+.upgrade-last { border-left: 3px solid var(--ui-muted); background: #101e2b; padding: 12px; border-radius: 10px; }
+.upgrade-last[data-won="true"] { border-color: var(--ui-action); }
+@media (prefers-reduced-motion: no-preference) {
+  #upgrade-confirm[open], .upgrade-last:not([hidden]) { animation: section-in 190ms var(--motion-ease); }
+  .upgrade-item[data-reveal="won"] img { animation: prize-lift 350ms ease-out; }
+  @keyframes prize-lift { 45% { transform: translateY(-4px) scale(1.09); } }
+}
+
+@media (min-width: 360px) {
+  html[lang="en"] main > .tabs { grid-template-columns: .94fr .8fr 1.07fr .78fr 1.43fr 1.04fr; }
+  html[lang="en"] main > .tabs button[data-tab] { font-size: clamp(10px, 2.7vw, 12px); letter-spacing: -.025em; }
+}
+@media (max-width: 359px) {
+  html[lang="en"] main > .tabs button[data-tab] { flex-direction: column; font-size: 11px; }
+}

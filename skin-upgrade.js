@@ -161,6 +161,7 @@
         stopSpin = (cancelled = true) => {
           cancelAnimationFrame(frame);
           delete dial.dataset.motion;
+          needle.style.removeProperty?.("--trail");
           delete targetCard.dataset.reveal;
           if (cancelled) sounds.clearCase();
           needle.style.transform = "";
@@ -177,6 +178,8 @@
               : 1 - .84 * ((1 - progress) / .88) ** 2.8;
             const degrees = totalAngle * position;
             needle.style.transform = "rotate(" + degrees + "deg)";
+            // The trail contracts as the needle brakes, leaving the final sector unobscured.
+            needle.style.setProperty?.("--trail", (Math.min(1, progress / .12) * (1 - progress) ** 1.6).toFixed(3));
             const notch = Math.floor(degrees / 36);
             if (notch > lastNotch && now - lastTick >= 55) {
               sounds.upgradeTick(progress);
@@ -263,9 +266,15 @@
 
     select.addEventListener("change", () => { needle.style.transform = ""; render(); });
     buttons.forEach((button) => button.addEventListener("click", () => {
-      multiplier = Number(button.dataset.multiplier);
+      const mode = Number(button.dataset.multiplier);
+      if (mode === multiplier) return;
+      multiplier = mode;
+      sounds.selectMode(mode === 5);
       needle.style.transform = "";
       render();
+      if (!reducedMotion.matches) targetCard.querySelector("img").animate?.(
+        [{opacity: .45, transform: "translateY(5px) scale(.93)"}, {opacity: 1, transform: "none"}],
+        {duration: 230, easing: "cubic-bezier(.2,.8,.25,1)"});
     }));
     refreshButton.addEventListener("click", refresh);
     caseButton.addEventListener("click", () => showTab("case"));

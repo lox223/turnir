@@ -563,11 +563,11 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=0234">
+<link rel="stylesheet" href="ui-refresh.css?v=0239">
 <link rel="stylesheet" href="sponsor-gate.css?v=3">
 <link rel="stylesheet" href="ui-background.css?v=4">
-<link rel="stylesheet" href="skin-upgrade.css?v=5">
-<script defer src="i18n-en.js?v=5"></script>
+<link rel="stylesheet" href="skin-upgrade.css?v=6">
+<script defer src="i18n-en.js?v=5.1"></script>
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -768,7 +768,7 @@
     <div id="progress-content" class="hidden">
       <div class="progress-hero" id="p-hero">
         <div class="p-label" id="p-prize">Текущий розыгрыш</div>
-        <div class="p-tickets"><span id="p-tickets">0</span> <span>билетов</span></div>
+        <div class="p-tickets"><span id="p-tickets">0</span> <span id="p-ticket-unit">билетов</span></div>
         <div class="p-chance" id="p-chance"></div>
         <div class="p-visual hidden" id="p-visual">
           <img id="p-visual-img" alt="Афиша музыкального розыгрыша" decoding="async">
@@ -1134,7 +1134,7 @@
 </main>
 
 <script src="sponsor-gate.js?v=3"></script>
-<script src="skin-upgrade.js?v=3"></script>
+<script src="skin-upgrade.js?v=4"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1566,6 +1566,7 @@
     field.addEventListener("change", (event) => {
       if (field.disabled || !inputs.includes(event.target) || !["classic", "secret"].includes(event.target.value)) return;
       mode = event.target.value;
+      SFX.selectMode?.(mode === "secret");
       try { localStorage.setItem("case-animation", mode); } catch (_) { /* private browsing */ }
       paint();
     });
@@ -1787,7 +1788,8 @@
     try { on = localStorage.getItem("sfx") !== "off"; } catch (e) { /* storage can be unavailable: default to on */ }
     const buttons = [$("snd"), $("upgrade-snd")].filter(Boolean);
     const paint = () => buttons.forEach((button) => {
-      button.textContent = on ? "🔊" : "🔇";
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="' +
+        (on ? 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12' : 'm16 10 5 5m0-5-5 5') + '"/></svg>';
       button.setAttribute("aria-pressed", String(on));
       button.title = on ? "Звук включён" : "Звук выключен";
     });
@@ -1800,7 +1802,7 @@
         gain = ctx.createGain();
         gain.channelCount = 1;
         gain.channelCountMode = "explicit";
-        gain.gain.value = 1.15;
+        gain.gain.value = on ? 1.15 : 0;
         gain.connect(ctx.destination);
       } catch (e) { ctx = null; }
       return ctx;
@@ -1846,6 +1848,12 @@
       on = !on;
       try { localStorage.setItem("sfx", on ? "on" : "off"); } catch (e) { /* ignore */ }
       paint();
+      if (gain) {
+        const t = ctx.currentTime;
+        gain.gain.cancelScheduledValues(t);
+        gain.gain.setValueAtTime(gain.gain.value, t);
+        gain.gain.linearRampToValueAtTime(on ? 1.15 : 0, t + .018);
+      }
       if (on) unlock();
       else clearCase();
     }
@@ -1907,11 +1915,12 @@
     }
     // The animation owns the clock: one mechanical click per crossing, not a prerecorded rhythm.
     function caseTick(progress = 0) {
-      const p = Math.min(1, Math.max(0, progress)), f = 900 - p * 300 + Math.random() * 35;
+      const p = Math.min(1, Math.max(0, progress)), f = 820 - p * 260 + Math.random() * 20;
       const v = .045 + p * .025;
       caseTone(f, v, .028 + p * .022, 0, f * .55, "triangle");
       caseTone(185, v * .9, .052, 0, 95);
-      caseNoise(v * .85, .026, 1500, 650);
+      caseNoise(v * .64, .026, 1500, 650);
+      if (p > .62) caseTone(f * .76, .022, .072, .018, f * .64);
     }
     function clearCase() {
       const t = ctx ? ctx.currentTime : 0;
@@ -1931,10 +1940,15 @@
       caseTone(360, .052, .075, .025, 190, "triangle");
       caseNoise(.065, .13, 1600, 500, .07);
     }
+    // A soft mallet attack and a quieter, slightly stretched partial.
+    function chime(hz, at, level, length) {
+      caseTone(hz, level, length, at);
+      caseTone(hz * 2.003, level * .22, length * .53, at + .003);
+    }
     function caseWin(code, hasSkin) {
       if (!hasSkin) {
-        caseTone(220, .045, .22, 0, 196);
-        caseTone(329.63, .035, .28, .065);
+        chime(392, 0, .048, .23);
+        chime(523.25, .079, .044, .34);
         caseNoise(.03, .13, 950, 450);
         return;
       }
@@ -1943,8 +1957,7 @@
       caseNoise(.022, .38, 2100, 850, .09);
       const notes = code === "ak" ? [261.63, 329.63, 392, 523.25] : [261.63, 329.63, 392];
       notes.forEach((f, i) => {
-        caseTone(f, .046, .48, .045 + i * .055);
-        caseTone(f / 2, .018, .55, .055 + i * .055, f / 2, "triangle");
+        chime(f, .038 + i * .078, .058 - i * .004, .56 + i * .065);
       });
     }
     // Soft seal turn and short ember crackle; same mute, limiter and lifecycle as the strip.
@@ -1975,31 +1988,35 @@
       caseNoise(.095, .23, 640, 1850);
       caseTone(660, .016, .22, .055, 330);
       caseTone(190, .05, .34, .075, 455, "triangle");
+      caseNoise(.04, .48, 480, 2100, .11);
     }
     function upgradeTick(progress) {
       const brake = Math.max(0, (progress - .55) / .45);
-      const pitch = 1100 - brake * 370;
+      const pitch = 860 + 120 * Math.min(1, progress / .12) - brake * 390;
       caseTone(pitch, .037 + brake * .026, .035 + brake * .018, 0, pitch * .53, "triangle");
       caseNoise(.042 + brake * .016, .031, 2200 - brake * 560, 780);
-      if (brake > .3) caseTone(165, .042 * brake, .075, 0, 87);
+      if (brake > .18) caseTone(292, .052 * brake, .105, .012, 137, "triangle");
     }
     function upgradeResult(won) {
       if (won) {
         caseTone(147, .14, .36, 0, 73);
         caseNoise(.085, .32, 1900, 550);
         [293.66, 369.99, 440, 587.33].forEach((note, i) => {
-          caseTone(note, .068, .47, .04 + i * .067);
-          caseTone(note * 2, .019, .32, .045 + i * .067, note * 2, "triangle");
+          chime(note, .035 + i * .084, .065 - i * .004, .48 + i * .11);
         });
         return;
       }
       caseNoise(.092, .15, 970, 360);
       caseTone(155, .11, .26, 0, 53);
       caseTone(260, .065, .095, .018, 132, "triangle");
-      caseTone(116.54, .046, .24, .085, 83);
+      caseTone(196, .037, .28, .075, 131);
+    }
+    function selectMode(high) {
+      caseTone(high ? 493.88 : 392, .031, .105, 0);
+      caseNoise(.017, .035, 1550, 640);
     }
     return { load, unlock, play, toggle, rig, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
-      upgradeStart, upgradeTick, upgradeResult };
+      upgradeStart, upgradeTick, upgradeResult, selectMode };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.
@@ -2102,7 +2119,12 @@
         if (track.children[s.index]) track.children[s.index].classList.remove("focus");
         if (track.children[index]) track.children[index].classList.add("focus");
         s.index = index;
-        if (now - s.lastTick >= 42) { SFX.caseTick(p); s.lastTick = now; }
+        if (now - s.lastTick >= 42) {
+          SFX.caseTick(p); s.lastTick = now;
+          if (p > .56) box.querySelector?.(".roll-marker")?.animate?.(
+            [{transform: "translateX(2px)"}, {transform: "translateX(0)"}],
+            {duration: 95, easing: "ease-out"});
+        }
         if (now - s.lastHaptic >= 90) {
           try { if (inTelegram && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (_) { /* optional */ }
           s.lastHaptic = now;
@@ -2286,6 +2308,10 @@
         visual.classList.remove("hidden"); hero.classList.add("music");
       } else hideVisual();
       $("p-tickets").textContent = data.giveaway.tickets;
+      const count = Number(data.giveaway.tickets);
+      const plural = count % 100 >= 11 && count % 100 <= 14 ? "билетов"
+        : count % 10 === 1 ? "билет" : [2, 3, 4].includes(count % 10) ? "билета" : "билетов";
+      $("p-ticket-unit").textContent = document.documentElement.lang === "en" ? (count === 1 ? "ticket" : "tickets") : plural;
       $("p-chance").textContent = data.giveaway.chance ? "Твой " + data.giveaway.chance.replace(/<[^>]*>/g, "") : "Участвуй в розыгрыше, чтобы копить билеты.";
       $("p-friends").textContent = data.giveaway.friends + " × 3";
       $("p-streak").textContent = data.streak.days + " дн.";
@@ -3462,6 +3488,12 @@
     $("tab-battlepass").classList.toggle("hidden", name !== "battlepass");
     $("tab-upgrade").classList.toggle("hidden", name !== "upgrade");
     document.dispatchEvent(new CustomEvent("battlepass-tab", {detail: name}));
+    // Put the case controls first, with the game invitation below the case.
+    const link = $("game-link"), panel = $("tab-case");
+    if (name === "case") {
+      if (panel.nextElementSibling !== link) panel.after(link);
+      if (!$("roll").classList.contains("spinning") && !$("roll").classList.contains("done")) slideTo(3, 0);
+    } else if (panel.previousElementSibling !== link) panel.before(link);
     $("game-link").classList.toggle("hidden", ["reviews", "battlepass", "upgrade"].includes(name));
     ASSAULT.setTicketsTab(name === "progress");
     $("note").textContent = "";

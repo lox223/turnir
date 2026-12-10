@@ -147,7 +147,7 @@
 
   function loadEnglish() {
     window.YooLocaleEnglish = {translate};
-    return fetch(new URL("i18n-en.json?v=5", document.baseURI)).then((response) => {
+    return fetch(new URL("i18n-en.json?v=5.1", document.baseURI)).then((response) => {
       if (!response.ok) throw new Error("English catalog unavailable");
       return response.json();
     }).then((catalog) => {
@@ -163,6 +163,9 @@
       cache.clear();
       document.documentElement.lang = "en";
       update(document.documentElement);
+      // Progress can load before the English catalog on a slow connection.
+      const unit = document.getElementById("p-ticket-unit");
+      if (unit) unit.textContent = document.getElementById("p-tickets").textContent === "1" ? "ticket" : "tickets";
       const observer = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
           if (mutation.type === "attributes") updateAttributes(mutation.target);
