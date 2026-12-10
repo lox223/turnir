@@ -316,6 +316,42 @@ input.bad { border-color: var(--ui-error); }
   .next-action { padding: 15px; }
   .progress-hero { padding: 17px; }
 }
+/* Action-led material: one light pass, never an idle shimmer. */
+:root {
+  --motion-tap: 140ms;
+  --motion-settle: 320ms;
+  --motion-ease: cubic-bezier(.2, .8, .25, 1);
+}
+main :is(.tabs button, #spin, #upgrade-play, .upgrade-modes button, .sk-btn) {
+  transition: transform var(--motion-tap) var(--motion-ease), background-color var(--motion-tap), color var(--motion-tap);
+}
+main :is(.tabs button, #spin, #upgrade-play, .upgrade-modes button, .sk-btn):active:not(:disabled) {
+  transform: scale(.975);
+}
+.roll { box-shadow: inset 0 1px #fff5d638, inset 0 -20px 30px #0004, 0 10px 24px #0003; }
+.roll::before { background: linear-gradient(90deg, #17252e, #17252e00); }
+.roll::after { background: linear-gradient(-90deg, #17252e, #17252e00); }
+.roll-energy::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(112deg, transparent 35%, #a4dbef14 44%, #fff5d64a 49%, #c4b3ef1c 53%, transparent 61%);
+  transform: translate3d(calc(-65% + var(--roll-progress) * 130%), 0, 0);
+}
+.roll.slowing:not(.secret) .item.focus {
+  background-color: #3c4546; box-shadow: inset 0 1px #fff5d63b, inset 0 0 0 1px #ffe39c40;
+}
+.roll.celebrate .roll-energy { opacity: 1; animation: material-bloom 850ms var(--motion-ease) both; }
+.roll.celebrate .roll-energy::before { animation: material-sweep 850ms var(--motion-ease) both; }
+.roll:not(.celebrate).done .item.win,
+.roll:not(.celebrate).done .item.win :is(img, svg) { animation: none; }
+.roll.celebrate .item.win { background-color: #3b3e37; }
+.result.revealed { box-shadow: inset 0 1px #fff5d62b; }
+@keyframes material-bloom { 0% { opacity: 0; } 24% { opacity: .8; } 100% { opacity: 0; } }
+@keyframes material-sweep { from { transform: translate3d(-75%, 0, 0); } to { transform: translate3d(75%, 0, 0); } }
+@media (hover: hover) and (pointer: fine) {
+  main :is(#spin, #upgrade-play):hover:not(:disabled) { background-color: #ffe169; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  main :is(.tabs button, #spin, #upgrade-play, .upgrade-modes button, .sk-btn):active:not(:disabled) { transform: none; }
+  .roll-energy { display: none; }
 }

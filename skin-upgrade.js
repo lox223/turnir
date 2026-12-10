@@ -136,6 +136,8 @@
     }
 
     function reveal(result) {
+      sounds.clearCase();
+      delete targetCard.dataset.reveal;
       if (!visible || document.hidden) return;
       if (reducedMotion.matches) {
         playResult(result.won);
@@ -156,9 +158,11 @@
       dial.dataset.motion = "spinning";
       sounds.upgradeStart();
       return new Promise((resolve) => {
-        stopSpin = () => {
+        stopSpin = (cancelled = true) => {
           cancelAnimationFrame(frame);
           delete dial.dataset.motion;
+          delete targetCard.dataset.reveal;
+          if (cancelled) sounds.clearCase();
           needle.style.transform = "";
           stopSpin = null;
           resolve();
@@ -183,10 +187,11 @@
             landed = true;
             needle.style.transform = "rotate(" + angle + "deg)";
             dial.dataset.motion = result.won ? "won" : "lost";
+            targetCard.dataset.reveal = result.won ? "won" : "lost";
             playResult(result.won);
           }
           if (elapsed < duration) frame = requestAnimationFrame(draw);
-          else stopSpin();
+          else stopSpin(false);
         }
 
         frame = requestAnimationFrame(draw);
@@ -264,9 +269,13 @@
     }));
     refreshButton.addEventListener("click", refresh);
     caseButton.addEventListener("click", () => showTab("case"));
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopSpin?.();
+    reducedMotion.addEventListener?.("change", (event) => {
+      if (event.matches) stopSpin?.();
     });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { stopSpin?.(); sounds.clearCase(); }
+    });
+    window.addEventListener("pagehide", () => { stopSpin?.(); sounds.clearCase(); });
     return {
       setVisible(value) {
         const wasVisible = visible;

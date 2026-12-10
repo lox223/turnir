@@ -102,6 +102,32 @@ main > .tabs button[data-tab] {
 .upgrade-dial { width: 96px; height: 96px; }
 #upgrade-play { min-height: 50px; border-radius: 12px; }
 #upgrade-confirm { border-radius: 18px; background: var(--ui-surface); }
+/* The dial's arc remains the actual chance; light never changes its geometry. */
+.upgrade-item { position: relative; overflow: hidden; box-shadow: inset 0 1px #fff5d61a; }
+.upgrade-item::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(112deg, transparent 30%, #a4dbef12 42%, #fff5d638 49%, #c4b3ef16 54%, transparent 66%);
+  transform: translate3d(-100%, 0, 0);
+}
+.upgrade-item[data-reveal="won"]::after { animation: upgrade-glass 340ms cubic-bezier(.2, .8, .25, 1) both; }
+.upgrade-item[data-reveal="won"] { border-color: var(--ui-accent-ink); }
+.upgrade-item[data-reveal="lost"] { opacity: .72; }
+.upgrade-dial { transition: box-shadow 240ms ease-out; }
+.upgrade-dial[data-motion="spinning"] .upgrade-needle::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 300deg, transparent, #ffe39c70 58deg, transparent 60deg);
+  mask-image: radial-gradient(circle, transparent 62%, #000 64% 69%, transparent 71%);
+}
+@keyframes upgrade-glass {
+  0% { opacity: 0; transform: translate3d(-100%, 0, 0); }
+  20% { opacity: .85; }
+  100% { opacity: 0; transform: translate3d(100%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .upgrade-item::after, .upgrade-needle::after { display: none; }
+  .upgrade-dial { transition: none; }
+}
+
 @media (max-width: 359px) {
   .upgrade-dial { width: 76px; height: 76px; }
   .upgrade-item { min-height: 125px; }

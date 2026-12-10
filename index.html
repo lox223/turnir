@@ -563,10 +563,10 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=0233">
+<link rel="stylesheet" href="ui-refresh.css?v=0234">
 <link rel="stylesheet" href="sponsor-gate.css?v=3">
 <link rel="stylesheet" href="ui-background.css?v=4">
-<link rel="stylesheet" href="skin-upgrade.css?v=4">
+<link rel="stylesheet" href="skin-upgrade.css?v=5">
 <script defer src="i18n-en.js?v=5"></script>
 </head>
 <body class="bp-preview">
@@ -1134,7 +1134,7 @@
 </main>
 
 <script src="sponsor-gate.js?v=3"></script>
-<script src="skin-upgrade.js?v=2"></script>
+<script src="skin-upgrade.js?v=3"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1926,6 +1926,7 @@
     // Warm impact, air and a low wooden latch; no piercing bells in the everyday case.
     function caseOpen() {
       caseNoise(.11, .32, 600, 1800);
+      caseTone(740, .018, .18, .045, 370);
       caseTone(155, .12, .25, 0, 65);
       caseTone(360, .052, .075, .025, 190, "triangle");
       caseNoise(.065, .13, 1600, 500, .07);
@@ -1939,6 +1940,7 @@
       }
       caseTone(130.81, .12, .42, 0, 65.41);
       caseNoise(.085, .24, 1400, 420);
+      caseNoise(.022, .38, 2100, 850, .09);
       const notes = code === "ak" ? [261.63, 329.63, 392, 523.25] : [261.63, 329.63, 392];
       notes.forEach((f, i) => {
         caseTone(f, .046, .48, .045 + i * .055);
@@ -1971,6 +1973,7 @@
       caseTone(138, .14, .28, 0, 68);
       caseTone(420, .075, .085, .022, 240, "triangle");
       caseNoise(.095, .23, 640, 1850);
+      caseTone(660, .016, .22, .055, 330);
       caseTone(190, .05, .34, .075, 455, "triangle");
     }
     function upgradeTick(progress) {
@@ -2025,6 +2028,7 @@
       box.style.setProperty("--roll-speed", "0"); box.style.setProperty("--roll-progress", "1");
       box.style.setProperty("--win-color", s.win.rarity);
       box.classList.remove("spinning", "slowing", "secret", "unsealing"); box.classList.add("done");
+      box.classList.toggle("celebrate", !silent && visible() && !s.reduced);
       box.setAttribute("aria-busy", "false");
       if (track.children[s.index]) track.children[s.index].classList.remove("focus");
       track.children[WIN].classList.remove("secret-winner");
@@ -2037,7 +2041,7 @@
       const s = active; active = null;
       cancelAnimationFrame(raf); raf = 0;
       FX.clear(); SFX.clearCase();
-      box.classList.remove("spinning", "slowing", "done", "secret", "unsealing"); box.setAttribute("aria-busy", "false");
+      box.classList.remove("spinning", "slowing", "done", "celebrate", "secret", "unsealing"); box.setAttribute("aria-busy", "false");
       CASE_STYLE.lock(false);
       box.style.setProperty("--roll-speed", "0"); box.style.setProperty("--roll-progress", "0");
       phase("Твой следующий дроп");
@@ -2111,6 +2115,10 @@
       }
       raf = requestAnimationFrame(frame);
     }
+    const motionPreference = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+    motionPreference?.addEventListener?.("change", (event) => {
+      if (event.matches && active) { active.reduced = true; finish(true); }
+    });
     document.addEventListener("visibilitychange", () => { if (!visible()) finish(true); });
     window.addEventListener("pagehide", () => finish(true));
     const disclosure = box.closest("details");
