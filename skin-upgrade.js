@@ -1,12 +1,10 @@
 (() => {
   "use strict";
 
-  window.createSkinUpgrade = function ({api, telegram, inTelegram, sounds, catalog, prizesUrl, showTab}) {
+  window.createSkinUpgrade = function ({api, telegram, inTelegram, sounds, catalog, showTab}) {
     const get = (id) => document.getElementById("upgrade-" + id);
     const controls = get("controls"), select = get("stake"), play = get("play");
     const status = get("status"), last = get("last"), refreshButton = get("refresh"), caseButton = get("to-case");
-    const resultText = get("result-text"), prizeImage = get("prize-image"), prizesLink = get("prizes");
-    prizesLink.href = prizesUrl;
     const dial = get("dial"), needle = get("needle"), percent = get("percent");
     const confirmDialog = get("confirm"), summary = get("summary");
     const buttons = [...controls.querySelectorAll("[data-multiplier]")];
@@ -19,7 +17,6 @@
     const priceText = (price) => money.format(price / 100) + " ₽";
     const nameFor = (code) => itemsByCode.get(code)?.name || "Скин";
     let items = [], multiplier = 3, visible = false, loading = false, busy = false;
-    let inventoryCurrent = false;
     let pending = null, outcome = null, stopSpin = null;
 
     function paintCard(card, item, placeholder) {
@@ -41,10 +38,10 @@
       const target = stake?.targets[multiplier];
       controls.hidden = !items.length;
       const locked = loading || busy || Boolean(pending);
-      select.disabled = locked || !inventoryCurrent;
+      select.disabled = locked;
       buttons.forEach((button) => {
         const mode = Number(button.dataset.multiplier);
-        button.disabled = locked || !inventoryCurrent || !stake?.targets[mode];
+        button.disabled = locked || !stake?.targets[mode];
         button.setAttribute("aria-pressed", String(Boolean(target) && mode === multiplier));
       });
       paintCard(stakeCard, stake, "Твой скин");
@@ -52,18 +49,14 @@
       dial.style.setProperty("--upgrade-arc", (target ? 360 / multiplier : 0) + "deg");
       percent.textContent = target ? chances[multiplier] : "—";
       play.textContent = busy ? "Проверяем результат…" : pending ? "Проверить результат" : "Улучшить ×" + multiplier;
-      play.disabled = loading || busy || (!pending && (!inventoryCurrent || !target));
+      play.disabled = loading || busy || (!pending && !target);
       refreshButton.disabled = locked;
       refreshButton.hidden = !inTelegram || !telegram?.initData;
-      caseButton.hidden = !inTelegram || !telegram?.initData || items.length > 0 || loading || !inventoryCurrent;
+      caseButton.hidden = !inTelegram || !telegram?.initData || items.length > 0 || loading;
       last.hidden = !outcome;
       if (outcome) {
         last.dataset.won = String(outcome.won);
-        const image = outcome.won && itemsByCode.get(outcome.target.code)?.img;
-        prizeImage.hidden = !image;
-        if (image) prizeImage.src = image + "?v=3";
-        prizesLink.hidden = !outcome.won;
-        resultText.textContent = outcome.won
+        last.textContent = outcome.won
           ? "×" + outcome.multiplier + " удался. «" + nameFor(outcome.target.code) + "» за " +
             priceText(outcome.target.price) + " добавлен в «Мои призы»."
           : "×" + outcome.multiplier + " не удался. Скин ставки израсходован.";
@@ -74,7 +67,6 @@
       if (!Array.isArray(data.items)) throw new Error("Invalid inventory");
       const previous = select.value;
       items = data.items;
-      inventoryCurrent = true;
       select.replaceChildren(...items.map((item) => {
         const entry = itemsByCode.get(item.code);
         return new Option(nameFor(item.code) + (entry?.wear ? " · " + entry.wear : "") + " · " + priceText(item.price), item.id);
@@ -104,9 +96,7 @@
           signal: controller.signal,
         });
         if (response.status === 404) return {error: "Сервер апгрейдера пока недоступен. Попробуй позже."};
-        const result = await response.json();
-        if (response.status === 401 || response.status === 403) result.code = "access_denied";
-        return result;
+        return await response.json();
       } finally {
         clearTimeout(timer);
       }
@@ -125,15 +115,12 @@
       render();
       try {
         const data = await request("state");
-        if (data.error) {
-          if (data.code === "access_denied") { items = []; outcome = null; }
-          throw new Error(data.error);
-        }
+        if (data.error) throw new Error(data.error);
         updateInventory(data);
         outcome = data.last;
         inventoryMessage();
       } catch (error) {
-        inventoryCurrent = false;
+        items = [];
         status.textContent = error.message && !["AbortError", "TypeError", "SyntaxError"].includes(error.name)
           ? error.message : "Связь с ботом прервалась. Обнови инвентарь.";
       } finally {
@@ -253,7 +240,7 @@
       } finally {
         busy = false;
         if (reload) await refresh();
-        else inventoryMessage();
+        inventoryMessage();
         if (errorMessage) status.textContent = errorMessage;
         render();
       }
