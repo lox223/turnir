@@ -566,7 +566,7 @@
 <link rel="stylesheet" href="ui-refresh.css?v=0239">
 <link rel="stylesheet" href="sponsor-gate.css?v=3">
 <link rel="stylesheet" href="ui-background.css?v=4">
-<link rel="stylesheet" href="skin-upgrade.css?v=6">
+<link rel="stylesheet" href="skin-upgrade.css?v=7">
 <script defer src="i18n-en.js?v=5.1"></script>
 </head>
 <body class="bp-preview">
@@ -930,7 +930,11 @@
           </div>
         </div>
       </div>
-      <div id="upgrade-last" class="upgrade-last" role="status" hidden></div>
+      <div id="upgrade-last" class="upgrade-last" hidden>
+        <img id="upgrade-prize-image" alt="" width="90" height="66" hidden>
+        <span id="upgrade-result-text" role="status"></span>
+        <a id="upgrade-prizes" hidden>Мои призы в боте</a>
+      </div>
       <p class="upgrade-status" id="upgrade-status" role="status">Загружаем инвентарь…</p>
       <div class="upgrade-links">
         <button type="button" id="upgrade-refresh">Обновить инвентарь</button>
@@ -1134,7 +1138,7 @@
 </main>
 
 <script src="sponsor-gate.js?v=3"></script>
-<script src="skin-upgrade.js?v=4"></script>
+<script src="skin-upgrade.js?v=5"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -3471,8 +3475,9 @@
     empty.classList.toggle("hidden", Boolean(grid.children.length));
   }
   loadReviews();
+  $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
   const UPGRADE = window.createSkinUpgrade?.({api: API, telegram: tg, inTelegram, sounds: SFX,
-    catalog: [...ITEMS, ...BONUS_ITEMS], showTab});
+    catalog: [...ITEMS, ...BONUS_ITEMS], prizesUrl: $("home-prizes").href, showTab});
 
   function showTab(name) {
     if (window.YooSponsor && !window.YooSponsor.allowed) return;
@@ -3517,7 +3522,6 @@
   });
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
   $("game-link").href = "game.html" + location.search;
-  $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
   $("assault-play").href = "game.html?mode=assault" + (location.search ? "&" + location.search.slice(1) : "");
 
   const SPLASH = (() => {

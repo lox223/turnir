@@ -155,7 +155,11 @@ main > .tabs button[data-tab] {
 .upgrade-item b { font-size: 1rem; font-variant-numeric: tabular-nums; }
 .upgrade-attempt { border-top: 1px solid #ffffff17; padding-top: 14px; margin-top: 14px; }
 .upgrade-dial::before { background: radial-gradient(circle at 50% 35%, #293f50, #0d1b28); box-shadow: inset 0 2px 6px #08142191; }
-.upgrade-last { border-left: 3px solid var(--ui-muted); background: #101e2b; padding: 12px; border-radius: 10px; }
+.upgrade-last { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; border-left: 3px solid var(--ui-muted); background: #101e2b; padding: 12px; border-radius: 10px; }
+#upgrade-result-text { grid-column: 1 / -1; }
+#upgrade-prize-image { grid-row: 1 / 3; width: clamp(56px, 17vw, 90px); height: auto; object-fit: contain; }
+#upgrade-prize-image:not([hidden]) ~ :is(#upgrade-result-text, #upgrade-prizes) { grid-column: 2; }
+#upgrade-prizes { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; color: var(--ui-accent-ink); text-underline-offset: 3px; }
 .upgrade-last[data-won="true"] { border-color: var(--ui-action); }
 @media (prefers-reduced-motion: no-preference) {
   #upgrade-confirm[open], .upgrade-last:not([hidden]) { animation: section-in 190ms var(--motion-ease); }
