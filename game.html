@@ -831,7 +831,7 @@ const AUDIO = (() => {
       duck(at);
       if (power >= 1000) { // Existing event contract: glass=1300, wood=210, stone=120.
         [1420, 1790, 2240].forEach((hz, i) => tone(sfx, hz, at + i * .021, .24, .076 - i * .014, "sine", hz * .93));
-        noise(sfx, at, .14, .15, 2400);
+        noise(sfx, at, .14, .11, 2100);
         tone(sfx, 660, at + .025, .12, .045, "triangle", 330);
       } else if (power >= 180) {
         noise(sfx, at, .1, .40, 900, "bandpass"); tone(sfx, 196, at, .09, .28, "triangle", 71);
@@ -850,9 +850,10 @@ const AUDIO = (() => {
       [220, 277.18, 329.63, 440].forEach((hz, i) => {
         const when = at + i * 60 / 140 / 4;
         tone(sfx, hz, when, .36, .20, "triangle");
-        tone(sfx, hz * 2, when + .005, .25, .055);
+        tone(sfx, hz * 2, when + .005, .25, .045);
+        tone(sfx, hz, when + .082, .25, .038);
       });
-      tone(sfx, 70, at, .24, .55, "sine", 36); noise(sfx, at, .3, .18, 4600);
+      tone(sfx, 110, at, .28, .38, "sine", 55); noise(sfx, at, .3, .11, 2800);
     } else if (kind === "lose") {
       duck(at, .5); [146.832, 130.813, 110].forEach((hz, i) => tone(sfx, hz, at + i * .12, .19, .25, "triangle"));
     }
@@ -1147,8 +1148,13 @@ function draw(t) {
 
   // the path of the last flight, and of this one
   for (const [list, alpha] of [[oldTrail, 0.3], [trail, 0.75]]) {
-    cx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-    for (let i = 0; i < list.length; i++) { cx.beginPath(); cx.arc(list[i].x, list[i].y, 0.045 + (i % 3) * 0.012, 0, 7); cx.fill(); }
+    for (let i = 0; i < list.length; i++) {
+      const fade = .25 + .75 * (i + 1) / list.length;
+      cx.fillStyle = `rgba(255, 249, 218, ${alpha * fade})`;
+      cx.beginPath();
+      cx.arc(list[i].x, list[i].y, .035 + .03 * fade, 0, Math.PI * 2);
+      cx.fill();
+    }
   }
 
   const aiming = drag && !drag.pan;                  // a finger moving the camera doesn't hold the chick
@@ -1192,6 +1198,14 @@ function draw(t) {
       cx.strokeStyle = "#ffffffb3"; cx.lineWidth = .012; cx.stroke();
     } else if (p.material === "wood") {
       cx.fillRect(-p.size, -p.size * .25, p.size * 2, p.size * .5);
+      cx.fillStyle = "#fff1bd66";
+      cx.fillRect(-p.size, -p.size * .25, p.size * 1.7, p.size * .11);
+    } else if (p.material === "stone") {
+      cx.beginPath();
+      cx.moveTo(-p.size * .6, -p.size * .3); cx.lineTo(p.size * .2, -p.size * .6);
+      cx.lineTo(p.size * .6, p.size * .1); cx.lineTo(p.size * .1, p.size * .6);
+      cx.lineTo(-p.size * .55, p.size * .35); cx.closePath(); cx.fill();
+      cx.strokeStyle = "#efe8d16b"; cx.lineWidth = .015; cx.stroke();
     } else {
       cx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
     }

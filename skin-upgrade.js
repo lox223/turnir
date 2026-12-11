@@ -1,10 +1,12 @@
 (() => {
   "use strict";
 
-  window.createSkinUpgrade = function ({api, telegram, inTelegram, sounds, catalog, showTab}) {
+  window.createSkinUpgrade = function ({api, telegram, inTelegram, sounds, catalog, prizesUrl, showTab}) {
     const get = (id) => document.getElementById("upgrade-" + id);
     const controls = get("controls"), select = get("stake"), play = get("play");
     const status = get("status"), last = get("last"), refreshButton = get("refresh"), caseButton = get("to-case");
+    const resultText = get("result-text"), prizeImage = get("prize-image"), prizesLink = get("prizes");
+    prizesLink.href = prizesUrl;
     const dial = get("dial"), needle = get("needle"), percent = get("percent");
     const confirmDialog = get("confirm"), summary = get("summary");
     const buttons = [...controls.querySelectorAll("[data-multiplier]")];
@@ -17,6 +19,7 @@
     const priceText = (price) => money.format(price / 100) + " ₽";
     const nameFor = (code) => itemsByCode.get(code)?.name || "Скин";
     let items = [], multiplier = 3, visible = false, loading = false, busy = false;
+    let inventoryCurrent = false;
     let pending = null, outcome = null, stopSpin = null;
 
     function paintCard(card, item, placeholder) {
@@ -38,10 +41,10 @@
       const target = stake?.targets[multiplier];
       controls.hidden = !items.length;
       const locked = loading || busy || Boolean(pending);
-      select.disabled = locked;
+      select.disabled = locked || !inventoryCurrent;
       buttons.forEach((button) => {
         const mode = Number(button.dataset.multiplier);
-        button.disabled = locked || !stake?.targets[mode];
+        button.disabled = locked || !inventoryCurrent || !stake?.targets[mode];
         button.setAttribute("aria-pressed", String(Boolean(target) && mode === multiplier));
       });
       paintCard(stakeCard, stake, "Твой скин");
@@ -49,14 +52,18 @@
       dial.style.setProperty("--upgrade-arc", (target ? 360 / multiplier : 0) + "deg");
       percent.textContent = target ? chances[multiplier] : "—";
       play.textContent = busy ? "Проверяем результат…" : pending ? "Проверить результат" : "Улучшить ×" + multiplier;
-      play.disabled = loading || busy || (!pending && !target);
+      play.disabled = loading || busy || (!pending && (!inventoryCurrent || !target));
       refreshButton.disabled = locked;
       refreshButton.hidden = !inTelegram || !telegram?.initData;
-      caseButton.hidden = !inTelegram || !telegram?.initData || items.length > 0 || loading;
+      caseButton.hidden = !inTelegram || !telegram?.initData || items.length > 0 || loading || !inventoryCurrent;
       last.hidden = !outcome;
       if (outcome) {
         last.dataset.won = String(outcome.won);
-        last.textContent = outcome.won
+        const image = outcome.won && itemsByCode.get(outcome.target.code)?.img;
+        prizeImage.hidden = !image;
+        if (image) prizeImage.src = image + "?v=3";
+        prizesLink.hidden = !outcome.won;
+        resultText.textContent = outcome.won
           ? "×" + outcome.multiplier + " удался. «" + nameFor(outcome.target.code) + "» за " +
             priceText(outcome.target.price) + " добавлен в «Мои призы»."
           : "×" + outcome.multiplier + " не удался. Скин ставки израсходован.";
@@ -67,6 +74,7 @@
       if (!Array.isArray(data.items)) throw new Error("Invalid inventory");
       const previous = select.value;
       items = data.items;
+      inventoryCurrent = true;
       select.replaceChildren(...items.map((item) => {
         const entry = itemsByCode.get(item.code);
         return new Option(nameFor(item.code) + (entry?.wear ? " · " + entry.wear : "") + " · " + priceText(item.price), item.id);
@@ -96,7 +104,9 @@
           signal: controller.signal,
         });
         if (response.status === 404) return {error: "Сервер апгрейдера пока недоступен. Попробуй позже."};
-        return await response.json();
+        const result = await response.json();
+        if (response.status === 401 || response.status === 403) result.code = "access_denied";
+        return result;
       } finally {
         clearTimeout(timer);
       }
@@ -115,12 +125,15 @@
       render();
       try {
         const data = await request("state");
-        if (data.error) throw new Error(data.error);
+        if (data.error) {
+          if (data.code === "access_denied") { items = []; outcome = null; }
+          throw new Error(data.error);
+        }
         updateInventory(data);
         outcome = data.last;
         inventoryMessage();
       } catch (error) {
-        items = [];
+        inventoryCurrent = false;
         status.textContent = error.message && !["AbortError", "TypeError", "SyntaxError"].includes(error.name)
           ? error.message : "Связь с ботом прервалась. Обнови инвентарь.";
       } finally {
@@ -149,19 +162,22 @@
       const sectorSize = result.won ? arc : 360 - arc;
       const angle = sectorStart + sectorSize * (.12 + Math.random() * .76);
       const duration = 4000 + Math.random() * 2000;
-      const travelTime = duration - 360;
+      const travelTime = duration - 680;
       const totalAngle = (4 + Math.floor(Math.random() * 2)) * 360 + angle;
       const started = performance.now();
       let frame, lastNotch = 0, lastTick = started, landed = false;
 
       play.textContent = "Апгрейд…";
       dial.dataset.motion = "spinning";
+      targetCard.dataset.motion = "spinning";
       sounds.upgradeStart();
       return new Promise((resolve) => {
         stopSpin = (cancelled = true) => {
           cancelAnimationFrame(frame);
           delete dial.dataset.motion;
+          delete targetCard.dataset.motion;
           needle.style.removeProperty?.("--trail");
+          targetCard.style.removeProperty("--charge");
           delete targetCard.dataset.reveal;
           if (cancelled) sounds.clearCase();
           needle.style.transform = "";
@@ -173,9 +189,14 @@
           const elapsed = Math.max(0, now - started);
           const progress = Math.min(1, elapsed / travelTime);
           if (progress < 1) {
-            // Accelerate for the first 12%, then ease out to a stop.
-            const position = progress < .12 ? .16 * (progress / .12) ** 2
-              : 1 - .84 * ((1 - progress) / .88) ** 2.8;
+            // Integrate a continuous velocity curve from rest to rest.
+            const acceleration = .12;
+            const distance = acceleration / 2 + (1 - acceleration) / 3.6;
+            const position = progress < acceleration
+              ? progress * progress / (2 * acceleration * distance)
+              : (acceleration / 2 + (1 - acceleration) / 3.6 *
+                 (1 - ((1 - progress) / (1 - acceleration)) ** 3.6)) / distance;
+            targetCard.style.setProperty("--charge", Math.sin(Math.PI * progress).toFixed(3));
             const degrees = totalAngle * position;
             needle.style.transform = "rotate(" + degrees + "deg)";
             // The trail contracts as the needle brakes, leaving the final sector unobscured.
@@ -188,6 +209,7 @@
             }
           } else if (!landed) {
             landed = true;
+            delete targetCard.dataset.motion;
             needle.style.transform = "rotate(" + angle + "deg)";
             dial.dataset.motion = result.won ? "won" : "lost";
             targetCard.dataset.reveal = result.won ? "won" : "lost";
@@ -240,7 +262,7 @@
       } finally {
         busy = false;
         if (reload) await refresh();
-        inventoryMessage();
+        else inventoryMessage();
         if (errorMessage) status.textContent = errorMessage;
         render();
       }

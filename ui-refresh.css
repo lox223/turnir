@@ -384,7 +384,7 @@ main > .tabs button[data-tab].on, :is(#spin, #upgrade-play, #send, .next-action 
   .case-style label { flex: 1; }
   main > .tabs button[data-tab] { gap: 3px; font-size: .6875rem; }
 }
-.roll { background: radial-gradient(ellipse at 50% 5%, #354655, #132330 80%); }
+.roll { background: radial-gradient(ellipse at 50% 5%, #354655, #10202e 80%); }
 .roll .item, #items .item { background-color: #1c3041; box-shadow: inset 0 1px #ffffff18; }
 .roll .item-wear, #items .item-wear { color: #bed0dc; }
 .roll .item-price, #items .item-price { font-variant-numeric: tabular-nums; }
@@ -398,10 +398,40 @@ main > .tabs button[data-tab].on, :is(#spin, #upgrade-play, #send, .next-action 
 .p-claim { border-radius: 11px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: no-preference) {
   main > section[id^="tab-"]:not(.hidden) > :is(header, h1, .next-action, .upgrade-panel, #case-style, #roll) {
-    animation: section-in 210ms var(--motion-ease) backwards;
+    animation: section-in 290ms var(--motion-ease) backwards;
   }
-  main > section:not(.hidden) > :is(.next-action, .upgrade-panel, #roll:not(.spinning)) { animation-delay: 35ms; }
+  main > section:not(.hidden) > :is(.next-action, .upgrade-panel, #roll:not(.spinning)) { animation-delay: 45ms; }
   .tabs .on svg { animation: icon-in 260ms var(--motion-ease); }
-  @keyframes section-in { from { opacity: .4; transform: translateY(6px); } }
+  @keyframes section-in { from { opacity: .25; transform: translateY(8px); } }
   @keyframes icon-in { 0% { transform: scale(.86); } 55% { transform: scale(1.09); } }
+}
+
+/* Reward presentation uses the existing rarity color and confirmed result state. */
+#items .item { border: 1px solid #ffffff12; border-bottom: 3px solid var(--rarity); background-image: linear-gradient(150deg,#ffffff06,transparent 65%); }
+#items .item img { filter: drop-shadow(0 7px 5px #050e1855); }
+#items .item-price { font-size: 1rem; letter-spacing: -.015em; }
+#items .item-chance { border: 1px solid #ffffff15; border-radius: 7px; background: #0c1928b3; }
+.roll .item { border-radius: 12px; }
+.roll .item::before { opacity: .38; }
+.roll .item img { filter: drop-shadow(0 5px 4px #01081755); }
+.roll.done .item:not(.win) { opacity: .24; }
+.roll.celebrate .item.win { background: radial-gradient(ellipse at 50% 30%, #e8c67b24, transparent 80%), #273747; }
+.roll.done { box-shadow: inset 0 1px #ffffff18, 0 8px 26px #050e1a55; }
+.result.revealed { padding: 18px 16px; border-radius: 17px; line-height: 1.55; }
+.result.revealed b { color: #ffe3a1; }
+.result #take { min-height: 48px; margin-top: 12px; border-radius: 11px; }
+main > .tabs { box-shadow: inset 0 1px #ffffff0f, 0 8px 20px #050c1238; }
+.case-style input:checked + span { background: linear-gradient(145deg,#4b493c,#323a36); }
+@media (prefers-reduced-motion: no-preference) {
+  .roll.celebrate .item.win { animation: reward-settle 680ms cubic-bezier(.16,1,.3,1) both; }
+  .roll.celebrate .item.win :is(img, svg) { animation: reward-art 680ms cubic-bezier(.16,1,.3,1) both; }
+  @keyframes reward-settle { 0% { transform: scale(.98); } 35% { transform: scale(1.055); } 100% { transform: scale(1.025); } }
+  @keyframes reward-art { 0% { transform: translateY(5px) scale(.93); } 45% { transform: translateY(-5px) scale(1.08); } 100% { transform: translateY(-2px) scale(1.03); } }
+}
+@media (hover: hover) and (pointer: fine) {
+  #items .item { transition: transform 180ms ease-out, border-color 180ms ease-out; }
+  #items .item:hover { transform: translateY(-3px); border-color: var(--rarity); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #items .item:hover { transform: none; }
 }

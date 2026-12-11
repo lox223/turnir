@@ -563,10 +563,10 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=0239">
+<link rel="stylesheet" href="ui-refresh.css?v=0241">
 <link rel="stylesheet" href="sponsor-gate.css?v=3">
 <link rel="stylesheet" href="ui-background.css?v=4">
-<link rel="stylesheet" href="skin-upgrade.css?v=6">
+<link rel="stylesheet" href="skin-upgrade.css?v=8">
 <script defer src="i18n-en.js?v=5.1"></script>
 </head>
 <body class="bp-preview">
@@ -930,7 +930,11 @@
           </div>
         </div>
       </div>
-      <div id="upgrade-last" class="upgrade-last" role="status" hidden></div>
+      <div id="upgrade-last" class="upgrade-last" hidden>
+        <img id="upgrade-prize-image" alt="" width="90" height="66" hidden>
+        <span id="upgrade-result-text" role="status"></span>
+        <a id="upgrade-prizes" hidden>Мои призы в боте</a>
+      </div>
       <p class="upgrade-status" id="upgrade-status" role="status">Загружаем инвентарь…</p>
       <div class="upgrade-links">
         <button type="button" id="upgrade-refresh">Обновить инвентарь</button>
@@ -1134,7 +1138,7 @@
 </main>
 
 <script src="sponsor-gate.js?v=3"></script>
-<script src="skin-upgrade.js?v=4"></script>
+<script src="skin-upgrade.js?v=6"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1683,7 +1687,7 @@
         ctx.globalAlpha = Math.max(0, 1 - k) * .82;
         ctx.lineWidth = 5 * (1 - k) + .7;
         ctx.strokeStyle = r.color;
-        ctx.beginPath(); ctx.arc(r.x, r.y, 16 + k * 170, 0, 6.2832); ctx.stroke();
+        ctx.beginPath(); ctx.arc(r.x, r.y, 16 + (1 - (1 - k) ** 3) * 130, 0, 6.2832); ctx.stroke();
       }
       rings = rings.filter((r) => r.t < r.max);
 
@@ -1761,11 +1765,11 @@
         this.clear();
         const token = run;
         const gold = ["#fff7db", "#fff1b0", "#e7ad36", color || "#bcecff"];
-        const sparks = Math.round([16, 38, 48, 60, 72, 92][tier] * (reduce ? .2 : 1));
+        const sparks = Math.round([12, 26, 32, 40, 50, 64][tier] * (reduce ? .2 : 1));
         for (let i = 0; i < sparks; i++) spark(x, y, gold, reduce ? .2 : .55 + tier * .08);
         if (!reduce) {
           if (tier > 0) { ring(x, y, color || "#fff1b0"); ring(x, y, "#fff1b0", .1); }
-          for (let i = 0; i < [0, 20, 24, 28, 34, 40][tier]; i++) coin(rnd(.05, .95));
+          for (let i = 0; i < [0, 10, 14, 18, 22, 28][tier]; i++) coin(rnd(.05, .95));
           if (tier >= 3) schedule(token, () => {
             for (let i = 0; i < 18; i++) spark(x, y, gold, .55);
             kick();
@@ -1916,10 +1920,10 @@
     // The animation owns the clock: one mechanical click per crossing, not a prerecorded rhythm.
     function caseTick(progress = 0) {
       const p = Math.min(1, Math.max(0, progress)), f = 820 - p * 260 + Math.random() * 20;
-      const v = .045 + p * .025;
+      const v = .038 + p * .028;
       caseTone(f, v, .028 + p * .022, 0, f * .55, "triangle");
-      caseTone(185, v * .9, .052, 0, 95);
-      caseNoise(v * .64, .026, 1500, 650);
+      caseTone(230 - p * 35, v * .85, .052 + p * .02, 0, 110);
+      caseNoise(v * .46, .026, 1350, 620);
       if (p > .62) caseTone(f * .76, .022, .072, .018, f * .64);
     }
     function clearCase() {
@@ -1936,14 +1940,18 @@
     function caseOpen() {
       caseNoise(.11, .32, 600, 1800);
       caseTone(740, .018, .18, .045, 370);
-      caseTone(155, .12, .25, 0, 65);
+      caseTone(155, .115, .29, 0, 78);
       caseTone(360, .052, .075, .025, 190, "triangle");
-      caseNoise(.065, .13, 1600, 500, .07);
+      caseNoise(.045, .18, 1400, 450, .075);
+      caseTone(293.66, .026, .23, .12, 392);
     }
     // A soft mallet attack and a quieter, slightly stretched partial.
     function chime(hz, at, level, length) {
       caseTone(hz, level, length, at);
-      caseTone(hz * 2.003, level * .22, length * .53, at + .003);
+      caseTone(hz * 2.003, level * .18, length * .34, at + .002);
+      caseTone(hz * 1.498, level * .11, length * .65, at + .008);
+      // One quiet reflection gives the mallet a short room tail.
+      caseTone(hz, level * .13, length * .55, at + .082);
     }
     function caseWin(code, hasSkin) {
       if (!hasSkin) {
@@ -1957,7 +1965,7 @@
       caseNoise(.022, .38, 2100, 850, .09);
       const notes = code === "ak" ? [261.63, 329.63, 392, 523.25] : [261.63, 329.63, 392];
       notes.forEach((f, i) => {
-        chime(f, .038 + i * .078, .058 - i * .004, .56 + i * .065);
+        chime(f, .04 + i * .09, .052 - i * .003, .61 + i * .06);
       });
     }
     // Soft seal turn and short ember crackle; same mute, limiter and lifecycle as the strip.
@@ -1988,13 +1996,14 @@
       caseNoise(.095, .23, 640, 1850);
       caseTone(660, .016, .22, .055, 330);
       caseTone(190, .05, .34, .075, 455, "triangle");
-      caseNoise(.04, .48, 480, 2100, .11);
+      caseNoise(.035, .56, 480, 1850, .11);
+      caseTone(293.66, .025, .48, .13, 440);
     }
     function upgradeTick(progress) {
       const brake = Math.max(0, (progress - .55) / .45);
       const pitch = 860 + 120 * Math.min(1, progress / .12) - brake * 390;
       caseTone(pitch, .037 + brake * .026, .035 + brake * .018, 0, pitch * .53, "triangle");
-      caseNoise(.042 + brake * .016, .031, 2200 - brake * 560, 780);
+      caseNoise(.029 + brake * .018, .031, 1900 - brake * 560, 700);
       if (brake > .18) caseTone(292, .052 * brake, .105, .012, 137, "triangle");
     }
     function upgradeResult(won) {
@@ -2002,13 +2011,13 @@
         caseTone(147, .14, .36, 0, 73);
         caseNoise(.085, .32, 1900, 550);
         [293.66, 369.99, 440, 587.33].forEach((note, i) => {
-          chime(note, .035 + i * .084, .065 - i * .004, .48 + i * .11);
+          chime(note, .025 + i * .094, .058 - i * .004, .51 + i * .11);
         });
         return;
       }
-      caseNoise(.092, .15, 970, 360);
-      caseTone(155, .11, .26, 0, 53);
-      caseTone(260, .065, .095, .018, 132, "triangle");
+      caseNoise(.060, .19, 840, 340);
+      caseTone(155, .085, .30, 0, 82);
+      caseTone(260, .042, .12, .018, 147, "triangle");
       caseTone(196, .037, .28, .075, 131);
     }
     function selectMode(high) {
@@ -3471,8 +3480,9 @@
     empty.classList.toggle("hidden", Boolean(grid.children.length));
   }
   loadReviews();
+  $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
   const UPGRADE = window.createSkinUpgrade?.({api: API, telegram: tg, inTelegram, sounds: SFX,
-    catalog: [...ITEMS, ...BONUS_ITEMS], showTab});
+    catalog: [...ITEMS, ...BONUS_ITEMS], prizesUrl: $("home-prizes").href, showTab});
 
   function showTab(name) {
     if (window.YooSponsor && !window.YooSponsor.allowed) return;
@@ -3517,7 +3527,6 @@
   });
   document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
   $("game-link").href = "game.html" + location.search;
-  $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
   $("assault-play").href = "game.html?mode=assault" + (location.search ? "&" + location.search.slice(1) : "");
 
   const SPLASH = (() => {
