@@ -2,7 +2,7 @@
 <html lang="ru" class="splash-open">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="battle-pass.css?v=0225">
+<link rel="stylesheet" href="battle-pass.css?v=0242">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YooSkins · Билеты и награды</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -563,11 +563,11 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=0241">
-<link rel="stylesheet" href="sponsor-gate.css?v=3">
-<link rel="stylesheet" href="ui-background.css?v=4">
-<link rel="stylesheet" href="skin-upgrade.css?v=8">
-<script defer src="i18n-en.js?v=5.1"></script>
+<link rel="stylesheet" href="ui-refresh.css?v=0243">
+<link rel="stylesheet" href="sponsor-gate.css?v=3.043">
+<link rel="stylesheet" href="ui-background.css?v=4.043">
+<link rel="stylesheet" href="skin-upgrade.css?v=11">
+<script defer src="i18n-en.js?v=5.3"></script>
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -722,6 +722,7 @@
 <main>
   <div class="locale-bar">
     <div class="app-brand" aria-label="YooSkins"><span class="app-brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 8h18v5a3 3 0 0 0 0 6v5H7v-5a3 3 0 0 0 0-6V8Z" stroke="currentColor" stroke-width="1.7"/><path d="M19 11v10" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg></span><span class="app-brand-name">Yoo<span>Skins</span></span></div>
+    <button type="button" id="app-snd" class="snd" aria-label="Звук" aria-pressed="true">🔊</button>
     <span id="locale-feedback" role="status" hidden></span>
     <button id="locale-switch" type="button" aria-label="Switch to English" disabled>
       <span aria-hidden="true">🌐</span><span>ENG</span>
@@ -737,7 +738,7 @@
   </nav>
   <section id="tab-progress">
     <header class="section-heading">
-      <h1>🎯 Билеты и шансы</h1>
+      <h1>Билеты и шансы</h1>
       <div class="sub">Выполняй задания, собирай билеты.<br>Больше билетов — выше шанс в розыгрыше.</div>
     </header>
     <article class="next-action" id="next-action" aria-labelledby="next-action-title">
@@ -775,6 +776,7 @@
           <div class="p-visual-copy"><b>6 призовых мест</b><span>3 музыкальных набора CS2</span><span>3 пополнения Steam<br>по 100 ₽</span></div>
         </div>
       </div>
+      <button type="button" id="home-ticket-upgrade" class="ticket-discovery"><b>Билеты на билеты</b><span>Улучшай от 20 билетов: ×2 или ×3</span></button>
       <div class="p-grid">
         <div class="p-stat"><span>👥 Друзья</span><b id="p-friends">0</b></div>
         <div class="p-stat"><span>🔥 Серия кейса</span><b id="p-streak">0 дн.</b></div>
@@ -799,10 +801,11 @@
   </section>
 
   <section id="tab-reviews" class="hidden">
-    <h1>💬 Отзывы</h1>
+    <h1>Отзывы участников</h1>
     <div class="reviews-lead">Настоящие отзывы участников и победителей. Новые скриншоты появляются здесь регулярно.</div>
     <div class="reviews-grid" id="reviews-grid"></div>
     <div class="reviews-empty hidden" id="reviews-empty">Скоро здесь появятся первые отзывы.</div>
+    <button type="button" id="reviews-retry" class="p-refresh hidden">Загрузить отзывы снова</button>
   </section>
 
   <!-- The slingshot game lives on its own page (game.html); the query goes along so it keeps the bot's address. -->
@@ -896,10 +899,15 @@
 
   <section id="tab-upgrade" class="hidden" aria-labelledby="upgrade-title">
     <header class="section-heading upgrade-heading">
-      <h1 id="upgrade-title">Апгрейдер</h1>
+      <h1 id="upgrade-title">Апгрейд</h1>
       <button type="button" id="upgrade-snd" class="snd" aria-label="Звук" aria-pressed="true">🔊</button>
     </header>
-    <div class="upgrade-panel">
+    <div class="upgrade-kind" role="group" aria-label="Что улучшать">
+      <button type="button" id="upgrade-kind-skins" aria-pressed="true">Скины</button>
+      <button type="button" id="upgrade-kind-tickets" aria-pressed="false">Билеты на билеты</button>
+    </div>
+    <p class="upgrade-kind-hint">Скины в скины. Билеты в билеты — от 20, ×2 или ×3.</p>
+    <div id="skin-upgrade-panel" class="upgrade-panel">
       <div id="upgrade-controls" hidden>
         <label for="upgrade-stake">Твой скин</label>
         <select id="upgrade-stake"></select>
@@ -941,6 +949,34 @@
         <button type="button" id="upgrade-to-case" hidden>Открыть кейс</button>
       </div>
     </div>
+    <div id="ticket-upgrade-panel" class="upgrade-panel" hidden>
+      <div class="ticket-balance"><span>Твой баланс</span><b id="ticket-balance">—</b><span>Можно поставить</span><b id="ticket-available">—</b></div>
+      <p class="ticket-reserve">1 билет участия защищён. Для ставки 20 нужно минимум 21.</p>
+      <div id="ticket-controls">
+        <label for="ticket-stake">Сколько билетов поставить</label>
+        <input type="number" id="ticket-stake" min="20" step="1" value="20" inputmode="numeric" aria-describedby="ticket-amount-error ticket-risk">
+        <p class="err" id="ticket-amount-error" role="status"></p>
+        <div class="upgrade-items ticket-items">
+          <div class="upgrade-item" data-upgrade-card="stake"><span>Ставка</span><span class="ticket-symbol" aria-hidden="true">🎟</span><strong>20</strong><small>билетов</small></div>
+          <div class="upgrade-item" data-upgrade-card="target"><span>Выплата при успехе</span><span class="ticket-symbol" aria-hidden="true">🎟</span><strong>40</strong><small>билетов</small></div>
+        </div>
+        <div class="upgrade-modes" role="group" aria-label="Множитель билетов">
+          <button type="button" data-multiplier="2" aria-pressed="true"><b>×2</b><span>50%</span></button>
+          <button type="button" data-multiplier="3" aria-pressed="false"><b>×3</b><span>1 из 3</span></button>
+        </div>
+        <div class="upgrade-attempt">
+          <div class="upgrade-dial" id="ticket-dial" aria-hidden="true"><div class="upgrade-needle" id="ticket-needle"></div><span id="ticket-percent">50%</span></div>
+          <div class="upgrade-play"><button type="button" id="ticket-play" disabled>Улучшить билеты ×2</button><small id="ticket-risk">При неудаче ставка билетов сгорает. Скины не расходуются.</small></div>
+        </div>
+      </div>
+      <div id="ticket-last" class="upgrade-last" hidden><img id="ticket-prize-image" alt="" hidden><span id="ticket-result-text" role="status"></span><a id="ticket-prizes">К моим билетам</a></div>
+      <p id="ticket-status" class="upgrade-status" role="status">Проверяем баланс билетов…</p>
+      <div class="upgrade-links"><button type="button" id="ticket-refresh">Обновить баланс</button><button type="button" id="ticket-to-case">К билетам</button></div>
+    </div>
+    <dialog id="ticket-confirm" class="ticket-confirm" aria-labelledby="ticket-confirm-title"><form method="dialog">
+      <h2 id="ticket-confirm-title">Подтвердить ставку билетами?</h2><p id="ticket-summary"></p><p>При неудаче ставка билетов сгорит. 1 билет участия остаётся.</p>
+      <div class="upgrade-links"><button type="submit" value="cancel" autofocus>Отмена</button><button type="submit" value="confirm">Подтвердить</button></div>
+    </form></dialog>
     <dialog id="upgrade-confirm" aria-labelledby="upgrade-confirm-title">
       <form method="dialog">
         <h2 id="upgrade-confirm-title">Подтвердить апгрейд?</h2>
@@ -1056,7 +1092,7 @@
     </ul></details>
   </section>
 
-  <section id="tab-tourney">
+  <section id="tab-tourney" class="hidden">
   <h1>🏟 Турнир CS2 · 2x2</h1>
   <div class="sub">Регистрация команды. Капитан — тот, кто отправляет заявку.</div>
   <div class="badges">
@@ -1136,9 +1172,10 @@
     <a data-locale-page="rules" href="rules.html#ru" target="_blank" rel="noopener noreferrer">Правила и получение призов</a>
   </footer>
 </main>
+<dialog id="review-viewer" aria-label="Просмотр отзыва"><button type="button" id="review-close">Закрыть</button><img id="review-full" alt=""></dialog>
 
 <script src="sponsor-gate.js?v=3"></script>
-<script src="skin-upgrade.js?v=6"></script>
+<script src="skin-upgrade.js?v=9"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1171,6 +1208,8 @@
     $(id + "-err").textContent = text || "";
     const input = $(id);
     if (input.type === "text") input.classList.toggle("bad", Boolean(text));
+    input.setAttribute("aria-invalid", String(Boolean(text)));
+    input.setAttribute("aria-describedby", id + "-err");
   }
 
   function collect() {
@@ -1191,16 +1230,28 @@
     return Object.values(errors).some(Boolean) ? null : data;
   }
 
+  let formSending = false;
   function submit() {
-    if (window.YooSponsor && !window.YooSponsor.allowed) return;
+    if (formSending || (window.YooSponsor && !window.YooSponsor.allowed)) return;
     const data = collect();
     if (!data) {
-      if (inTelegram) tg.HapticFeedback.notificationOccurred("error");
+      const invalid = document.querySelector("#form [aria-invalid=\"true\"]");
+      invalid?.focus();
+      invalid?.scrollIntoView({block: "center", behavior: "auto"});
+      try { if (inTelegram) tg.HapticFeedback?.notificationOccurred?.("error"); } catch (_) { /* Optional haptics. */ }
       return;
     }
     if (inTelegram) {
       // The bot receives this as a web_app_data message; Telegram closes the app after it.
-      tg.sendData(JSON.stringify(data));
+      formSending = true;
+      try {
+        tg.MainButton?.disable?.();
+        tg.sendData(JSON.stringify(data));
+      } catch (_) {
+        formSending = false;
+        tg.MainButton?.enable?.();
+        $("note").textContent = "Не удалось передать заявку. Данные сохранены на экране. Попробуй ещё раз.";
+      }
     } else {
       $("note").textContent = "Предпросмотр: заявка уходит боту, только если открыть страницу из бота в Telegram.";
     }
@@ -1789,8 +1840,8 @@
     const FILES = { open: "sfx_open.mp3", roll: "sfx_roll.mp3", win: "sfx_win.mp3", top: "sfx_win_top.mp3", tickets: "sfx_win_tickets.mp3" };
     const bufs = {};
     let ctx = null, gain = null, loading = null, on = true, unlocked = false;
-    try { on = localStorage.getItem("sfx") !== "off"; } catch (e) { /* storage can be unavailable: default to on */ }
-    const buttons = [$("snd"), $("upgrade-snd")].filter(Boolean);
+    try { on = localStorage.getItem("sfx") !== "off" && localStorage.getItem("cb_sound") !== "0"; } catch (e) { /* storage can be unavailable: default to on */ }
+    const buttons = [$("snd"), $("upgrade-snd"), $("app-snd")].filter(Boolean);
     const paint = () => buttons.forEach((button) => {
       button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="' +
         (on ? 'M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12' : 'm16 10 5 5m0-5-5 5') + '"/></svg>';
@@ -1806,7 +1857,7 @@
         gain = ctx.createGain();
         gain.channelCount = 1;
         gain.channelCountMode = "explicit";
-        gain.gain.value = on ? 1.15 : 0;
+        gain.gain.value = on ? .92 : 0;
         gain.connect(ctx.destination);
       } catch (e) { ctx = null; }
       return ctx;
@@ -1850,13 +1901,13 @@
     }
     function toggle() {
       on = !on;
-      try { localStorage.setItem("sfx", on ? "on" : "off"); } catch (e) { /* ignore */ }
+      try { localStorage.setItem("sfx", on ? "on" : "off"); localStorage.setItem("cb_sound", on ? "1" : "0"); } catch (e) { /* ignore */ }
       paint();
       if (gain) {
         const t = ctx.currentTime;
         gain.gain.cancelScheduledValues(t);
         gain.gain.setValueAtTime(gain.gain.value, t);
-        gain.gain.linearRampToValueAtTime(on ? 1.15 : 0, t + .018);
+        gain.gain.linearRampToValueAtTime(on ? .92 : 0, t + .018);
       }
       if (on) unlock();
       else clearCase();
@@ -1920,7 +1971,7 @@
     // The animation owns the clock: one mechanical click per crossing, not a prerecorded rhythm.
     function caseTick(progress = 0) {
       const p = Math.min(1, Math.max(0, progress)), f = 820 - p * 260 + Math.random() * 20;
-      const v = .038 + p * .028;
+      const v = .032 + p * .025;
       caseTone(f, v, .028 + p * .022, 0, f * .55, "triangle");
       caseTone(230 - p * 35, v * .85, .052 + p * .02, 0, 110);
       caseNoise(v * .46, .026, 1350, 620);
@@ -1938,9 +1989,9 @@
     }
     // Warm impact, air and a low wooden latch; no piercing bells in the everyday case.
     function caseOpen() {
-      caseNoise(.11, .32, 600, 1800);
+      caseNoise(.095, .28, 600, 1600);
       caseTone(740, .018, .18, .045, 370);
-      caseTone(155, .115, .29, 0, 78);
+      caseTone(155, .105, .24, 0, 78);
       caseTone(360, .052, .075, .025, 190, "triangle");
       caseNoise(.045, .18, 1400, 450, .075);
       caseTone(293.66, .026, .23, .12, 392);
@@ -1955,8 +2006,8 @@
     }
     function caseWin(code, hasSkin) {
       if (!hasSkin) {
-        chime(392, 0, .048, .23);
-        chime(523.25, .079, .044, .34);
+        chime(392, 0, .044, .19);
+        chime(523.25, .085, .040, .30);
         caseNoise(.03, .13, 950, 450);
         return;
       }
@@ -1985,7 +2036,7 @@
       if (t - lastCoin < .065 || coinUntil.length >= 3) return;
       lastCoin = t; coinUntil.push(t + .15);
       const f = 1050 + Math.random() * 450;
-      const v = (.01 + .018 * Math.min(1, Math.max(0, force))) * (bounce ? .38 : 1);
+      const v = (.008 + .015 * Math.min(1, Math.max(0, force))) * (bounce ? .32 : 1);
       caseTone(f, v, .095, 0, f * .78);
       caseTone(330, v * .7, .045, 0, 170, "triangle");
       caseNoise(v * .7, .032, 1800, 700);
@@ -2024,8 +2075,21 @@
       caseTone(high ? 493.88 : 392, .031, .105, 0);
       caseNoise(.017, .035, 1550, 640);
     }
+    function navigation() {
+      const r = rig();
+      if (!r || document.hidden || caseVoices.size >= 40) return;
+      const o = r.ctx.createOscillator(), g = r.ctx.createGain(), t = r.ctx.currentTime;
+      o.type = "triangle";
+      o.frequency.setValueAtTime(392, t);
+      o.frequency.exponentialRampToValueAtTime(294, t + .065);
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(.023, t + .004);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+      o.connect(g); g.connect(r.out);
+      voice(o, [g], t, t + .08);
+    }
     return { load, unlock, play, toggle, rig, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
-      upgradeStart, upgradeTick, upgradeResult, selectMode };
+      upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.
@@ -2362,7 +2426,7 @@
       const sources = [["🎉", "Участие", data.ledger.join], ["👥", "Друзья", data.ledger.friends],
                        ["🎰", "Кейсы", data.ledger.case], ["🧠", "Викторина", data.ledger.quiz],
                        ["📦", "Сундук", data.ledger.chest], ["🐥", "Цыпа-бум", data.ledger.game],
-                       ["🗓", "Недельные награды", data.ledger.weekly]];
+                       ["🗓", "Недельные награды", data.ledger.weekly], ["📈", "Апгрейд билетов", data.ledger.ticket_upgrade]];
       clear("p-ledger");
       sources.filter(([, , value]) => value).forEach(([icon, title, value]) =>
         $("p-ledger").appendChild(makeRow(icon, title, (value > 0 ? "+" : "") + value + " 🎟", false)));
@@ -3454,38 +3518,84 @@
     return { start };
   })();
 
+  let reviewsLoading = false;
+  const reviewViewer = $("review-viewer"), reviewFull = $("review-full");
+  $("review-close").addEventListener("click", () => reviewViewer.close());
+  reviewViewer.addEventListener("close", () => reviewFull.removeAttribute("src"));
   async function loadReviews() {
-    const grid = $("reviews-grid"), empty = $("reviews-empty");
-    let files = [];
+    if (reviewsLoading) return;
+    reviewsLoading = true;
+    const grid = $("reviews-grid"), empty = $("reviews-empty"), retry = $("reviews-retry");
+    grid.setAttribute("aria-busy", "true");
+    retry.classList.add("hidden");
+    let files = [], failed = false;
     try {
-      const response = await fetch("reviews/manifest.json", { cache: "no-cache" });
+      const response = await fetch("reviews/manifest.json", {cache: "no-cache"});
       if (!response.ok) throw new Error("reviews manifest unavailable");
       const list = await response.json();
-      files = Array.isArray(list) ? list.filter((file) => typeof file === "string" && /^review-\d{2}\.(?:png|jpe?g|webp)$/.test(file)) : [];
-    } catch (_) {}
+      if (!Array.isArray(list)) throw new Error("Invalid reviews manifest");
+      files = list.filter(file => typeof file === "string" && /^review-\d{2}\.(?:png|jpe?g|webp)$/.test(file));
+    } catch (_) { failed = true; }
+    grid.replaceChildren();
+    empty.textContent = failed ? "Не удалось загрузить отзывы. Проверь соединение и повтори." : "Скоро здесь появятся первые отзывы.";
     files.forEach((file, index) => {
-      const tile = document.createElement("div"), image = document.createElement("img");
+      const tile = document.createElement("button"), image = document.createElement("img");
+      tile.type = "button";
       tile.className = "review-tile";
       image.src = `reviews/${file}`;
       image.alt = `Отзыв ${index + 1}`;
       image.loading = "lazy";
       image.decoding = "async";
+      tile.addEventListener("click", () => {
+        if (window.YooSponsor?.allowed === false) return;
+        reviewFull.src = image.src;
+        reviewFull.alt = image.alt;
+        reviewViewer.showModal();
+      });
       image.addEventListener("error", () => {
         tile.remove();
+        empty.textContent = "Не удалось загрузить отзывы. Проверь соединение и повтори.";
         empty.classList.toggle("hidden", Boolean(grid.children.length));
-      }, { once: true });
+        retry.classList.remove("hidden");
+      }, {once: true});
       tile.append(image);
       grid.append(tile);
     });
     empty.classList.toggle("hidden", Boolean(grid.children.length));
+    retry.classList.toggle("hidden", !failed);
+    grid.setAttribute("aria-busy", "false");
+    reviewsLoading = false;
   }
+  $("reviews-retry").addEventListener("click", loadReviews);
   loadReviews();
   $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
-  const UPGRADE = window.createSkinUpgrade?.({api: API, telegram: tg, inTelegram, sounds: SFX,
-    catalog: [...ITEMS, ...BONUS_ITEMS], prizesUrl: $("home-prizes").href, showTab});
+  let upgradeKind = "skins";
+  const upgradeKinds = [$("upgrade-kind-skins"), $("upgrade-kind-tickets")];
+  const upgradeOptions = {api: API, telegram: tg, inTelegram, sounds: SFX,
+    catalog: [...ITEMS, ...BONUS_ITEMS], prizesUrl: $("home-prizes").href, showTab, onLock: syncUpgradeLock};
+  const UPGRADE = window.createSkinUpgrade?.(upgradeOptions);
+  const TICKET_UPGRADE = window.createSkinUpgrade?.({...upgradeOptions, ticketMode: true});
+  function syncUpgradeLock() {
+    const locked = Boolean(UPGRADE?.isLocked() || TICKET_UPGRADE?.isLocked());
+    upgradeKinds.forEach(button => { button.disabled = locked; });
+  }
+  function selectUpgradeKind(kind) {
+    if (UPGRADE?.isLocked() || TICKET_UPGRADE?.isLocked()) return;
+    upgradeKind = kind === "tickets" ? "tickets" : "skins";
+    $("skin-upgrade-panel").hidden = upgradeKind !== "skins";
+    $("ticket-upgrade-panel").hidden = upgradeKind !== "tickets";
+    upgradeKinds.forEach(button => button.setAttribute("aria-pressed", String(button.id === "upgrade-kind-" + upgradeKind)));
+    const visible = !$("tab-upgrade").classList.contains("hidden");
+    UPGRADE?.setVisible(visible && upgradeKind === "skins");
+    TICKET_UPGRADE?.setVisible(visible && upgradeKind === "tickets");
+  }
+  upgradeKinds.forEach(button => button.addEventListener("click", () => selectUpgradeKind(button.id.endsWith("tickets") ? "tickets" : "skins")));
+  $("home-ticket-upgrade").addEventListener("click", () => { showTab("upgrade"); selectUpgradeKind("tickets"); });
+  document.addEventListener("ticket-upgrade-complete", () => PROGRESS.refresh());
 
   function showTab(name) {
     if (window.YooSponsor && !window.YooSponsor.allowed) return;
+    if (!["progress", "case", "upgrade", "battlepass", "tourney", "reviews"].includes(name)) name = "progress";
     document.querySelectorAll(".tabs button").forEach((b) => {
       b.classList.toggle("on", b.dataset.tab === name);
       if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -3518,14 +3628,25 @@
       }
     }
     window.scrollTo(0, 0);
+    const section = $("tab-" + name);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      section.getAnimations?.().forEach(animation => animation.cancel());
+      section.animate?.([{opacity: .5}, {opacity: 1}], {duration: 180, easing: "ease-out"});
+    }
     if (name === "case") { SFX.load(); FEED.start(); SHAKE.refresh(); BONUS_CASE.refresh(); } else { CASE_ROLL.finish(true); BONUS_CASE.finish(); FEED.stop(); FX.clear(); SFX.clearCase(); }
     if (name === "progress") { PROGRESS.refresh(); ASSAULT.refresh(); }
-    UPGRADE?.setVisible(name === "upgrade");
+    UPGRADE?.setVisible(name === "upgrade" && upgradeKind === "skins");
+    TICKET_UPGRADE?.setVisible(name === "upgrade" && upgradeKind === "tickets");
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { CASE_ROLL.finish(true); FX.clear(); SFX.clearCase(); }
   });
-  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+    if (window.YooSponsor?.allowed === false || b.classList.contains("on")) return;
+    showTab(b.dataset.tab);
+    SFX.navigation();
+    try { tg?.HapticFeedback?.selectionChanged?.(); } catch (_) { /* Optional haptics. */ }
+  }));
   $("game-link").href = "game.html" + location.search;
   $("assault-play").href = "game.html?mode=assault" + (location.search ? "&" + location.search.slice(1) : "");
 

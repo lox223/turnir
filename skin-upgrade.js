@@ -1,8 +1,8 @@
 (() => {
   "use strict";
 
-  window.createSkinUpgrade = function ({api, telegram, inTelegram, sounds, catalog, prizesUrl, showTab}) {
-    const get = (id) => document.getElementById("upgrade-" + id);
+  window.createSkinUpgrade = function ({api, telegram, inTelegram, sounds, catalog, prizesUrl, showTab, ticketMode = false, onLock = () => {}}) {
+    const get = (id) => document.getElementById((ticketMode ? "ticket-" : "upgrade-") + id);
     const controls = get("controls"), select = get("stake"), play = get("play");
     const status = get("status"), last = get("last"), refreshButton = get("refresh"), caseButton = get("to-case");
     const resultText = get("result-text"), prizeImage = get("prize-image"), prizesLink = get("prizes");
@@ -15,10 +15,11 @@
     const itemsByCode = new Map(catalog.map((item) => [item.code, item]));
     const money = new Intl.NumberFormat("ru-RU", {minimumFractionDigits: 2, maximumFractionDigits: 2});
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const chances = {3: "≈33,33%", 5: "20%"};
-    const priceText = (price) => money.format(price / 100) + " ₽";
-    const nameFor = (code) => itemsByCode.get(code)?.name || "Скин";
-    let items = [], multiplier = 3, visible = false, loading = false, busy = false;
+    const chances = {2: "50%", 3: "≈33,33%", 5: "20%"};
+    const priceText = (price) => ticketMode ? String(price) + " билетов" : money.format(price / 100) + " ₽";
+    const nameFor = (code) => ticketMode ? "Билеты" : itemsByCode.get(code)?.name || "Скин";
+    let ticketState = null;
+    let items = [], multiplier = ticketMode ? 2 : 3, visible = false, loading = false, busy = false;
     let inventoryCurrent = false;
     let pending = null, outcome = null, stopSpin = null;
 
@@ -33,44 +34,82 @@
       card.querySelector("b").textContent = item ? priceText(item.price) : "";
     }
 
+    function selection() {
+      if (!ticketMode) return items.find(item => item.id === Number(select.value));
+      const amount = Number(select.value);
+      return {id: ticketState?.giveaway_id, code: "tickets", price: amount,
+        targets: {2: {code: "tickets", price: amount * 2}, 3: {code: "tickets", price: amount * 3}}};
+    }
+    function validStake() {
+      if (!ticketMode) return true;
+      const amount = Number(select.value);
+      return ticketState?.status === "available" && Number.isSafeInteger(amount) && amount >= 20
+        && amount <= ticketState.available && amount * 3 <= Number.MAX_SAFE_INTEGER;
+    }
     function render() {
-      const stake = items.find((item) => item.id === Number(select.value));
-      if (!stake?.targets[multiplier]) {
-        multiplier = [3, 5].find((mode) => stake?.targets[mode]) || multiplier;
-      }
+      const stake = selection();
+      if (!ticketMode && !stake?.targets[multiplier]) multiplier = [3, 5].find(mode => stake?.targets[mode]) || multiplier;
       const target = stake?.targets[multiplier];
-      controls.hidden = !items.length;
+      controls.hidden = ticketMode ? false : !items.length;
       const locked = loading || busy || Boolean(pending);
+      onLock();
       select.disabled = locked || !inventoryCurrent;
-      buttons.forEach((button) => {
+      buttons.forEach(button => {
         const mode = Number(button.dataset.multiplier);
         button.disabled = locked || !inventoryCurrent || !stake?.targets[mode];
         button.setAttribute("aria-pressed", String(Boolean(target) && mode === multiplier));
       });
-      paintCard(stakeCard, stake, "Твой скин");
-      paintCard(targetCard, target, "Нет более дорогой цели");
+      if (ticketMode) {
+        get("balance").textContent = String(ticketState?.balance ?? "—");
+        get("available").textContent = String(ticketState?.available ?? "—");
+        if (ticketState) select.max = String(ticketState.available);
+        for (const [card, value] of [[stakeCard, stake?.price], [targetCard, target?.price]]) {
+          card.querySelector("strong").textContent = Number.isSafeInteger(value) && value >= 0 ? String(value) : "—";
+        }
+        get("amount-error").textContent = !loading && inventoryCurrent && ticketState?.status === "available" && !validStake()
+          ? "Введи целую ставку от 20 до доступного количества билетов." : "";
+        select.setAttribute("aria-invalid", String(Boolean(get("amount-error").textContent)));
+      } else {
+        paintCard(stakeCard, stake, "Твой скин");
+        paintCard(targetCard, target, "Нет более дорогой цели");
+      }
       dial.style.setProperty("--upgrade-arc", (target ? 360 / multiplier : 0) + "deg");
       percent.textContent = target ? chances[multiplier] : "—";
-      play.textContent = busy ? "Проверяем результат…" : pending ? "Проверить результат" : "Улучшить ×" + multiplier;
-      play.disabled = loading || busy || (!pending && (!inventoryCurrent || !target));
+      play.textContent = busy ? "Проверяем результат…" : pending ? "Проверить результат" : ticketMode ? "Улучшить билеты ×" + multiplier : "Улучшить ×" + multiplier;
+      play.disabled = loading || busy || (!pending && (!inventoryCurrent || !target || !validStake()));
       refreshButton.disabled = locked;
       refreshButton.hidden = !inTelegram || !telegram?.initData;
-      caseButton.hidden = !inTelegram || !telegram?.initData || items.length > 0 || loading || !inventoryCurrent;
+      caseButton.hidden = !inTelegram || !telegram?.initData || (!ticketMode && (items.length > 0 || loading || !inventoryCurrent));
       last.hidden = !outcome;
       if (outcome) {
         last.dataset.won = String(outcome.won);
-        const image = outcome.won && itemsByCode.get(outcome.target.code)?.img;
-        prizeImage.hidden = !image;
-        if (image) prizeImage.src = image + "?v=3";
-        prizesLink.hidden = !outcome.won;
-        resultText.textContent = outcome.won
-          ? "×" + outcome.multiplier + " удался. «" + nameFor(outcome.target.code) + "» за " +
-            priceText(outcome.target.price) + " добавлен в «Мои призы»."
-          : "×" + outcome.multiplier + " не удался. Скин ставки израсходован.";
+        if (ticketMode) {
+          resultText.textContent = (outcome.won ? "Билеты улучшены. Выплата: " + outcome.payout + "." : "Апгрейд не удался. Ставка " + outcome.stake + " израсходована.")
+            + " Изменение: " + (outcome.net > 0 ? "+" : "") + outcome.net + ". Баланс после попытки: " + outcome.balance_after + ".";
+          prizesLink.hidden = false;
+        } else {
+          const image = outcome.won && itemsByCode.get(outcome.target.code)?.img;
+          prizeImage.hidden = !image;
+          if (image) prizeImage.src = image + "?v=3";
+          prizesLink.hidden = !outcome.won;
+          resultText.textContent = outcome.won
+            ? "×" + outcome.multiplier + " удался. «" + nameFor(outcome.target.code) + "» за " + priceText(outcome.target.price) + " добавлен в «Мои призы»."
+            : "×" + outcome.multiplier + " не удался. Скин ставки израсходован.";
+        }
       }
     }
 
     function updateInventory(data) {
+      if (ticketMode) {
+        const value = data.tickets;
+        if (!value || !["available", "insufficient", "no_giveaway", "join", "unavailable"].includes(value.status)
+            || !Number.isSafeInteger(value.balance) || value.balance < 0
+            || !Number.isSafeInteger(value.available) || value.available < 0
+            || (value.giveaway_id !== null && (!Number.isSafeInteger(value.giveaway_id) || value.giveaway_id <= 0))) throw new Error("Invalid ticket state");
+        ticketState = value;
+        inventoryCurrent = true;
+        return;
+      }
       if (!Array.isArray(data.items)) throw new Error("Invalid inventory");
       const previous = select.value;
       items = data.items;
@@ -87,6 +126,18 @@
     }
 
     function inventoryMessage() {
+      if (ticketMode) {
+        const messages = {
+          available: "Билеты на билеты: ставка от 20. При неудаче ставка сгорает; 1 билет участия защищён.",
+          insufficient: "Для ставки 20 нужно минимум 21: 1 билет участия остаётся защищённым.",
+          no_giveaway: "Билеты на билеты доступны во время открытого розыгрыша.",
+          join: "Сначала вступи в текущий розыгрыш через бота.",
+          unavailable: "Не удалось подтвердить баланс билетов. Обнови данные.",
+        };
+        status.textContent = messages[ticketState?.status] || "Обнови баланс билетов.";
+        status.hidden = false;
+        return;
+      }
       status.textContent = items.length
         ? "Цель подбирается по текущим ценам в пределах выбранного множителя."
         : "В «Моих призах» пока нет скинов для ставки.";
@@ -97,7 +148,7 @@
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
       try {
-        const response = await fetch(api + "/api/upgrade", {
+        const response = await fetch(api + (ticketMode ? "/api/ticket-upgrade" : "/api/upgrade"), {
           method: "POST",
           headers: {"Content-Type": "application/json", "ngrok-skip-browser-warning": "1"},
           body: JSON.stringify({initData: telegram.initData, action, ...data}),
@@ -114,14 +165,14 @@
 
     async function refresh() {
       if (!inTelegram || !telegram?.initData) {
-        status.textContent = "Открой мини-приложение из бота в Telegram, чтобы увидеть свои скины.";
+        status.textContent = ticketMode ? "Открой приложение из бота в Telegram, чтобы улучшать билеты." : "Открой мини-приложение из бота в Telegram, чтобы увидеть свои скины.";
         render();
         return;
       }
       if (loading || busy || pending || window.YooSponsor?.allowed === false) return;
       loading = true;
       status.hidden = false;
-      status.textContent = "Загружаем инвентарь…";
+      status.textContent = ticketMode ? "Проверяем баланс билетов…" : "Загружаем инвентарь…";
       render();
       try {
         const data = await request("state");
@@ -130,7 +181,7 @@
           throw new Error(data.error);
         }
         updateInventory(data);
-        outcome = data.last;
+        outcome = ticketMode ? data.tickets.last : data.last;
         inventoryMessage();
       } catch (error) {
         inventoryCurrent = false;
@@ -143,7 +194,7 @@
     }
 
     function playResult(won) {
-      sounds.upgradeResult(won);
+      if (ticketMode && won) sounds.caseWin("tickets", false); else sounds.upgradeResult(won);
       try { telegram?.HapticFeedback?.notificationOccurred?.(won ? "success" : "warning"); }
       catch (_) { /* Haptics can be unavailable in the Telegram client. */ }
     }
@@ -226,11 +277,12 @@
     async function runAttempt() {
       if (play.disabled || window.YooSponsor?.allowed === false) return;
       if (!pending) {
-        const stake = items.find((item) => item.id === Number(select.value));
+        const stake = selection();
         const target = stake?.targets[multiplier];
-        if (!target) return;
+        if (!target || !validStake()) return;
         const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
-        pending = {request_id: id, stake_id: stake.id, multiplier, target_code: target.code, target_price: target.price};
+        pending = ticketMode ? {request_id: id, giveaway_id: ticketState.giveaway_id, stake: stake.price, multiplier}
+          : {request_id: id, stake_id: stake.id, multiplier, target_code: target.code, target_price: target.price};
       }
       busy = true;
       status.hidden = true;
@@ -244,17 +296,25 @@
         const data = await request("attempt", pending);
         if (data.error) {
           errorMessage = data.error;
-          if (data.code === "invalid_upgrade") {
+          if (data.code === "invalid_upgrade" || data.code === "invalid_ticket_upgrade") {
             pending = null;
             reload = true;
           }
         } else {
-          if (data.result?.request_id !== pending.request_id || !Array.isArray(data.items)) throw new Error("Invalid result");
+          if (data.result?.request_id !== pending.request_id) throw new Error("Invalid result");
+          if (ticketMode) {
+            const r = data.result;
+            if (r.kind !== "tickets" || r.giveaway_id !== pending.giveaway_id || r.stake !== pending.stake
+                || r.multiplier !== pending.multiplier || typeof r.won !== "boolean"
+                || r.payout !== (r.won ? r.stake * r.multiplier : 0) || r.net !== r.payout - r.stake
+                || !Number.isSafeInteger(r.balance_after) || r.balance_after < 1) throw new Error("Invalid ticket result");
+          } else if (!Array.isArray(data.items)) throw new Error("Invalid result");
           try { await reveal(data.result); }
           finally {
-            pending = null;
             updateInventory(data);
+            pending = null;
             outcome = data.result;
+            if (ticketMode) document.dispatchEvent(new Event("ticket-upgrade-complete"));
           }
         }
       } catch (_) {
@@ -274,11 +334,13 @@
         runAttempt();
         return;
       }
-      const stake = items.find((item) => item.id === Number(select.value));
+      const stake = selection();
       const target = stake?.targets[multiplier];
-      if (!target) return;
+      if (!target || !validStake()) return;
       summary.textContent = nameFor(stake.code) + " за " + priceText(stake.price) + " → " +
         nameFor(target.code) + " за " + priceText(target.price) + ". Шанс " + chances[multiplier] + ".";
+      if (ticketMode) summary.textContent = "Ставка: " + stake.price + ". Выплата при успехе: " + target.price + ". Шанс: " + chances[multiplier] + "."
+        + " Баланс при успехе: " + (ticketState.balance - stake.price + target.price) + "; при неудаче: " + (ticketState.balance - stake.price) + ".";
       confirmDialog.returnValue = "";
       confirmDialog.showModal();
     });
@@ -286,20 +348,21 @@
       if (confirmDialog.returnValue === "confirm") runAttempt();
     });
 
-    select.addEventListener("change", () => { needle.style.transform = ""; render(); });
+    select.addEventListener(ticketMode ? "input" : "change", () => { needle.style.transform = ""; render(); });
     buttons.forEach((button) => button.addEventListener("click", () => {
       const mode = Number(button.dataset.multiplier);
       if (mode === multiplier) return;
       multiplier = mode;
-      sounds.selectMode(mode === 5);
+      sounds.selectMode(mode === (ticketMode ? 3 : 5));
       needle.style.transform = "";
       render();
-      if (!reducedMotion.matches) targetCard.querySelector("img").animate?.(
+      if (!reducedMotion.matches) targetCard.querySelector("img")?.animate?.(
         [{opacity: .45, transform: "translateY(5px) scale(.93)"}, {opacity: 1, transform: "none"}],
         {duration: 230, easing: "cubic-bezier(.2,.8,.25,1)"});
     }));
     refreshButton.addEventListener("click", refresh);
-    caseButton.addEventListener("click", () => showTab("case"));
+    caseButton.addEventListener("click", () => showTab(ticketMode ? "progress" : "case"));
+    if (ticketMode) prizesLink.addEventListener("click", event => { event.preventDefault(); showTab("progress"); });
     reducedMotion.addEventListener?.("change", (event) => {
       if (event.matches) stopSpin?.();
     });
@@ -308,6 +371,7 @@
     });
     window.addEventListener("pagehide", () => { stopSpin?.(); sounds.clearCase(); });
     return {
+      isLocked: () => busy || Boolean(pending),
       setVisible(value) {
         const wasVisible = visible;
         visible = value;

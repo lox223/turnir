@@ -147,7 +147,7 @@
 
   function loadEnglish() {
     window.YooLocaleEnglish = {translate};
-    return fetch(new URL("i18n-en.json?v=5.1", document.baseURI)).then((response) => {
+    return fetch(new URL("i18n-en.json?v=5.3", document.baseURI)).then((response) => {
       if (!response.ok) throw new Error("English catalog unavailable");
       return response.json();
     }).then((catalog) => {

@@ -24,15 +24,15 @@ main { position: relative; z-index: 1; }
 .ambient-orbit {
   position: absolute;
   inset: 0;
-  opacity: .25;
+  opacity: .06;
   transform-origin: 52% 45%;
   will-change: transform;
-  animation: graphite-orbit 46s ease-in-out infinite alternate;
+  animation: none;
 }
 .ambient-orbit--back {
-  opacity: .13;
+  opacity: .035;
   transform-origin: 45% 60%;
-  animation: graphite-counter-orbit 61s ease-in-out infinite alternate;
+  animation: none;
 }
 .ambient-ribbon {
   position: absolute;
