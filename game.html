@@ -655,22 +655,32 @@ const store = {
   set(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* private mode: the game works without it */ } },
 };
 
-// ---------- sound: a barely audible generated tune and soft effects, one switch for both ----------
-// The original soft tune is replaced by our own 140 BPM industrial-metal arrangement.
-// Synthesized locally: no borrowed recordings, extra downloads or changes to replay physics.
+// ---------- Iron Coop · original industrial metal and game effects ----------
 const AUDIO = (() => {
-  let ctx = null, music = null, sfx = null, guitar = null, master = null, noiseBuffer = null;
+  let ctx = null, music = null, sfx = null, guitar = null, strings = null, master = null, noiseBuffer = null;
   let timer = null, next = 0, step = 0, activated = false, pageAway = false, waking = false;
   let on = store.get("cb_sound", "1") !== "0" && store.get("sfx", "on") !== "off";
   const voices = new Set(), lastEffect = new Map();
   const STEP = 60 / 140 / 4, LOOKAHEAD = .14, MAX_VOICES = 48;
-  // Original four-bar, syncopated riff: -1 is a deliberate palm-muted rest.
-  const RIFFS = [
-    [0, -1, 0, 0, -1, 7, 0, -1, 0, 0, 3, -1, 0, 7, 3, -1],
-    [0, 0, -1, 0, 7, -1, 0, 0, -1, 3, 0, -1, 10, 7, 3, -1],
-    [0, -1, 0, 7, -1, 0, 3, -1, 0, 0, -1, 7, 3, -1, 0, 0],
-    [0, 0, -1, 3, 0, -1, 7, -1, 0, 3, 7, 10, -1, 7, 3, 0],
-  ];
+  // "Iron Coop" — 32 bars in drop A. Each entry is [sixteenth, fret, optional sustain].
+  // Fret zero is the muted pedal, longer notes let the chord ring.
+  const riffs = {
+    A: [[0,0],[2,0],[3,0],[6,1,1.7],[8,0],[10,0],[11,0],[14,6,1.6]],
+    B: [[0,0],[2,0],[3,0],[6,3,1.6],[8,0],[9,0],[12,7,1.8],[14,6],[15,3]],
+    C: [[0,0],[1,0],[4,1,2.6],[7,0],[8,0],[10,0],[12,6,1.6],[14,1]],
+    D: [[0,0,2.6],[3,0],[5,0],[6,1],[8,0,2.7],[11,0]],
+    E: [[0,0,3.8],[4,0],[6,0],[7,0],[8,10,3.7],[12,7,2.6],[15,0]],
+    F: [[0,3,3.7],[4,0],[6,0],[8,1,4.7],[13,0],[14,0],[15,0]],
+    G: [[0,0,4.8],[6,0],[7,0],[10,1,2.7],[13,0]],
+    H: [[0,6,3.7],[4,0],[7,0],[10,3,1.7],[12,1,1.8]],
+    I: [[0,0],[1,0],[3,0],[4,0],[6,0],[7,0],[9,1,1.6],[11,0],[12,0],[14,6,1.8]],
+    J: [[0,0],[1,0],[3,0],[4,0],[6,0],[8,7,1.7],[10,6,1.6],[12,3,1.7],[14,1]],
+    K: [[0,0,2.8],[4,0],[5,0],[8,0,2.7],[12,0],[13,0]],
+    L: [[0,1,2.7],[4,0],[5,0],[8,0,3.4]]
+  };
+  const form = "ABACABCD" + "EFEFABCD" + "GHGDEFEF" + "IJIJKCKL";
+  const hook = [[0,19,3],[3,18,2],[6,15,2],[8,12,4],[14,13,2],
+                [16,15,5],[22,13,2],[24,12,5],[30,6,1.7]];
   function curve(drive, ceiling = 1) {
     const data = new Float32Array(2049);
     for (let i = 0; i < data.length; i++) data[i] = Math.tanh((i / 1024 - 1) * drive) * ceiling;
@@ -688,7 +698,7 @@ const AUDIO = (() => {
     }
     lastEffect.clear();
   }
-  function tone(bus, frequency, at, duration, gain, type = "sine", to = null) {
+  function tone(bus, frequency, at, duration, gain, type = "sine", to = null, sustain = 0) {
     if (!ctx || voices.size >= MAX_VOICES) return;
     const source = ctx.createOscillator(), envelope = ctx.createGain();
     source.type = type;
@@ -696,6 +706,7 @@ const AUDIO = (() => {
     if (to) source.frequency.exponentialRampToValueAtTime(to, at + duration);
     envelope.gain.setValueAtTime(.0001, at);
     envelope.gain.linearRampToValueAtTime(gain, at + Math.min(.006, duration / 5));
+    if (sustain) envelope.gain.setValueAtTime(gain, at + duration * sustain);
     envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
     source.connect(envelope); envelope.connect(bus);
     const v = { source, nodes: [source, envelope] }; voices.add(v);
@@ -715,24 +726,95 @@ const AUDIO = (() => {
     source.onended = () => finish(v);
     source.start(at); source.stop(at + duration + .015);
   }
-  function kick(at, force = 1) { tone(music, 148, at, .19, .8 * force, "sine", 43); }
+  // Bake two picked takes once. Different tuning, pick position and timing keep
+  // the stereo pair distinct. The nonlinear amp is followed by a cabinet filter.
+  function makeStrings(muted) {
+    const rate = 32000, duration = muted ? .24 : 1.15;
+    const buffer = ctx.createBuffer(2, Math.ceil(rate * duration), rate);
+    for (let side = 0; side < 2; side++) {
+      const out = buffer.getChannelData(side);
+      const frequency = side ? 55.17 : 54.88;
+      let previous = 0, bass = 0, cone = 0, air = 0;
+      for (let i = 0; i < out.length; i++) {
+        const t = i / rate - side * .004;
+        if (t <= 0) continue;
+        const phase = 2 * Math.PI * frequency * (t + .0021 * (1 - Math.exp(-t * 44)));
+        const edge = Math.exp(-t * (muted ? 28 : 5));
+        const pick = edge * (.42 * Math.sin(phase * 3.018) + .23 * Math.sin(phase * 5.04 + side)
+          + .12 * Math.sin(phase * 9.16) + .055 * Math.sin(phase * 17.4 + side));
+        const string = Math.sin(phase) + .49 * Math.sin(phase * 1.499 + side * .22)
+          + .32 * Math.sin(phase * 2.003) + .19 * Math.sin(phase * 4.007) + pick;
+        const preamp = string + 13 * (string - previous);
+        previous = string;
+        const grit = Math.tanh(preamp * (4 + 3 * edge) * Math.exp(-t * (muted ? 24 : 1.7)));
+        bass += .017 * (grit - bass);
+        cone += .47 * (grit - bass - cone);
+        air += .4 * (cone - air);
+        out[i] = (air + .24 * (cone - air)) * Math.min(1, t * 850, (duration - t) * 65)
+          * Math.exp(-t * (muted ? 8 : .58));
+      }
+    }
+    return buffer;
+  }
+  function strike(fret, at, length, accent) {
+    if (voices.size >= MAX_VOICES - 2) return;
+    const ratio = 2 ** (fret / 12), hz = 55 * ratio;
+    const duration = (length || .84) * STEP;
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = length ? strings.open : strings.mute;
+    source.playbackRate.value = ratio;
+    const hold = at + duration * .74, end = at + duration;
+    gain.gain.setValueAtTime(accent, at);
+    gain.gain.setValueAtTime(accent, hold);
+    gain.gain.linearRampToValueAtTime(0, end);
+    source.connect(gain); gain.connect(guitar);
+    const v = { source, nodes: [source, gain] }; voices.add(v);
+    source.onended = () => finish(v);
+    source.start(at); source.stop(end + .005);
+    // Bass doubles the riff in mono for phone speakers.
+    tone(music, hz, at, duration, .23 * accent, "triangle", null, .68);
+  }
+  function kick(at, force = 1) {
+    tone(music, 151, at, .043, .51 * force, "sine", 54, .32);
+    tone(music, 54, at + .028, .165, .50 * force, "sine", 43, .22);
+    tone(music, 1750, at, .017, .085 * force, "triangle", 610);
+  }
   function snare(at, force = 1) {
-    noise(music, at, .12, .38 * force, 1100);
-    tone(music, 178, at, .08, .22 * force, "triangle", 95);
+    noise(music, at, .20, .31 * force, 1300);
+    noise(music, at + .012, .13, .17 * force, 3100, "bandpass");
+    tone(music, 207, at, .145, .29 * force, "triangle", 146, .12);
   }
   function scheduleStep(index, at) {
-    const beat = index % 16, bar = Math.floor(index / 16) % 4;
-    const semitone = RIFFS[bar][beat], root = [55, 55, 65.406, 58.27][bar];
-    if (semitone >= 0) {
-      const hz = root * Math.pow(2, semitone / 12), length = beat % 4 === 0 ? .105 : .063;
-      tone(guitar, hz, at, length, .38, "sawtooth");
-      tone(guitar, hz * 1.5, at, length, .22, "sawtooth");
-      tone(music, hz, at, length + .045, .25, "triangle");
+    const beat = index % 16, bar = Math.floor(index / 16) % form.length;
+    const part = form[bar], half = bar < 4 || (bar >= 16 && bar < 20) || bar >= 28;
+    const fill = bar % 8 === 7 && beat >= 12;
+    const note = riffs[part].find(n => n[0] === beat);
+    if (note) {
+      const accent = beat % 4 === 0 ? 1 : beat % 2 ? .72 : .87;
+      strike(note[1], at, note[2], accent);
+      if (beat % 4 !== 0 || beat === 0 || beat === 8 || bar >= 24) kick(at, accent);
     }
-    if ([0, 6, 8, 11].includes(beat)) kick(at, beat === 0 ? 1 : .8);
-    if (beat === 4 || beat === 12) snare(at);
-    if (beat % 2 === 0) noise(music, at, .035, beat % 4 === 0 ? .11 : .07, 6200);
-    if (bar === 3 && beat >= 14) snare(at, .45);
+    if (fill) {
+      if (bar === 31 && beat > 13) return;
+      const tom = [185, 143, 115, 93][beat - 12];
+      tone(music, tom, at, .18, .34, "sine", tom * .63, .18);
+      if (beat === 12 || beat === 15) snare(at, .82);
+    } else {
+      if (half ? beat === 8 : beat === 4 || beat === 12) snare(at);
+      if (beat === 0 && bar % 4 === 0) noise(music, at, .42, .14, 4900);
+      else if (beat % (half ? 4 : 2) === 0) noise(music, at, beat === 14 ? .13 : .05, beat % 4 ? .065 : .097, 6100);
+    }
+    // A two-bar refrain above the open chords. The last pass answers an octave up.
+    if (part === "E" || part === "F") {
+      const line = hook.find(n => n[0] === (bar % 2) * 16 + beat);
+      if (line) {
+        const hz = 110 * 2 ** (line[1] / 12), span = STEP * line[2];
+        tone(music, hz, at, span, .086, "triangle", null, .61);
+        tone(music, hz * 1.004, at + .009, span, .043, "sine", null, .55);
+        tone(music, hz, at + STEP * 3, span, .024);
+        if (bar >= 20) tone(music, hz * 2, at, span, .022, "sine", null, .41);
+      }
+    }
   }
   function audible() { return on && activated && !document.hidden && !pageAway; }
   function pump() {
@@ -783,12 +865,11 @@ const AUDIO = (() => {
       let created = null;
       try {
         created = new AC(); ctx = created;
-        music = ctx.createGain(); sfx = ctx.createGain(); guitar = ctx.createWaveShaper();
+        music = ctx.createGain(); sfx = ctx.createGain(); guitar = ctx.createGain();
         master = ctx.createGain(); master.gain.value = 0;
-        const guitarLevel = ctx.createGain(), lowpass = ctx.createBiquadFilter();
-        guitar.curve = curve(7); guitarLevel.gain.value = .20;
-        lowpass.type = "lowpass"; lowpass.frequency.value = 2900; lowpass.Q.value = .7;
-        guitar.connect(lowpass); lowpass.connect(guitarLevel); guitarLevel.connect(music);
+        strings = {open: makeStrings(false), mute: makeStrings(true)};
+        guitar.gain.value = .215;
+        guitar.connect(music);
         music.gain.value = .65; sfx.gain.value = .70;
         const compressor = ctx.createDynamicsCompressor(), safety = ctx.createWaveShaper();
         compressor.threshold.value = -15; compressor.knee.value = 8; compressor.ratio.value = 8;
