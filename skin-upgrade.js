@@ -90,7 +90,10 @@
         } else {
           const image = outcome.won && itemsByCode.get(outcome.target.code)?.img;
           prizeImage.hidden = !image;
-          if (image) prizeImage.src = image + "?v=3";
+          if (image) {
+            prizeImage.src = image + "?v=3";
+            last.style.setProperty("--upgrade-rarity", itemsByCode.get(outcome.target.code).rarity);
+          }
           prizesLink.hidden = !outcome.won;
           resultText.textContent = outcome.won
             ? "×" + outcome.multiplier + " удался. «" + nameFor(outcome.target.code) + "» за " + priceText(outcome.target.price) + " добавлен в «Мои призы»."
@@ -194,7 +197,7 @@
     }
 
     function playResult(won) {
-      if (ticketMode && won) sounds.caseWin("tickets", false); else sounds.upgradeResult(won);
+      if (ticketMode && won) sounds.caseWin("ticket_upgrade", false); else sounds.upgradeResult(won);
       try { telegram?.HapticFeedback?.notificationOccurred?.(won ? "success" : "warning"); }
       catch (_) { /* Haptics can be unavailable in the Telegram client. */ }
     }
@@ -216,15 +219,31 @@
       const travelTime = duration - 680;
       const totalAngle = (4 + Math.floor(Math.random() * 2)) * 360 + angle;
       const started = performance.now();
-      let frame, lastNotch = 0, lastTick = started, landed = false;
+      const skip = play.parentElement?.querySelector(".reveal-skip");
+      let frame, lastNotch = 0, lastTick = started, landed = false, braking = false, jump = 0;
+      function showSkip(show) {
+        if (!skip) return;
+        skip.hidden = !show;
+        play.hidden = show;
+        skip.onclick = show ? () => { jump = Math.max(0, travelTime - (performance.now() - started)); } : null;
+      }
 
       play.textContent = "Апгрейд…";
       dial.dataset.motion = "spinning";
       targetCard.dataset.motion = "spinning";
+      showSkip(true);
+      // Keep the spinning dial and the target visible together on short WebViews.
+      const region = targetCard.parentElement;
+      const top = targetCard.getBoundingClientRect?.().top;
+      if (region && top < 0 && skip && skip.getBoundingClientRect().bottom - top < window.innerHeight) {
+        region.scrollIntoView({block: "start", behavior: "auto"});
+      }
       sounds.upgradeStart();
+      sounds.drive?.("upgrade", travelTime / 1000);
       return new Promise((resolve) => {
         stopSpin = (cancelled = true) => {
           cancelAnimationFrame(frame);
+          showSkip(false);
           delete dial.dataset.motion;
           delete targetCard.dataset.motion;
           needle.style.removeProperty?.("--trail");
@@ -237,29 +256,39 @@
         };
 
         function draw(now) {
-          const elapsed = Math.max(0, now - started);
+          const elapsed = Math.max(0, now - started) + jump;
           const progress = Math.min(1, elapsed / travelTime);
           if (progress < 1) {
             // Integrate a continuous velocity curve from rest to rest.
-            const acceleration = .12;
-            const distance = acceleration / 2 + (1 - acceleration) / 3.6;
+            const acceleration = .12, power = 2.4;
+            const distance = acceleration / 2 + (1 - acceleration) / power;
             const position = progress < acceleration
               ? progress * progress / (2 * acceleration * distance)
-              : (acceleration / 2 + (1 - acceleration) / 3.6 *
-                 (1 - ((1 - progress) / (1 - acceleration)) ** 3.6)) / distance;
+              : (acceleration / 2 + (1 - acceleration) / power *
+                 (1 - ((1 - progress) / (1 - acceleration)) ** power)) / distance;
             targetCard.style.setProperty("--charge", Math.sin(Math.PI * progress).toFixed(3));
             const degrees = totalAngle * position;
             needle.style.transform = "rotate(" + degrees + "deg)";
             // The trail contracts as the needle brakes, leaving the final sector unobscured.
             needle.style.setProperty?.("--trail", (Math.min(1, progress / .12) * (1 - progress) ** 1.6).toFixed(3));
+            if (progress >= .86 && !braking) {
+              braking = true;
+              sounds.brake?.();
+            }
             const notch = Math.floor(degrees / 36);
             if (notch > lastNotch && now - lastTick >= 55) {
               sounds.upgradeTick(progress);
+              if (progress > .64 && now - lastTick >= 120) {
+                try { telegram?.HapticFeedback?.selectionChanged?.(); } catch (_) { /* optional */ }
+              }
               lastNotch = notch;
               lastTick = now;
             }
           } else if (!landed) {
             landed = true;
+            showSkip(false);
+            if (jump) sounds.clearCase();
+            play.textContent = result.won ? "Успешный апгрейд" : "Апгрейд не удался";
             delete targetCard.dataset.motion;
             needle.style.transform = "rotate(" + angle + "deg)";
             dial.dataset.motion = result.won ? "won" : "lost";
@@ -325,6 +354,9 @@
         else inventoryMessage();
         if (errorMessage) status.textContent = errorMessage;
         render();
+        if (outcome && visible && !document.hidden) {
+          last.scrollIntoView?.({block: "nearest", behavior: reducedMotion.matches ? "auto" : "smooth"});
+        }
       }
     }
 
