@@ -1176,7 +1176,7 @@
 <dialog id="review-viewer" aria-label="Просмотр отзыва"><button type="button" id="review-close">Закрыть</button><img id="review-full" alt=""></dialog>
 
 <script src="sponsor-gate.js?v=capigive-0244"></script>
-<script src="skin-upgrade.js?v=10"></script>
+<script src="skin-upgrade.js?v=11"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1926,7 +1926,7 @@
     document.addEventListener("pointerdown", unlock, { once: true, passive: true });
     // rig: the audio context and its output while sound is on and unlocked (null otherwise): the shake sounds are synthesised on it
     const rig = () => (on && unlocked && ctx && ctx.state === "running" ? { ctx, out: gain } : null);
-    let noiseBuf = null, lastCoin = -1, coinUntil = [], caseBus = null;
+    let lastCoin = -1, coinUntil = [], caseBus = null;
     const caseVoices = new Set();
     // A separate, mono case bus tames transient peaks without changing LIVE or shake sounds.
     function caseRig() {
@@ -1961,64 +1961,22 @@
       o.connect(g); g.connect(r.out);
       voice(o, [g], t, t + duration + .015);
     }
-    function caseNoise(peak, duration, from, to, delay = 0) {
-      const r = caseRig(); if (!r || caseVoices.size >= 40) return;
-      const c = r.ctx, t = c.currentTime + delay;
-      if (!noiseBuf) {
-        noiseBuf = c.createBuffer(1, Math.ceil(c.sampleRate * .8), c.sampleRate);
-        const d = noiseBuf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      }
-      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = noiseBuf; f.type = "bandpass"; f.Q.value = .65;
-      f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + duration);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + Math.min(.025, duration * .2));
-      g.gain.exponentialRampToValueAtTime(.0001, t + duration);
-      s.connect(f); f.connect(g); g.connect(r.out);
-      voice(s, [f, g], t, t + duration + .015);
+    // A hard contact and a softer resonance. Leave silence between the actual crossings.
+    function detent(pitch, level, delay = 0) {
+      caseTone(pitch, level, .022, delay, pitch * .72, "triangle");
+      caseTone(pitch * .39, level * .78, .046, delay + .003, pitch * .32);
     }
     // The animation owns the clock: one mechanical click per crossing, not a prerecorded rhythm.
     function caseTick(progress = 0, bonus = false) {
       const p = Math.min(1, Math.max(0, progress)), f = 820 - p * 260 + Math.random() * 20;
       const v = .032 + p * .025;
-      caseTone(f, v, .028 + p * .022, 0, f * .55, "triangle");
-      caseTone(230 - p * 35, v * .85, .052 + p * .02, 0, 110);
-      caseNoise(v * .46, .026, 1350, 620);
-      if (bonus) caseTone(f * 1.4, .024, .085, .009, f * 1.23);
-      if (p > .62) caseTone(f * .76, .022, .072, .018, f * .64);
-    }
-    // A pitched flywheel with filtered air. Its envelope follows this attempt's clock.
-    // The usual case bus owns both voices so a skip, mute or page change cuts the bed.
-    function drive(kind, seconds) {
-      const r = caseRig();
-      if (!r || !noiseBuf || caseVoices.size > 38) return;
-      const c = r.ctx, t = c.currentTime, rising = kind === "upgrade", bright = kind === "bonus";
-      const top = rising ? 329.63 : bright ? 392 : 220;
-      for (const air of [true, false]) {
-        const s = air ? c.createBufferSource() : c.createOscillator(), g = c.createGain();
-        const nodes = [g];
-        let pitch;
-        if (air) {
-          s.buffer = noiseBuf; s.loop = true;
-          const f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.4;
-          s.connect(f); f.connect(g); nodes.push(f); pitch = f.frequency;
-        } else {
-          s.type = rising ? "triangle" : "sine"; pitch = s.frequency; s.connect(g);
-        }
-        const level = air ? .056 : .017;
-        for (const [phase, hz, amount] of [[0, 100, .01], [.13, top, .92],
-             [.59, rising ? 440 : top * .76, .68], [.84, bright ? 246.94 : 146.83, .4], [.96, 95, .01]]) {
-          const at = t + seconds * phase;
-          pitch.linearRampToValueAtTime(hz * (air ? 4.5 : 1), at);
-          g.gain.linearRampToValueAtTime(level * amount, at);
-        }
-        g.connect(r.out); voice(s, nodes, t, t + seconds * .97);
-      }
+      detent(f, v);
+      if (bonus) caseTone(f * 1.4, .017, .05, .006, f * 1.35);
+      if (p > .62) caseTone(f * .76, .022, .064, .018, f * .64);
     }
     function brake() {
-      caseNoise(.072, .31, 470, 1960);
-      caseTone(196, .037, .36, 0, 293.66);
-      caseTone(98, .048, .33, .09, 147, "triangle");
+      detent(610, .042);
+      caseTone(210, .055, .115, .022, 124);
     }
     function clearCase() {
       const t = ctx ? ctx.currentTime : 0;
@@ -2030,18 +1988,15 @@
       for (const s of caseVoices) { try { s.stop(t + .025); } catch (e) { /* already stopped */ } }
       caseVoices.clear(); coinUntil = []; lastCoin = -1;
     }
-    // Warm impact, air and a low wooden latch; no piercing bells in the everyday case.
+    // A short latch, plus a two-note accent for the bonus case.
     function caseOpen(bonus = false) {
+      caseTone(155, .105, .21, 0, 78);
+      detent(940, .056);
+      detent(560, .044, .075);
       if (bonus) {
-        chime(440, 0, .036, .37); chime(659.25, .085, .028, .45);
-        caseNoise(.065, .44, 530, 2130, .025);
+        chime(440, .04, .036, .28);
+        chime(659.25, .125, .028, .36);
       }
-      caseNoise(.095, .28, 600, 1600);
-      caseTone(740, .018, .18, .045, 370);
-      caseTone(155, .105, .24, 0, 78);
-      caseTone(360, .052, .075, .025, 190, "triangle");
-      caseNoise(.045, .18, 1400, 450, .075);
-      caseTone(293.66, .026, .23, .12, 392);
     }
     // A soft mallet attack and a quieter, slightly stretched partial.
     function chime(hz, at, level, length) {
@@ -2061,12 +2016,10 @@
           chime(659.25, .18, .043, .5);
           chime(523.25, .29, .039, .58);
         }
-        caseNoise(.03, .13, 950, 450);
         return;
       }
       caseTone(130.81, .12, .42, 0, 65.41);
-      caseNoise(.085, .24, 1400, 420);
-      caseNoise(.022, .38, 2100, 850, .09);
+      detent(795, .038);
       // Two signatures with the same attack. The bonus answers on the fifth.
       const bonus = code.startsWith("bonus_");
       const notes = bonus ? [329.63, 493.88, 659.25, 587.33, 659.25]
@@ -2074,20 +2027,20 @@
         : ["s833", "s1249"].includes(code) ? [261.63, 329.63, 392, 523.25] : [261.63, 329.63, 392];
       caseTone(262, .075, .14, .008, 116, "triangle");
       caseTone(bonus ? 164.81 : 130.81, .052, .72, .125);
-      if (bonus) caseNoise(.06, .48, 540, 2300, .19);
       notes.forEach((f, i) => {
         chime(f, .04 + (bonus ? [0, .072, .144, .36, .445][i] : i * .09), .052 - i * .003, .61 + i * .06);
       });
     }
     // Soft seal turn and short ember crackle; same mute, limiter and lifecycle as the strip.
     function secretTurn() {
-      caseNoise(.055, .3, 420, 1300);
+      detent(480, .033, .035);
       caseTone(180, .055, .24, 0, 95, "triangle");
     }
     function secretBurn() {
-      caseNoise(.065, .65, 1100, 380);
-      [.02, .17, .34, .49].forEach((delay) => caseNoise(.028, .045, 1700, 650, delay));
-      caseTone(196, .035, .6, 0, 261.63);
+      [860, 1170, 715, 1030].forEach((hz, i) => {
+        caseTone(hz, .024 - i * .003, .032, i * .145, hz * .67, "triangle");
+      });
+      caseTone(196, .035, .24, 0, 174.61);
     }
     function coinHit(force, bounce = 0) {
       const r = caseRig(); if (!r) return;
@@ -2099,44 +2052,39 @@
       const v = (.008 + .015 * Math.min(1, Math.max(0, force))) * (bounce ? .32 : 1);
       caseTone(f, v, .095, 0, f * .78);
       caseTone(330, v * .7, .045, 0, 170, "triangle");
-      caseNoise(v * .7, .032, 1800, 700);
+      caseTone(f * .61, v * .52, .028, .006);
     }
     function upgradeStart() {
-      caseTone(138, .14, .28, 0, 68);
-      caseTone(420, .075, .085, .022, 240, "triangle");
-      caseNoise(.095, .23, 640, 1850);
-      caseTone(660, .016, .22, .055, 330);
-      caseTone(190, .05, .34, .075, 455, "triangle");
-      caseNoise(.035, .56, 480, 1850, .11);
-      caseTone(293.66, .025, .48, .13, 440);
+      caseTone(138, .125, .22, 0, 68);
+      detent(640, .061);
+      detent(960, .044, .068);
+      caseTone(293.66, .032, .17, .105);
     }
     function upgradeTick(progress) {
       const brake = Math.max(0, (progress - .55) / .45);
       const pitch = 860 + 120 * Math.min(1, progress / .12) - brake * 390;
-      caseTone(pitch, .037 + brake * .026, .035 + brake * .018, 0, pitch * .53, "triangle");
-      caseNoise(.029 + brake * .018, .031, 1900 - brake * 560, 700);
-      if (brake > .18) caseTone(292, .052 * brake, .105, .012, 137, "triangle");
+      detent(pitch, .037 + brake * .026);
+      if (brake > .18) caseTone(292, .045 * brake, .08, .014, 137, "triangle");
     }
     function upgradeResult(won) {
       if (won) {
         caseTone(147, .14, .36, 0, 73);
         caseTone(440, .062, .105, .01, 147, "triangle");
         caseTone(220, .049, .68, .14);
-        caseNoise(.036, .56, 630, 2300, .2);
-        caseNoise(.085, .32, 1900, 550);
+        detent(1030, .036);
         [293.66, 369.99, 440, 587.33].forEach((note, i) => {
           chime(note, .025 + i * .094, .058 - i * .004, .51 + i * .11);
         });
         return;
       }
-      caseNoise(.060, .19, 840, 340);
+      detent(435, .038);
       caseTone(155, .085, .30, 0, 82);
       caseTone(260, .042, .12, .018, 147, "triangle");
       caseTone(196, .037, .28, .075, 131);
     }
     function selectMode(high) {
       caseTone(high ? 493.88 : 392, .031, .105, 0);
-      caseNoise(.017, .035, 1550, 640);
+      caseTone(high ? 740 : 587.33, .013, .045, .008);
     }
     function navigation() {
       const r = rig();
@@ -2151,7 +2099,7 @@
       o.connect(g); g.connect(r.out);
       voice(o, [g], t, t + .08);
     }
-    return { load, unlock, play, toggle, rig, drive, brake, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
+    return { load, unlock, play, toggle, rig, brake, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
       upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
   })();
 
@@ -2261,7 +2209,6 @@
       // Retry only during launch. Never replay the attack halfway through the strip.
       if (!s.opened && p < .10 && (!SFX.rig || SFX.rig())) {
         s.opened = true; SFX.caseOpen(bonus);
-        if (!s.reduced) SFX.drive?.(bonus ? "bonus" : "case", (s.start + s.duration - now) / 1000);
       }
       if (p >= 1) { if (s.secret) unseal(now, s); else finish(false); return; }
       const distance = s.target - s.from, moved = travel(p);

@@ -239,7 +239,6 @@
         region.scrollIntoView({block: "start", behavior: "auto"});
       }
       sounds.upgradeStart();
-      sounds.drive?.("upgrade", travelTime / 1000);
       return new Promise((resolve) => {
         stopSpin = (cancelled = true) => {
           cancelAnimationFrame(frame);
