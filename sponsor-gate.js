@@ -50,14 +50,15 @@
     title.textContent = data?.title || "Канал спонсора";
     subscribe.href = validInvite(data?.invite_url || fallbackInvite);
     const unlimited = data?.goal === null;
-    const goal = Number.isSafeInteger(data?.goal) && data.goal > 0 ? data.goal : 125;
-    const count = Number.isSafeInteger(data?.progress) ? Math.max(0, Math.min(goal, data.progress)) : 0;
-    meter.max = goal; meter.value = count;
-    document.getElementById("sponsor-growth").hidden = unlimited;
-    progress.textContent = unlimited ? "" : count + " из +" + goal + " подписчиков";
+    const goal = Number.isSafeInteger(data?.goal) && data.goal > 0 ? data.goal : null;
+    const count = Number.isSafeInteger(data?.progress) && data.progress >= 0 ? data.progress : null;
+    const hasGrowth = goal !== null && count !== null;
+    meter.max = goal || 1; meter.value = hasGrowth ? Math.min(goal, count) : 0;
+    document.getElementById("sponsor-growth").hidden = !hasGrowth;
+    progress.textContent = hasGrowth ? Math.min(goal, count) + " из +" + goal + " подписчиков" : "";
     document.getElementById("sponsor-terms").textContent = unlimited
       ? "Подписка обязательна до итогов розыгрыша. Лимита привлечённых нет; плашка не снимается по числу подписчиков. Отписка исключает из участия."
-      : "После +125 подписчиков плашка исчезнет. Для участия в этом розыгрыше оставайся в канале до итогов. Отписка исключает из участия.";
+      : "Для участия в розыгрыше оставайся в канале до итогов. Отписка исключает из участия.";
     statusNode.textContent = error || (data?.status === "required" ? "Подпишись на канал и нажми «Проверить подписку»."
       : data?.status === "unavailable" ? "Telegram не подтвердил подписку. Подожди немного и проверь снова."
         : "Проверяем доступ через Telegram…");
@@ -117,12 +118,12 @@
       + '<button id="sponsor-language" data-locale-switch type="button" aria-label="Switch to English" disabled><span aria-hidden="true">🌐</span><span>ENG</span></button>'
       + '<h1 id="sponsor-heading">Канал спонсора</h1><p class="sponsor-lead">Подписка открывает приложение</p>'
       + '<p id="sponsor-copy">Спонсор помогает провести розыгрыш. Подпишись на канал, чтобы продолжить и участвовать.</p>'
-      + '<div id="sponsor-growth" class="sponsor-growth"><div><span>До снятия плашки</span><strong id="sponsor-progress"></strong></div>'
-      + '<progress id="sponsor-meter" max="125" value="0" aria-label="Прирост канала спонсора"></progress></div>'
+      + '<div id="sponsor-growth" class="sponsor-growth" hidden><div><span>До снятия плашки</span><strong id="sponsor-progress"></strong></div>'
+      + '<progress id="sponsor-meter" max="1" value="0" aria-label="Прирост канала спонсора"></progress></div>'
       + '<a id="sponsor-subscribe" class="sponsor-primary" target="_blank" rel="noopener noreferrer">Подписаться</a>'
       + '<button id="sponsor-check" type="button">Проверить подписку</button>'
       + '<p id="sponsor-status" role="status" aria-live="polite" aria-atomic="true"></p>'
-      + '<p id="sponsor-terms" class="sponsor-terms">После +125 подписчиков плашка исчезнет. Для участия в этом розыгрыше оставайся в канале до итогов. Отписка исключает из участия.</p>'
+      + '<p id="sponsor-terms" class="sponsor-terms">Для участия в розыгрыше оставайся в канале до итогов. Отписка исключает из участия.</p>'
       + '<p class="sponsor-help"><a id="sponsor-rules" data-locale-page="rules" href="rules.html#ru" target="_blank" rel="noopener noreferrer">Правила и получение призов</a></p>'
       + '<p id="sponsor-locale-feedback" data-locale-feedback role="status" hidden></p></div>';
     document.body.append(panel);
