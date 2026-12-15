@@ -244,10 +244,45 @@ main :is(button, .tabs button, .sk-btn):active:not(:disabled) { transform: scale
 .roll[aria-busy="true"] { border-color: var(--rail); }
 .roll[aria-busy="true"] .roll-meter { position: absolute; width: calc(100% + 24px); top: -1px; left: -12px; }
 .roll-energy::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 35%, #a4dbef14 44%, #fff5d64a 49%, #c4b3ef1c 53%, transparent 61%); transform: translate3d(calc(-65% + var(--roll-progress) * 130%), 0, 0); }
-.roll.spinning .roll-energy { background: radial-gradient(ellipse at center, var(--rail), transparent 68%); opacity: calc(.08 + var(--roll-speed) * .28); }
-.roll.spinning .roll-energy::after { inset: 15px -150%; background: repeating-linear-gradient(175deg, transparent 0 10px, var(--rail) 11px, transparent 12px 24px); mask-image: linear-gradient(#000, transparent 34% 66%, #000); transform: translateX(calc(var(--roll-progress) * -34%)); }
-.roll.slowing .item.focus { transform: scale(1.09); box-shadow: inset 0 0 0 1px var(--rail), 0 6px 24px #02071188; transition: transform 160ms ease-out; }
-.roll.slowing:not(.secret) .item.focus { background-color: #293d4d; }
+/* Four illuminated corners frame the slot without covering the artwork. */
+.roll .roll-marker { background:linear-gradient(var(--rail),transparent 14% 86%,var(--rail)); }
+.roll .roll-marker i {
+  position:absolute; top:50%; left:50%; width:126px; height:151px;
+  transform:translate(-50%,-50%); opacity:.58; border-radius:11px;
+  color:var(--rail); border:2px solid currentColor;
+  mask-image:linear-gradient(to bottom,#000 0 15px,transparent 15px calc(100% - 15px),#000 calc(100% - 15px)),linear-gradient(to right,#000 0 21px,transparent 21px calc(100% - 21px),#000 calc(100% - 21px));
+  mask-composite:intersect;
+}
+.roll.spinning .roll-marker i { opacity:1; }
+.roll.spinning .roll-marker, .roll.slowing .roll-marker { box-shadow:none; filter:drop-shadow(0 0 4px var(--rail)); }
+.roll.spinning .item { transition:none; }
+.roll-track .item { min-width:0; text-align:center; padding:5px 6px 7px; }
+.roll-track .item:not(.win) { background:linear-gradient(#223a4b,#14202e); }
+.roll-track .item:not(.win) .item-price { margin-top:3px; font-size:15px; }
+.roll-track .item:not(.win) .item-wear { font-size:10px; }
+.roll:not(.secret) .item.focus { box-shadow:inset 0 0 0 1px #fff3, 0 7px 12px #02071166; }
+.roll.slowing:not(.secret) .item.focus { background:linear-gradient(#334e60,#182d40); box-shadow:inset 0 0 0 1px var(--rail),0 0 22px #ffffff18; }
+.roll[aria-busy="true"] .roll-energy { bottom:44px; }
+.roll.spinning .roll-energy { background:radial-gradient(ellipse at center,var(--rail),transparent 69%); opacity:calc(.12 + var(--roll-speed)*.2); }
+.roll.spinning .roll-energy::after {
+  inset:10px -100%; background:repeating-linear-gradient(90deg,transparent 0 8px,var(--rail) 8px 10px,transparent 10px 18px);
+  mask-image:linear-gradient(#000 0 5px,transparent 5px calc(100% - 5px),#000 calc(100% - 5px));
+  transform:translate3d(var(--rail-offset,0px),0,0);
+}
+#bonus-roll.spinning .roll-energy::after { background:repeating-linear-gradient(115deg,transparent 0 9px,#86fff0 9px 13px,transparent 13px 18px); }
+#bonus-roll .roll-track .item:not(.win) { background:linear-gradient(#353859,#182036); }
+#bonus-roll .roll-track .item.focus { background:linear-gradient(#3a4b6c,#1e2740); }
+.roll.secret:not(.spinning) .roll-marker i { opacity:0; }
+.roll .item.win .item-wear { white-space:nowrap; }
+.roll.done .item.win .item-wear { max-width:none; }
+.roll-track .item:not(.win) img[src*="charm_"] { scale:1.04; }
+/* Clip only the UI surface of the supplied 1024x768 Stitch screenshot.
+   The same viewBox follows object-fit:contain on cards and in the drop strip. */
+img[src*="charm_stitch-hd.webp"] {
+  --stitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 768'%3E%3Cpath fill='white' fill-rule='evenodd' d='M245 556 Q248 533 268 484 L257 480 259 468 256 464 261 430 273 422 266 417 266 409 277 408 280 412 298 413 301 421 398 410 402 400 408 400 410 422 423 422 426 405 432 399 445 399 454 384 497 382 497 357 Q455 357 434 324 Q405 269 442 226 Q456 210 485 206 Q504 177 525 206 Q579 211 586 278 Q586 344 529 355 L510 358 510 381 763 357 Q778 369 780 431 Q782 494 771 506 L454 500 446 478 431 478 424 472 421 457 413 458 412 481 407 484 358 483 350 522 341 531 308 529 305 557 306 572 295 578Z M476 225 C427 248 430 318 474 338 L474 352 497 355 497 339 509 339 510 355 533 352 534 339 C580 318 580 246 532 225 Q504 257 476 225Z M312 507 L319 489 Q337 523 328 484 L346 484 349 491 344 524 332 523Z'/%3E%3C/svg%3E");
+  mask:var(--stitch) center/contain no-repeat; scale:1.65;
+}
+.roll-track .item:not(.win) img[src*="charm_stitch-hd.webp"] { scale:1.65; }
 .roll.done .roll-marker, .roll.done .roll-meter { display: none; }
 .roll.done .roll-caption { justify-content: center; }
 .roll.done .roll-status { font-size: .9rem; color: var(--rail); }
@@ -272,8 +307,6 @@ main :is(button, .tabs button, .sk-btn):active:not(:disabled) { transform: scale
   .roll.celebrate .item.win::after { animation: dial-burst 810ms cubic-bezier(.15,.83,.26,1) both; }
   #bonus-roll.celebrate .item.win :is(img, svg) { animation-name: bonus-art; }
   .roll.celebrate .item.win :is(.item-wear,.item-price), .roll.celebrate .roll-status { animation: reveal-detail 280ms 115ms ease-out both; }
-  .roll.spinning .item { transition: transform 160ms ease-out, opacity .22s; }
-  .roll.spinning.slowing .item:not(.focus) { opacity: .67; }
   @keyframes reveal-detail { from { opacity: 0; transform: translateY(7px); } }
   @keyframes dial-burst { from { opacity: .95; transform: rotate(-48deg) scale(.5); } }
   @keyframes reward-art { 0% { transform: scale(.54); } 42% { transform: translateY(-2px) scale(1.055); } 100% { transform: none; } }

@@ -1,5 +1,9 @@
 {
   "text": {
+    "Брелок": "Charm",
+    "Lil’ Cap Gun · Брелок": "Lil’ Cap Gun · Charm",
+    "Stitch-Loaded · Брелок": "Stitch-Loaded · Charm",
+    "Lil’ Vino · Брелок": "Lil’ Vino · Charm",
     "(бонус за 3 друзей)": "(3 friends bonus)",
     "(бонусное открытие)": "(bonus opening)",
     "(розыгрыша нет, без билетов)": "(no giveaway, no tickets)",
@@ -510,7 +514,7 @@
     "Попытка устарела. Начни уровень заново.": "The attempt is outdated. Start the level again.",
     "После +125 подписчиков плашка исчезнет. Для участия в этом розыгрыше оставайся в канале до итогов. Отписка исключает из участия.": "Once the channel gains 125 net new members, this banner will disappear. Stay subscribed until this giveaway ends. Unsubscribing makes you ineligible for this giveaway.",
     "Последние выпадения": "Latest Drops",
-    "Последние выпадения — прокручиваемая лента": "Recent fallouts - scrolling tape",
+    "Последние выпадения — прокручиваемая лента": "Latest drops, scrollable list",
     "Последний день": "Last day.",
     "Последним цыплёнком — красиво!": "The last chicken is beautiful!",
     "Посмотреть задание": "See the assignment.",

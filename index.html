@@ -369,32 +369,32 @@
   body.share-open { overflow: hidden; }
   h2 { font-size: 17px; margin: 16px 0 10px; }
   /* Live strip above the case: the latest drops of everyone, newest on the left. */
-  .feed { margin: 0 0 8px; }
-  .feed-head { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--hint); margin-bottom: 5px; }
-  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; animation: livePulse 1.6s ease-in-out infinite; }
-  @keyframes livePulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255, 77, 77, .55); }
-                         50% { opacity: .55; box-shadow: 0 0 0 5px rgba(255, 77, 77, 0); } }
-  .feed-track { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
-                -webkit-overflow-scrolling: touch; }
-  .feed-track::-webkit-scrollbar { display: none; }
-  .feed-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  @media (hover: hover) and (pointer: fine) {
-    .feed-track { scrollbar-width: thin; scrollbar-color: #687687 transparent; padding-bottom: 6px; }
-    .feed-track::-webkit-scrollbar { display: block; height: 5px; }
-    .feed-track::-webkit-scrollbar-thumb { background: #687687; border-radius: 5px; }
-  }
-  /* a compact chip: a small picture on the left, three short lines on the right */
-  .fd { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-width: 0; background: #312f3d;
-        border-radius: 8px; padding: 3px 9px 3px 3px; border-bottom: 2px solid var(--rarity, #8b9aab); }
-  .fd img, .fd svg { display: block; flex: none; width: 42px; height: 31px; object-fit: contain;
-                     -webkit-user-drag: none; user-select: none; pointer-events: none; }
-  .fd-text { min-width: 0; line-height: 1.2; }
-  .fd-name { color: #fff; font-size: 11px; font-weight: 600; white-space: nowrap; max-width: 84px; overflow: hidden; text-overflow: ellipsis; }
-  .fd-what { color: #fff; font-size: 11px; white-space: nowrap; }
-  .fd-ago { color: #9a98a6; font-size: 10px; white-space: nowrap; }
-  .fd.new { animation: fdIn .5s ease-out; }
-  @keyframes fdIn { from { opacity: 0; transform: translateX(-16px) scale(.96); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .live-dot, .fd.new { animation: none; } }
+  .feed { margin: 0 0 14px; }
+  .feed-head { display:flex; align-items:center; gap:7px; height:36px; margin-bottom:5px; font-size:12px; font-weight:700; color:#d5e2ed; }
+  #feed-badge { display:flex; align-items:center; gap:5px; border-radius:6px; background:#103934; padding:4px 7px; color:#70f0c4; font:800 10px/1.2 system-ui; letter-spacing:.06em; }
+  #feed-badge::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; box-shadow:0 0 9px #67ffce77; }
+  #feed-badge.offline { background:#273644; color:#c2d1de; }
+  #feed-badge.offline::before { display:none; }
+  .feed-title { margin-right:auto; }
+  .feed-head button { display:flex; gap:6px; align-items:center; justify-content:center; padding:0 5px; height:36px; border:0; border-radius:9px; font-size:12px; font-weight:700; color:#ffd071; background:transparent; cursor:pointer; }
+  #feed-latest::before { content:""; height:6px; width:6px; transform:rotate(45deg); border:solid currentColor; border-width:0 0 2px 2px; }
+  #feed-pause { width:36px; color:#b5c9d8; background:#233645; }
+  #feed-pause::before { content:""; box-sizing:border-box; width:10px; height:12px; border-inline:3px solid currentColor; }
+  #feed-pause[aria-pressed="true"]::before { background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%); }
+  .feed-track { position:relative; display:flex; gap:8px; overflow-x:auto; padding-bottom:3px; scrollbar-width:none; overscroll-behavior-x:contain; overflow-anchor:none; }
+  .feed-track::-webkit-scrollbar { display:none; }
+  .feed-track:focus-visible, .feed-head button:focus-visible { outline:2px solid #ffcf69; outline-offset:2px; }
+  .fd { position:relative; flex:0 0 clamp(136px,39vw,165px); display:flex; align-items:center; gap:7px; padding:5px 7px 5px 3px; overflow:hidden; background:linear-gradient(115deg,#20394b,#182937); border:1px solid #344655; border-radius:11px; }
+  .fd::after { content:""; position:absolute; bottom:0; left:12px; width:38px; height:2px; border-radius:2px; background:var(--rarity); box-shadow:0 -1px 9px var(--rarity); }
+  .fd-art { position:relative; width:43%; flex:none; }
+  .fd-art::before { content:""; position:absolute; inset:-12px; background:radial-gradient(ellipse,var(--rarity),transparent 71%); opacity:.5; }
+  .fd img, .fd svg { display:block; position:relative; width:100%; height:47px; object-fit:contain; filter:drop-shadow(0 3px 4px #07111e88); pointer-events:none; }
+  .fd-text { min-width:0; line-height:1.28; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .fd-text > div { overflow:hidden; text-overflow:ellipsis; }
+  .fd-name { color:#b8cbda; font-size:11px; }
+  .fd-what { color:#fff; font-size:13px; font-weight:800; }
+  .fd-ago { color:#9cb4c6; font-size:10px; }
+  @media (max-width:359px) { .feed-head { gap:4px; font-size:11px; } .fd-what { font-size:12px; } }
   /* ---- Shake bonus: a card on the case tab and a full-screen "shake it" stage (phones in Telegram only) ---- */
   .sk-card { position: relative; overflow: hidden; margin: 14px 0 6px; padding: 14px; border-radius: 14px;
              background: linear-gradient(135deg, #2a1f55 0%, #1d2b5c 55%, #163a55 100%);
@@ -563,11 +563,11 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=0245">
+<link rel="stylesheet" href="ui-refresh.css?v=roll-1215">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
-<link rel="stylesheet" href="skin-upgrade.css?v=12">
-<script defer src="i18n-en.js?v=5.4"></script>
+<link rel="stylesheet" href="skin-upgrade.css?v=13">
+<script defer src="i18n-en.js?v=5.5"></script>
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -818,7 +818,11 @@
       <div class="sub">Одно открытие в сутки.<br>Скины или билеты — по условиям твоего аккаунта.</div>
     </header>
     <div class="feed hidden" id="feed">
-      <div class="feed-head"><span class="live-dot"></span><span>Live · последние дропы</span></div>
+      <div class="feed-head">
+        <span id="feed-badge">LIVE</span><span class="feed-title">Последние выпадения</span>
+        <button id="feed-latest" type="button" hidden>К началу</button>
+        <button id="feed-pause" type="button" aria-controls="feed-track" aria-label="Остановить прокрутку" aria-pressed="false" hidden></button>
+      </div>
       <div class="feed-track" id="feed-track" tabindex="0" role="region" aria-label="Последние выпадения — прокручиваемая лента"></div>
     </div>
     <div class="case-style" id="case-style" role="group" aria-label="Анимация открытия" aria-describedby="case-style-note" aria-disabled="false">
@@ -831,7 +835,7 @@
     </div>
     <div class="roll" id="roll" aria-label="Прокрутка бесплатного кейса" aria-busy="false">
       <div class="roll-energy" aria-hidden="true"></div>
-      <div class="roll-marker" aria-hidden="true"></div>
+      <div class="roll-marker" aria-hidden="true"><i></i></div>
       <div class="roll-track" id="track" aria-hidden="true"></div>
       <div class="roll-caption"><span class="roll-status" id="roll-status" role="status">Твой следующий дроп</span><span class="roll-meter" aria-hidden="true"></span><button type="button" class="reveal-skip" hidden>К результату</button></div>
     </div>
@@ -867,7 +871,7 @@
         <div id="bonus-controls">
           <div class="roll hidden" id="bonus-roll" aria-label="Прокрутка бонусного кейса" aria-busy="false">
             <div class="roll-energy" aria-hidden="true"></div>
-            <div class="roll-marker" aria-hidden="true"></div>
+            <div class="roll-marker" aria-hidden="true"><i></i></div>
             <div class="roll-track" id="bonus-track" aria-hidden="true"></div>
             <div class="roll-caption"><span class="roll-status" id="bonus-roll-status" role="status">Твой следующий дроп</span><span class="roll-meter" aria-hidden="true"></span><button type="button" class="reveal-skip" hidden>К результату</button></div>
           </div>
@@ -929,7 +933,7 @@
         </div>
         <div class="upgrade-attempt" id="upgrade-attempt">
           <div class="upgrade-dial" id="upgrade-dial" aria-hidden="true">
-            <div class="upgrade-needle" id="upgrade-needle"></div>
+            <div class="dial-rim"></div><div class="upgrade-needle" id="upgrade-needle"></div>
             <span id="upgrade-percent"></span>
           </div>
           <div class="upgrade-play">
@@ -966,7 +970,7 @@
           <button type="button" data-multiplier="3" aria-pressed="false"><b>×3</b><span>1 из 3</span></button>
         </div>
         <div class="upgrade-attempt">
-          <div class="upgrade-dial" id="ticket-dial" aria-hidden="true"><div class="upgrade-needle" id="ticket-needle"></div><span id="ticket-percent">50%</span></div>
+          <div class="upgrade-dial" id="ticket-dial" aria-hidden="true"><div class="dial-rim"></div><div class="upgrade-needle" id="ticket-needle"></div><span id="ticket-percent">50%</span></div>
           <div class="upgrade-play"><button type="button" id="ticket-play" disabled>Улучшить билеты ×2</button><button type="button" class="reveal-skip" hidden>К результату</button><small id="ticket-risk">При неудаче ставка билетов сгорает. Скины не расходуются.</small></div>
         </div>
       </div>
@@ -1176,7 +1180,7 @@
 <dialog id="review-viewer" aria-label="Просмотр отзыва"><button type="button" id="review-close">Закрыть</button><img id="review-full" alt=""></dialog>
 
 <script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
-<script src="skin-upgrade.js?v=11"></script>
+<script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
   const tg = window.Telegram && window.Telegram.WebApp;
@@ -1287,17 +1291,20 @@
   // Versioned clean HD renders are shared by the case cards, roulette and win-share canvas.
   const ITEMS = [
     { code: "tickets", img: null, wear: "Утешительный приз", price: "+3 билета в розыгрыше", chance: 55, rarity: "#8b9aab" },
-    { code: "s167", img: "s167-hd.webp", wear: "FT / 0.3654", price: "1.67 ₽", chance: 23, rarity: "#4b69ff" },
-    { code: "s500", img: "s500-hd.webp", wear: "FT / 0.2909", price: "5.00 ₽", chance: 13, rarity: "#4b69ff" },
-    { code: "s833", img: "s833-hd.webp", wear: "MW / 0.0839", price: "8.33 ₽", chance: 5, rarity: "#8847ff" },
-    { code: "s1249", img: "s1249-hd.webp", wear: "FN / 0.0114", price: "12.49 ₽", chance: 3, rarity: "#d32ce6" },
+    { code: "s167", img: "s167-hd.webp", wear: "FT / 0.3654", price: "1.67 ₽", chance: 16, rarity: "#4b69ff" },
+    { code: "s500", img: "s500-hd.webp", wear: "FT / 0.2909", price: "5.00 ₽", chance: 8, rarity: "#4b69ff" },
+    { code: "s833", img: "s833-hd.webp", wear: "MW / 0.0839", price: "8.33 ₽", chance: 4, rarity: "#8847ff" },
+    { code: "s1249", img: "s1249-hd.webp", wear: "FN / 0.0114", price: "12.49 ₽", chance: 2, rarity: "#d32ce6" },
+    { code: "charm_cap", name: "Charm | Lil’ Cap Gun", img: "charm_cap-hd.webp", wear: "Lil’ Cap Gun · Брелок", price: "5.16 ₽", chance: 6, rarity: "#4b69ff" },
+    { code: "charm_stitch", name: "Charm | Stitch-Loaded", img: "charm_stitch-hd.webp", wear: "Stitch-Loaded · Брелок", price: "6.02 ₽", chance: 4, rarity: "#4b69ff" },
+    { code: "charm_vino", name: "Charm | Lil’ Vino", img: "charm_vino-hd.webp", wear: "Lil’ Vino · Брелок", price: "6.02 ₽", chance: 4, rarity: "#4b69ff" },
     { code: "ak", name: "AK-47 | Африканская сетка", img: "ak-hd.webp", wear: "FT / 0.3380", price: "23.32 ₽", chance: 1, rarity: "#eb4b4b", top: true },
   ];
   const card = (it, chance = true) => `
     <div class="item${it.top ? " top" : ""}" style="--rarity:${it.rarity}">
       ${chance ? `<span class="item-chance">${it.chance}%</span>` : ""}
       ${it.img ? `<img src="${it.img}?v=3" alt="" width="156" height="114" decoding="async" draggable="false">` : TICKET}
-      <div class="item-wear">${chance && !it.img ? "В розыгрыш" : it.wear}</div>
+      <div class="item-wear">${chance && !it.img ? "В розыгрыш" : !chance && it.code.startsWith("charm_") ? it.wear.split(" · ")[0] : it.wear}</div>
       <div class="item-price">${!it.img ? "+3 билета" : it.price}</div>
     </div>`;
   $("items").innerHTML = ITEMS.map((it) => card(it)).join("");
@@ -1806,9 +1813,9 @@
         }
         kick();
       },
-      trail(x, y, strength) {
+      trail(x, y, strength, bonus = false) {
         if (reduce || document.hidden || $("tab-case").classList.contains("hidden")) return;
-        const colors = ["#fff1b0", "#ffd43b", "#bcecff"];
+        const colors = bonus ? ["#8bf7ed", "#b497ff", "#d9fcff"] : ["#fff1b0", "#ffd43b", "#bcecff"];
         for (let i = 0; i < (strength > .5 ? 2 : 1); i++) spark(x, y, colors, .2 + strength * .18);
         kick();
       },
@@ -2107,6 +2114,7 @@
   function createCaseRoll(box, track, status, fill) {
     let active = null, raf = 0, position = 3 * CARD_W + 55;
     const bonus = box.id === "bonus-roll", skip = box.querySelector?.(".reveal-skip");
+    const rail = box.querySelector?.(".roll-energy");
     skip?.addEventListener("click", () => { if (active) finish(false); });
     const visible = () => !document.hidden && !$("tab-case").classList.contains("hidden") && !box.closest("details:not([open])");
     function paint(value) {
@@ -2118,17 +2126,52 @@
       const label = window.YooLocaleEnglish?.translate(text) ?? text;
       if (status.textContent !== label) status.textContent = label;
     }
-    // Integrated velocity: a short acceleration, then a continuous deceleration to zero.
-    const power = bonus ? 2.15 : 2.3;
+    // Half-cosine acceleration, a brief cruise, then braking. Integrating the
+    // velocity keeps both joins continuous and the final velocity exactly zero.
+    const ramp = bonus ? .085 : .105, cruise = bonus ? .215 : .28, power = bonus ? 2.14 : 2.04;
+    const brakeDistance = (1 - cruise) / power;
+    const length = cruise - ramp / 2 + brakeDistance;
     function travel(p) {
-      const a = .08, total = a / 2 + (1 - a) / power;
-      return p < a ? p * p / (2 * a * total)
-        : (a / 2 + (1 - a) / power * (1 - Math.pow((1 - p) / (1 - a), power))) / total;
+      if (p < ramp) return (p - ramp * Math.sin(Math.PI * p / ramp) / Math.PI) / (2 * length);
+      if (p <= cruise) return (p - ramp / 2) / length;
+      return 1 - brakeDistance * ((1 - p) / (1 - cruise)) ** power / length;
+    }
+    function velocity(p) {
+      if (p < ramp) return .5 - .5 * Math.cos(Math.PI * p / ramp);
+      return p < cruise ? 1 : ((1 - p) / (1 - cruise)) ** (power - 1);
+    }
+    // Project the visible cards only, using the strip's logical coordinates.
+    // The animation never has to read layout from a transformed card.
+    let first = 0, last = -1;
+    function resetProjection(i) {
+      const style = track.children[i]?.style;
+      if (style) { style.transform = ""; style.opacity = ""; }
+    }
+    function flatten() {
+      for (let i = first; i <= last; i++) resetProjection(i);
+      first = 0; last = -1;
+    }
+    function project(speed) {
+      const center = (position - 55) / CARD_W;
+      const lo = Math.max(0, Math.floor(center) - 3);
+      const hi = Math.min(track.children.length - 1, Math.ceil(center) + 3);
+      for (let i = first; i <= last; i++) if (i < lo || i > hi) resetProjection(i);
+      first = lo; last = hi;
+      for (let i = lo; i <= hi; i++) {
+        const x = Math.max(-1, Math.min(1, (i - center) / 1.65));
+        const depth = x * x, lift = Math.max(0, 1 - Math.abs(x) * 1.65);
+        const scale = 1 - .115 * depth + (.05 + .065 * (1 - speed)) * lift * lift;
+        const style = track.children[i].style;
+        style.transform = "perspective(520px) translateY(" + (depth*8 - lift*3).toFixed(2) +
+          "px) rotateY(" + (-x * (bonus ? 29 : 23)).toFixed(2) + "deg) scale(" + scale.toFixed(3) + ")";
+        style.opacity = (1 - depth * .62).toFixed(3);
+      }
     }
     function finish(silent = true) {
       const s = active; if (!s) return;
       active = null; cancelAnimationFrame(raf); raf = 0;
       if (skip) skip.hidden = true;
+      flatten();
       paint(s.target);
       box.style.setProperty("--roll-speed", "0"); box.style.setProperty("--roll-progress", "1");
       box.style.setProperty("--win-color", s.win.rarity);
@@ -2138,14 +2181,14 @@
       if (track.children[s.index]) track.children[s.index].classList.remove("focus");
       track.children[WIN].classList.remove("secret-winner");
       track.children[WIN].classList.add("win");
-      phase(bonus ? "Бонусный скин" : s.win.img ? "Скин найден!" : "+3 билета в розыгрыше");
+      phase(bonus ? "Бонусный скин" : s.win.code.startsWith("charm_") ? (document.documentElement?.lang === "en" ? "Charm" : "Брелок") : s.win.img ? "Скин найден!" : "+3 билета в розыгрыше");
       FX.clear(); SFX.clearCase();
       const quiet = silent || !visible();
       if (!quiet) {
         try {
           const card = track.children[WIN];
           const bounds = (card.querySelector?.("img,svg") || card).getBoundingClientRect();
-          const tier = bonus ? (s.win.chance <= 5 ? 5 : s.win.chance <= 13 ? 3 : 2) : TIER[s.win.code] ?? 0;
+          const tier = bonus ? (s.win.chance <= 5 ? 5 : s.win.chance <= 13 ? 3 : 2) : TIER[s.win.code] ?? (s.win.img ? 2 : 0);
           FX.win(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2, s.win.rarity, tier, bonus);
           SFX.caseWin(s.win.code, Boolean(s.win.img));
           if (inTelegram) tg.HapticFeedback?.notificationOccurred?.("success");
@@ -2155,6 +2198,7 @@
     }
     function cancel() {
       const s = active; active = null;
+      flatten();
       if (skip) skip.hidden = true;
       cancelAnimationFrame(raf); raf = 0;
       FX.clear(); SFX.clearCase();
@@ -2169,6 +2213,7 @@
     function unseal(now, s) {
       if (s.sealStart === null) {
         s.sealStart = now;
+        flatten();
         paint(s.target);
         box.classList.remove("spinning", "slowing");
         box.style.setProperty("--roll-speed", "0"); box.style.setProperty("--roll-progress", "1");
@@ -2213,25 +2258,29 @@
       if (p >= 1) { if (s.secret) unseal(now, s); else finish(false); return; }
       const distance = s.target - s.from, moved = travel(p);
       paint(s.reduced ? s.target : s.from + distance * moved);
-      const speed = p < .08 ? p / .08 : Math.pow((1 - p) / .92, power - 1);
+      const speed = velocity(p);
+      if (!s.reduced) {
+        project(speed);
+        rail?.style.setProperty("--rail-offset", (-position * .4 % (bonus ? 19.86 : 18)).toFixed(1) + "px");
+      }
       if (!s.reduced && !s.braking && p >= .90) {
         s.braking = true; SFX.brake?.();
         try { if (inTelegram) tg.HapticFeedback?.impactOccurred?.("light"); } catch (_) { /* optional */ }
       }
       box.style.setProperty("--roll-speed", s.reduced ? "0" : speed.toFixed(3));
       box.style.setProperty("--roll-progress", p.toFixed(4));
-      box.classList.toggle("slowing", p > .7);
+      box.classList.toggle("slowing", p > .68);
       phase(s.reduced ? "Открываем…" : p < .12 ? "Разгоняем…" : p < .7 ? "Крутим…" : p < .94 ? "Замедляем…" : "Фиксируем дроп…");
-      const index = Math.floor(position / CARD_W);
+      const index = Math.round((position - 55) / CARD_W);
       if (!s.reduced && index !== s.index) {
         if (track.children[s.index]) track.children[s.index].classList.remove("focus");
         if (track.children[index]) track.children[index].classList.add("focus");
         s.index = index;
         if (now - s.lastTick >= 42) {
           SFX.caseTick(p, bonus); s.lastTick = now;
-          if (p > .56) box.querySelector?.(".roll-marker")?.animate?.(
-            [{transform: "translateX(2px)"}, {transform: "translateX(0)"}],
-            {duration: 95, easing: "ease-out"});
+          if (p > .54) box.querySelector?.(".roll-marker")?.animate?.(
+            [{transform:"scaleY(.925)"}, {transform:"scaleY(1)"}],
+            {duration:130, easing:"cubic-bezier(.15,.82,.22,1)"});
         }
         if (now - s.lastHaptic >= 90) {
           try { if (inTelegram && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (_) { /* optional */ }
@@ -2239,7 +2288,7 @@
         }
         if (now - s.lastSpark >= 65) {
           const r = box.getBoundingClientRect();
-          FX.trail(r.left + r.width / 2, r.top + 13, speed);
+          FX.trail(r.left + r.width / 2, r.top + 13, speed, bonus);
           s.lastSpark = now;
         }
       }
@@ -2296,13 +2345,13 @@
       if (done) done();
       return;
     }
-    FEED.hold(7500);   // the live strip would show this very drop before the roulette stops
+    FEED.hold(7500);   // Do not spoil a receipt before the reel lands.
     if (!text) $("spin").classList.add("hidden");
     $("spin-note").textContent = "";
     $("result").classList.remove("revealed");
     $("result").classList.add("hidden");
     let released = false;
-    const release = () => { if (!released) { released = true; ASSAULT.syncSpin(false); if (done) done(); } };
+    const release = () => { if (!released) { released = true; ASSAULT.syncSpin(false); if (done) done(); FEED.hold(0); } };
     CASE_ROLL.start(win, (silent) => {
       $("result").classList.remove("hidden");
       $("result").classList.toggle("revealed", !silent);
@@ -3256,65 +3305,149 @@
       event.preventDefault();
       track.scrollLeft += delta;
     }, { passive: false });
-    let list = [], rows = [], baseAt = 0, seen = null, lastKey = "", holdUntil = 0, busy = false;
-    let pollTimer = 0, tickTimer = 0;
-    const plural = (n, one, few, many) => {
-      const m10 = n % 10, m100 = n % 100;
-      return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
-    };
+    let list = [], rows = [], baseAt = 0, holdUntil = 0, busy = false;
+    let pollTimer = 0, tickTimer = 0, carousel = 0, heldTimer = 0;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const latest = $("feed-latest"), pause = $("feed-pause"), badge = $("feed-badge");
+    let paused = false, reading = false, pointing = false, queued = null, connected = false;
+    const en = () => document.documentElement.lang === "en";
     function ago(sec) {
-      if (sec < 30) return "только что";
-      const m = Math.floor(sec / 60);
-      if (m <= 1) return "минуту назад";
-      if (m < 60) return `${m} ${plural(m, "минуту", "минуты", "минут")} назад`;
-      const h = Math.floor(m / 60);
-      if (h === 1) return "час назад";
-      if (h < 24) return `${h} ${plural(h, "час", "часа", "часов")} назад`;
-      const d = Math.floor(h / 24);
-      return d === 1 ? "вчера" : `${d} ${plural(d, "день", "дня", "дней")} назад`;
+      if (sec < 60) return en() ? "Just now" : "Только что";
+      const m = Math.floor(sec / 60), h = Math.floor(m / 60);
+      if (m < 60) return en() ? m + "m ago" : m + " мин назад";
+      if (h < 24) return en() ? h + "h ago" : h + " ч назад";
+      return en() ? Math.floor(h / 24) + "d ago" : Math.floor(h / 24) + " дн назад";
+    }
+    function controls() {
+      const overflow = track.scrollWidth > track.clientWidth + 2;
+      pause.hidden = !overflow || motion.matches;
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.setAttribute("aria-label", paused ? (en() ? "Resume scrolling" : "Возобновить прокрутку") :
+        (en() ? "Pause scrolling" : "Остановить прокрутку"));
+      latest.hidden = !queued && track.scrollLeft < 3;
+      latest.textContent = queued ? (en() ? "New drops" : "Новые") : (en() ? "Latest" : "К началу");
+      badge.classList.toggle("offline", !connected);
+      badge.textContent = connected ? "LIVE" : (en() ? "Saved" : "Архив");
     }
     function tickAgo() {
-      const extra = (Date.now() - baseAt) / 1000;
-      rows.forEach((r) => { r.el.textContent = ago(r.age + extra); });
+      const extra = Math.max(0, (Date.now() - baseAt) / 1000);
+      rows.forEach(r => {
+        const label = ago(r.age + extra);
+        if (r.when.textContent !== label) r.when.textContent = label;
+      });
     }
-    function render() {
-      const key = list.map((d) => d.id).join(",");
-      if (key === lastKey) { tickAgo(); return; }   // nothing new: only the times move
-      lastKey = key;
-      const keep = track.scrollLeft;
-      track.textContent = "";
-      rows = [];
+    function cardFor(d, it) {
+      const el = document.createElement("div");
+      el.className = "fd";
+      el.style.setProperty("--rarity", it.rarity);
+      const art = document.createElement("div");
+      art.className = "fd-art";
+      art.innerHTML = it.img
+        ? `<img src="${it.img}?v=3" alt="" width="156" height="114" decoding="async" draggable="false">`
+        : TICKET;
+      const who = document.createElement("div"), what = document.createElement("div");
+      const when = document.createElement("div"), text = document.createElement("div");
+      who.className = "fd-name"; who.dir = "auto";
+      what.className = "fd-what"; what.textContent = it.img ? it.price : "+3 билета";
+      when.className = "fd-ago";
+      text.className = "fd-text"; text.append(who, what, when);
+      el.append(art, text);
+      return {id:d.id, code:d.code, el, who, when};
+    }
+    // Reconcile by receipt id. A reader browsing older cards gets a "New" button
+    // instead of having the item underneath their finger replaced.
+    function render(items, at) {
+      const previous = new Map(rows.map(row => [row.id, row]));
+      const wasVisible = rows.length > 0;
+      const next = [];
       const ids = new Set();
-      for (const d of list) {
-        const it = ITEMS.find((x) => x.code === d.code);
+      for (const d of items) {
+        if (!d || !Number.isSafeInteger(d.id) || ids.has(d.id) || !Number.isFinite(d.age)) continue;
+        const it = ITEMS.find(x => x.code === d.code);
         if (!it) continue;
         ids.add(d.id);
-        const el = document.createElement("div");
-        el.className = "fd" + (seen && !seen.has(d.id) ? " new" : "");
-        el.style.setProperty("--rarity", it.rarity);
-        el.innerHTML = it.img
-          ? `<img src="${it.img}?v=3" alt="" width="156" height="114" decoding="async" draggable="false">`
-          : TICKET;
-        const who = document.createElement("div");
-        who.className = "fd-name";
-        who.textContent = d.who;   // text, never HTML: the name comes from a player
-        const what = document.createElement("div");
-        what.className = "fd-what";
-        what.textContent = it.img ? it.price : "+3 билета";
-        const when = document.createElement("div");
-        when.className = "fd-ago";
-        const text = document.createElement("div");
-        text.className = "fd-text";
-        text.append(who, what, when);
-        el.appendChild(text);
-        track.appendChild(el);
-        rows.push({ el: when, age: d.age });
+        const old = previous.get(d.id);
+        const row = old && old.code === d.code ? old : cardFor(d, it);
+        row.age = Math.max(0,d.age);
+        if (row.who.textContent !== d.who) row.who.textContent = d.who;
+        next.push(row);
       }
-      seen = ids;
-      box.classList.toggle("hidden", rows.length === 0);
-      track.scrollLeft = keep;
+      const first = next.find(row => previous.has(row.id));
+      const origin = first?.el.offsetLeft;
+      for (const row of rows) if (!next.includes(row)) row.el.remove();
+      next.forEach((row,i) => {
+        if (track.children[i] !== row.el) track.insertBefore(row.el, track.children[i] || null);
+      });
+      list = items; baseAt = at; rows = next; queued = null;
+      box.classList.toggle("hidden", !rows.length);
       tickAgo();
+      if (wasVisible && !motion.matches && !paused && !document.hidden) {
+        const distance = Math.min(track.clientWidth, Math.max(0, (first?.el.offsetLeft || 0) - (origin || 0)));
+        if (distance && track.scrollLeft > 2) {
+          track.scrollLeft += distance;
+          track.scrollTo({left:0, behavior:"smooth"});
+          controls();
+          return;
+        }
+        for (const row of rows) {
+          if (row.el.offsetLeft > track.clientWidth + distance) break;
+          const fresh = !previous.has(row.id);
+          if (!fresh && !distance) continue;
+          row.el.animate?.([{transform:"translateX(-" + (distance || 32) + "px)",opacity:fresh ? 0 : 1},
+            {transform:"none",opacity:1}],{duration:480,easing:"cubic-bezier(.18,.8,.24,1)"});
+          if (fresh) row.el.querySelector(".fd-art").animate?.([{opacity:.55},{opacity:1}],{duration:620});
+        }
+      }
+      controls();
     }
+    function showLatest() {
+      if (queued) {
+        if (paused || motion.matches) track.scrollLeft = 0;
+        render(queued.items, queued.at);
+        if (track.scrollLeft > 2) track.scrollTo({left:0, behavior:"smooth"});
+      } else track.scrollTo({left:0, behavior:motion.matches ? "auto" : "smooth"});
+      reading = false;
+      controls();
+    }
+    function advance() {
+      if (!pollTimer || document.hidden || paused || reading || pointing || motion.matches ||
+          queued || spinBusy || Date.now() < holdUntil || track.matches(":focus-visible") ||
+          (desktopPointer.matches && track.matches(":hover"))) return;
+      const rect = track.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= innerHeight || rows.length < 2) return;
+      const step = rows[1].el.offsetLeft - rows[0].el.offsetLeft;
+      const max = track.scrollWidth - track.clientWidth;
+      if (max > track.scrollLeft + 2) track.scrollBy({left:step,behavior:"smooth"});
+    }
+    track.addEventListener("scroll", () => {
+      latest.hidden = !queued && track.scrollLeft < 3;
+    }, {passive:true});
+    // A vertical page swipe across the strip must not disable autoplay.
+    let touchX = 0, touchY = 0;
+    track.addEventListener("pointerdown", () => { pointing = true; });
+    for (const event of ["pointerup","pointercancel"]) window.addEventListener(event, () => { pointing = false; });
+    track.addEventListener("touchstart", e => {
+      touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+    }, {passive:true});
+    track.addEventListener("touchmove", e => {
+      const dx = Math.abs(e.touches[0].clientX - touchX);
+      if (dx > 5 && dx > Math.abs(e.touches[0].clientY - touchY)) reading = true;
+    }, {passive:true});
+    track.addEventListener("wheel", e => {
+      if (e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) reading = true;
+    }, {passive:true});
+    track.addEventListener("keydown", e => {
+      if (["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) reading = true;
+    });
+    latest.addEventListener("click", showLatest);
+    pause.addEventListener("click", () => {
+      paused = !paused;
+      if (paused) track.scrollTo({left:track.scrollLeft, behavior:"instant"});
+      else { reading = false; if (queued || track.scrollLeft >= track.scrollWidth - track.clientWidth - 2) showLatest(); }
+      controls();
+    });
+    motion.addEventListener?.("change", controls);
+    new MutationObserver(() => { controls(); tickAgo(); }).observe(document.documentElement, {attributes:true,attributeFilter:["lang"]});
     // The last strip is kept on the phone: the next open shows it at once and the fresh one replaces it a moment later.
     const SAVED = "feed.v1";
     let fails = 0, retryTimer = 0;
@@ -3322,14 +3455,14 @@
       if (list.length) return;
       try {
         const s = JSON.parse(localStorage.getItem(SAVED) || "null");
-        if (s && Array.isArray(s.items) && s.items.length && Date.now() - s.at < 864e5) { list = s.items; baseAt = s.at; render(); }
+        if (s && Array.isArray(s.items) && s.items.length && Date.now() - s.at < 864e5) { render(s.items, s.at); }
       } catch (e) { /* storage can be unavailable or hold junk: just wait for the bot */ }
     }
-    function save() {
-      try { localStorage.setItem(SAVED, JSON.stringify({ at: baseAt, items: list })); } catch (e) { /* ignore */ }
+    function save(items, at) {
+      try { localStorage.setItem(SAVED, JSON.stringify({ at, items })); } catch (e) { /* ignore */ }
     }
     async function load() {
-      if (busy || Date.now() < holdUntil) return;
+      if (busy || document.hidden || spinBusy || Date.now() < holdUntil) return;
       busy = true;
       let ok = false;
       try {
@@ -3337,24 +3470,45 @@
         const data = await apiJSON("/api/case/feed", { headers: { "ngrok-skip-browser-warning": "1" }, cache: "no-store" }, 8000);
         if (Array.isArray(data.items)) {
           ok = true;
-          if (Date.now() >= holdUntil) { list = data.items; baseAt = Date.now(); render(); save(); }
+          const at = Date.now();
+          if (pollTimer && !document.hidden && !spinBusy && at >= holdUntil) {
+            connected = true;
+            const items = data.items.slice(0,20);
+            const changed = list.length !== items.length || items.some((d,i) => d.id !== list[i]?.id);
+            save(items, at);
+            if (changed && rows.length && (reading || paused || pointing || track.matches(":focus-visible"))) {
+              queued = {items, at}; controls();
+            } else {
+              if (changed && motion.matches) track.scrollLeft = 0;
+              render(items, at);
+            }
+          }
         }
       } catch (e) { /* no connection: the strip stays as it was (or as it was saved) */ }
       busy = false;
+      if (!ok) { connected = false; controls(); }
       clearTimeout(retryTimer);
       if (ok) fails = 0;
       else if (pollTimer) retryTimer = setTimeout(load, Math.min(1500 * 2 ** fails++, 12000));   // 1.5 s, 3 s, 6 s, then every 12 s
     }
-    function stop() { clearInterval(pollTimer); clearInterval(tickTimer); clearTimeout(retryTimer); pollTimer = 0; }
+    function stop() {
+      clearInterval(pollTimer); clearInterval(tickTimer); clearInterval(carousel);
+      clearTimeout(retryTimer); clearTimeout(heldTimer); pollTimer = 0; pointing = false;
+    }
     function start() {
       stop();
       fails = 0;
       restore();
       load();
-      pollTimer = setInterval(load, 15000);
+      pollTimer = setInterval(load, 8000);
       tickTimer = setInterval(tickAgo, 10000);
+      carousel = setInterval(advance, 4600);
+      controls();
     }
-    function hold(ms) { holdUntil = Date.now() + ms; setTimeout(load, ms + 300); }
+    function hold(ms) {
+      clearTimeout(heldTimer); holdUntil = Date.now() + ms;
+      if (pollTimer) heldTimer = setTimeout(load, ms + 300);
+    }
     window.addEventListener("online", () => { if (pollTimer) { fails = 0; load(); } });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) stop();
@@ -3561,11 +3715,11 @@
     retry.classList.add("hidden");
     let files = [], failed = false;
     try {
-      const response = await fetch("reviews/manifest.json", {cache: "no-cache"});
+      const response = await fetch("reviews/manifest.json?v=0248", {cache: "no-store"});
       if (!response.ok) throw new Error("reviews manifest unavailable");
       const list = await response.json();
       if (!Array.isArray(list)) throw new Error("Invalid reviews manifest");
-      files = list.filter(file => typeof file === "string" && /^review-\d{2}\.(?:png|jpe?g|webp)$/.test(file));
+      files = list.filter(file => typeof file === "string" && /^review-\d{2}\.(?:png|jpe?g|webp)$/.test(file)).sort().reverse();
     } catch (_) { failed = true; }
     grid.replaceChildren();
     empty.textContent = failed ? "Не удалось загрузить отзывы. Проверь соединение и повтори." : "Скоро здесь появятся первые отзывы.";
@@ -3573,7 +3727,7 @@
       const tile = document.createElement("button"), image = document.createElement("img");
       tile.type = "button";
       tile.className = "review-tile";
-      image.src = `reviews/${file}`;
+      image.src = `reviews/${file}?v=0248`;
       image.alt = `Отзыв ${index + 1}`;
       image.loading = "lazy";
       image.decoding = "async";

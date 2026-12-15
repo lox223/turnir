@@ -258,18 +258,21 @@
           const elapsed = Math.max(0, now - started) + jump;
           const progress = Math.min(1, elapsed / travelTime);
           if (progress < 1) {
-            // Integrate a continuous velocity curve from rest to rest.
-            const acceleration = .12, power = 2.4;
-            const distance = acceleration / 2 + (1 - acceleration) / power;
-            const position = progress < acceleration
-              ? progress * progress / (2 * acceleration * distance)
-              : (acceleration / 2 + (1 - acceleration) / power *
-                 (1 - ((1 - progress) / (1 - acceleration)) ** power)) / distance;
+            // Match the dial to the strip's soft acceleration, cruise and final coast.
+            const ramp = .12, cruise = .23, power = 2.18;
+            const tail = (1 - cruise) / power;
+            const distance = cruise - ramp / 2 + tail;
+            const remaining = Math.min(1, (1 - progress) / (1 - cruise));
+            const position = progress < ramp
+              ? (progress - ramp * Math.sin(Math.PI * progress / ramp) / Math.PI) / (2 * distance)
+              : progress < cruise ? (progress - ramp / 2) / distance
+              : 1 - tail * remaining ** power / distance;
+            const speed = progress < ramp ? .5 - .5 * Math.cos(Math.PI * progress / ramp) : remaining ** (power - 1);
             targetCard.style.setProperty("--charge", Math.sin(Math.PI * progress).toFixed(3));
             const degrees = totalAngle * position;
             needle.style.transform = "rotate(" + degrees + "deg)";
             // The trail contracts as the needle brakes, leaving the final sector unobscured.
-            needle.style.setProperty?.("--trail", (Math.min(1, progress / .12) * (1 - progress) ** 1.6).toFixed(3));
+            needle.style.setProperty?.("--trail", speed.toFixed(3));
             if (progress >= .86 && !braking) {
               braking = true;
               sounds.brake?.();
@@ -277,6 +280,8 @@
             const notch = Math.floor(degrees / 36);
             if (notch > lastNotch && now - lastTick >= 55) {
               sounds.upgradeTick(progress);
+              if (progress > .62) dial.querySelector?.(".dial-rim")?.animate?.(
+                [{opacity:1},{opacity:.58}], {duration:125, easing:"ease-out"});
               if (progress > .64 && now - lastTick >= 120) {
                 try { telegram?.HapticFeedback?.selectionChanged?.(); } catch (_) { /* optional */ }
               }

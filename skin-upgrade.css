@@ -28,14 +28,41 @@ main > .tabs button[data-tab] { white-space: normal; overflow-wrap: anywhere; }
 /* The dial's arc remains the actual chance; light never changes its geometry. */
 .upgrade-dial { --upgrade-arc: 120deg; position: relative; display: grid; place-items: center; width: clamp(150px, 47vw, 212px); height: clamp(150px, 47vw, 212px); border-radius: 50%; background: conic-gradient(var(--ui-action) var(--upgrade-arc), #304253 0); box-shadow: 0 0 0 7px var(--ui-bg), 0 0 0 8px var(--ui-line); font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: box-shadow 240ms ease-out; }
 .upgrade-dial::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #213d51, #0d1b28 76%); box-shadow: inset 0 2px 6px #0005; }
-.upgrade-dial::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: repeating-conic-gradient(#b8d2e380 0 1deg, transparent 1deg 12deg); mask-image: radial-gradient(circle, transparent 58%, #000 60% 69%, transparent 71%); pointer-events: none; }
-.upgrade-dial span { position: relative; z-index: 1; }
-.upgrade-dial[data-motion="spinning"] .upgrade-needle { will-change: transform; }
-.upgrade-dial[data-motion="won"] { box-shadow: 0 0 0 7px var(--ui-bg), 0 0 0 8px var(--ui-action), 0 0 32px #ffca5566; }
-.upgrade-dial[data-motion="lost"] { box-shadow: 0 0 0 7px var(--ui-bg), 0 0 0 8px #c48176; }
-.upgrade-needle { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.upgrade-needle::before { content: ""; position: absolute; top: -11px; left: calc(50% - 8px); width: 16px; height: 32px; clip-path: polygon(50% 100%, 0 24%, 12% 0, 88% 0, 100% 24%); background: linear-gradient(90deg, #fff 50%, #b1e2fc 50%); }
-.upgrade-dial[data-motion="spinning"] .upgrade-needle::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; opacity: var(--trail, 0); background: conic-gradient(from 250deg, transparent, #7eddff 104deg, transparent 110deg); mask-image: radial-gradient(circle, transparent 64%, #000 65% 69%, transparent 71%); }
+/* The cyan trail travels outside the probability sector. The ten long
+   notches correspond exactly to the mechanical ticks at 36 degrees. */
+.upgrade-attempt { position:relative; isolation:isolate; padding-top:34px; gap:28px; }
+.upgrade-dial { isolation:isolate; }
+.upgrade-dial > span { position:relative; z-index:1; line-height:1.2; }
+.upgrade-dial::after {
+  content:""; position:absolute; pointer-events:none; inset:16px; background:repeating-conic-gradient(from -.5deg,#bdd7e5a1 0 1deg,transparent 1deg 9deg);
+  mask-image:radial-gradient(circle,transparent 64%,#000 65% 69%,transparent 71%);
+}
+.dial-rim { position:absolute; inset:-19px; border-radius:50%; pointer-events:none; opacity:.58;
+  background:repeating-conic-gradient(from -.9deg,#ddf5ff 0 1.8deg,transparent 1.8deg 36deg),
+    repeating-conic-gradient(from -.38deg,#7eabc6 0 .76deg,transparent .76deg 9deg);
+  mask-image:radial-gradient(circle,transparent 63.5%,#000 64% 67%,transparent 67.5%);
+}
+.dial-rim::before { content:""; position:absolute; inset:0; background:repeating-conic-gradient(from -1deg,#fff 0 2deg,transparent 2deg 36deg); }
+.upgrade-dial[data-motion="won"] .dial-rim { opacity:1; background:repeating-conic-gradient(from -1deg,#9dfce3 0 2deg,transparent 2deg 9deg); }
+.upgrade-dial[data-motion="lost"] .dial-rim { opacity:.3; }
+.upgrade-dial[data-motion="spinning"] .upgrade-needle { will-change:transform; }
+.upgrade-dial[data-motion="won"] { box-shadow:0 0 0 7px var(--ui-bg),0 0 0 8px #8bf9dd,0 0 40px #6ff7c952; }
+.upgrade-dial[data-motion="lost"] { box-shadow:0 0 0 7px var(--ui-bg),0 0 0 8px #c48176; }
+.upgrade-needle { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.upgrade-needle::before { content:""; position:absolute; top:-18px; left:calc(50% - 9px); width:18px; height:36px;
+  clip-path:polygon(50% 100%,0 28%,20% 0,80% 0,100% 28%);
+  background:linear-gradient(90deg,#fff 50%,#b1e2fc 50%);
+}
+.upgrade-dial[data-motion="spinning"] .upgrade-needle::after {
+  content:""; position:absolute; inset:-12px; border-radius:50%; opacity:var(--trail,0);
+  background:conic-gradient(from 224deg,transparent,#47aeff66 70deg,#46daff 127deg,#e9ffff 135deg,transparent 136deg);
+  mask-image:radial-gradient(circle,transparent 64%,#000 65% 69%,transparent 70%);
+}
+.upgrade-dial[data-motion] ~ .upgrade-play { position:relative; }
+@media (prefers-reduced-motion:no-preference) {
+  .upgrade-dial[data-motion="won"] .dial-rim { animation:dial-wave .58s cubic-bezier(.15,.83,.26,1); }
+  @keyframes dial-wave { from { transform:scale(.94); } 64% {transform:scale(1.12);opacity:.2;} }
+}
 .upgrade-play { width: 100%; min-width: 0; text-align: center; }
 #upgrade-play { width: 100%; min-height: 50px; padding: 13px; border: 0; border-radius: 9px; color: var(--ui-on-action); background: var(--ui-action); font-size: 1rem; font-weight: 750; cursor: pointer; }
 #upgrade-play:disabled { color: var(--ui-muted); background: var(--ui-raised); cursor: default; }
@@ -79,7 +106,7 @@ main > .tabs button[data-tab] { white-space: normal; overflow-wrap: anywhere; }
 .upgrade-dial[data-motion="spinning"] { box-shadow: 0 0 0 8px #0e2131, 0 0 0 9px #547891, 0 0 28px #408de93a; }
 .upgrade-dial[data-motion="won"]::before { background: radial-gradient(#285044, #10252b); }
 .upgrade-dial[data-motion="lost"]::before { background: radial-gradient(#4e3237, #181e28); }
-.upgrade-needle { filter: drop-shadow(0 2px 3px #001938); }
+.upgrade-needle { filter: drop-shadow(0 2px 3px #001938) drop-shadow(0 0 5px #8edfff77); }
 @keyframes upgrade-glass { 0% { opacity: 0; transform: translate3d(-100%,0,0); } 20% { opacity: .85; } 100% { opacity: 0; transform: translate3d(100%,0,0); } }
 @media (prefers-reduced-motion: no-preference) {
   .upgrade-dial[data-motion] span::before, .upgrade-dial[data-motion] span::after {
@@ -119,7 +146,7 @@ main > .tabs button[data-tab] { white-space: normal; overflow-wrap: anywhere; }
   @keyframes prize-lift { 0% { transform: translateX(26%) scale(.56); } 47% { transform: translateY(-2px) scale(1.055); } 100% { transform: none; } }
 }
 @media (min-width: 360px) { html[lang="en"] main > .tabs button[data-tab] { font-size: clamp(10px, 2.6vw, 12px); letter-spacing: -.025em; } }
-@media (max-width: 359px) { .upgrade-panel { padding: 12px; } .upgrade-item { min-height: 136px; } .upgrade-attempt { padding-top: 22px; } }
+@media (max-width: 359px) { .upgrade-panel { padding: 12px; } .upgrade-item { min-height: 136px; } .upgrade-attempt { padding-top: 28px; } }
 .upgrade-kind { display: grid; grid-template-columns: 1fr 1.6fr; gap: 6px; padding: 4px; border: 1px solid var(--ui-line); border-radius: 11px; background: var(--ui-inset); }
 .upgrade-kind button { min-height: 48px; padding: 10px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ui-muted); font-size: .875rem; font-weight: 750; }
 .upgrade-kind button[aria-pressed="true"] { background: var(--ui-raised); border-color: #ad9155; color: var(--ui-action); }
