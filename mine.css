@@ -1,0 +1,30 @@
+/* A compact cutaway mine. Faces and shadows describe depth, not reward probability. */
+main > .tabs, .bp-preview main > .tabs { display:flex; flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; gap:2px; }
+main > .tabs::-webkit-scrollbar { display:none; }
+main > .tabs button[data-tab] { flex:1 0 58px !important; min-width:58px; min-height:52px; padding:6px 3px; font-size:11px; white-space:nowrap; overflow-wrap:normal; }
+main > .tabs button[data-tab] span { white-space:nowrap; word-break:normal; overflow-wrap:normal; }
+main > .tabs button[data-tab="reviews"] { grid-column:auto; }
+main > .tabs button[data-tab="mine"].mine-new { color: var(--ui-action); background: #ffca5515; box-shadow: inset 0 0 0 1px #ffca5577; }
+main > .tabs button[data-tab="mine"].mine-new span::after { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; vertical-align: top; margin-left: 4px; }
+.mine-console { display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--ui-muted); font-size:14px; padding:0 2px 18px; }
+.mine-console strong { color:var(--ui-action); font-size:20px; white-space:nowrap; }
+.mine-scene { position:relative; isolation:isolate; padding:25px 20px 37px; background:radial-gradient(ellipse at 50% 0,#65544255,transparent 70%),#10191e; border:1px solid #4e4a40; border-radius:26px 26px 12px 12px; overflow:hidden; box-shadow:inset 12px 0 #080e122f,inset -12px 0 #080e122f; }
+.mine-scene::before { content:""; position:absolute; inset:6px 9px auto; height:9px; background:#71604a; border-radius:4px; box-shadow:0 3px #332d25; }
+.mine-beam { position:absolute; z-index:-1; top:16px; left:calc(50% - 12px); width:24px; height:9px; border-radius:3px; background:#ffdc88; box-shadow:0 0 28px 12px #ffca5530; }
+.mine-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 13px; transform:perspective(800px) rotateX(13deg); transform-origin:center; }
+.mine-cell { position:relative; display:grid; place-items:center; aspect-ratio:1.25; min-height:64px; padding:4px; border:1px solid #7b7e73; border-radius:9px; background:linear-gradient(135deg,#616c66,#424e4e 52%,#344044); color:#f4f3e9; box-shadow:0 7px 0 #202c30,0 8px 0 #72807b66,0 12px 8px #0006; transform:translateY(0); touch-action:manipulation; font-size:22px; font-weight:800; transition:transform 140ms,background 180ms; }
+.mine-cell::before { content:""; position:absolute; inset:12% 17%; background:linear-gradient(125deg,transparent 43%,#a7c7bd88 44% 46%,transparent 47%),linear-gradient(35deg,transparent 60%,#b6ccbe33 61% 63%,transparent 64%); clip-path:polygon(0 0,100% 0,100% 100%,0 100%); pointer-events:none; }
+.mine-cell:nth-child(3n+2) { background:linear-gradient(140deg,#6b6e61,#4f5951 55%,#3e4947); }
+.mine-cell:not(:disabled):active { transform:translateY(5px); box-shadow:0 2px #202c30; }
+.mine-cell:focus-visible { outline:3px solid var(--ui-action); outline-offset:4px; }
+.mine-cell:disabled { cursor:default; opacity:.8; }
+.mine-cell.dug { background:#15282a; border-color:#40615b; box-shadow:inset 0 4px 9px #0008,0 2px #40534e; transform:translateY(5px); color:var(--ui-success); opacity:1; }
+.mine-cell.dug::before { display:none; }
+.mine-cell.rare { color:var(--ui-action); border-color:var(--ui-action); }
+.mine-cell.digging { animation:mine-strike 360ms ease-out; }
+@keyframes mine-strike { 20%,60% {transform:translate(2px,4px) rotate(2deg);} 40%,80% {transform:translate(-2px,2px) rotate(-2deg);} }
+.mine-status { min-height:48px; margin:20px 0 8px; line-height:1.5; font-size:14px; color:var(--ui-text); }
+.mine-refresh { min-height:44px; width:100%; border:1px solid var(--ui-line); border-radius:12px; background:var(--ui-raised); color:var(--ui-text); font-weight:650; padding:10px 14px; }
+.mine-rules { margin:20px 0 0; color:var(--ui-muted); font-size:13px; line-height:1.6; }
+.mine-rules summary { min-height:44px; display:flex; align-items:center; cursor:pointer; color:var(--ui-text); }
+@media(prefers-reduced-motion:reduce) { .mine-cell { transition:none; } .mine-cell.digging { animation:none; } .mine-board { transform:none; } }

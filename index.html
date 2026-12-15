@@ -566,6 +566,7 @@
 <link rel="stylesheet" href="ui-refresh.css?v=reviews-1215b">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
+<link rel="stylesheet" href="mine.css?v=0251">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <script defer src="i18n-en.js?v=5.5"></script>
 </head>
@@ -731,6 +732,7 @@
   <nav class="tabs" aria-label="Разделы приложения">
     <button type="button" data-tab="progress" class="on" aria-current="page"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4ZM15 8v8"/></svg><span>Билеты</span></button>
     <button type="button" data-tab="case"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 7 9-4 9 4v10l-9 4-9-4Zm0 0 9 4 9-4M12 11v10M7.5 5l9 4v5"/></svg><span>Кейс</span></button>
+    <button type="button" data-tab="mine" aria-label="Шахта"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 20 12-12M10 4c5-2 9 0 10 6l-5-3-5-3ZM4 20l2-6 4 4-6 2Z"/></svg><span>Шахта</span></button>
     <button type="button" data-tab="upgrade" aria-label="Апгрейдер"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m3 17 6-6 4 4 7-8m-6 0h6v6M4 21h16"/></svg><span>Апгрейд</span></button>
     <button type="button" data-tab="battlepass"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 2h6v5H9ZM8 11h3v3H8Zm6 0h2m-2 3h2m-8 4h8"/></svg><span>Пропуск</span></button>
     <button type="button" data-tab="tourney"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v4a4 4 0 0 0 4 4m8-8h4v4a4 4 0 0 1-4 4M12 14v6m-5 1h10"/></svg><span>Турнир</span></button>
@@ -798,6 +800,15 @@
       <div class="p-list" id="p-ledger"></div>
       <button type="button" id="p-refresh" class="p-refresh">🔄 Обновить прогресс</button>
     </div>
+  </section>
+
+  <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
+    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub">Три удара киркой в день. Выбирай породу — ищи билеты.</p></header>
+    <div class="mine-console"><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
+    <div class="mine-scene"><div class="mine-beam" aria-hidden="true"></div><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
+    <p id="mine-status" class="mine-status" role="status" aria-live="polite">Открой шахту через бота в Telegram.</p>
+    <button type="button" id="mine-refresh" class="mine-refresh">Обновить шахту</button>
+    <details class="mine-rules"><summary>Шансы и правила</summary><p>Пусто — 50% · +2 билета — 35% · +5 — 13% · +10 — 2%.</p><p>Одна ячейка — одна попытка. Три попытки в день, без накопления. Обновление в 00:00 UTC (03:00 МСК). Нужны участие в открытом розыгрыше и подтверждённая подписка спонсора. Без розыгрыша попытки не тратятся.</p></details>
   </section>
 
   <section id="tab-reviews" class="hidden">
@@ -1180,6 +1191,7 @@
 <dialog id="review-viewer" aria-label="Просмотр отзыва"><div class="review-bar"><button type="button" id="review-prev">‹</button><span id="review-index" aria-live="polite"></span><button type="button" id="review-next">›</button><button type="button" id="review-close">Закрыть</button></div><img id="review-full" alt=""></dialog>
 
 <script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
+<script src="mine.js?v=0251"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
@@ -2106,8 +2118,13 @@
       o.connect(g); g.connect(r.out);
       voice(o, [g], t, t + .08);
     }
+    function mineHit() { caseTone(180, .12, .065, 0, 65, "triangle"); caseTone(900, .035, .025, .035, 300); }
+    function mineReward(reward) {
+      if (!reward) { caseTone(110, .05, .1); return; }
+      [523.25, 659.25, reward === 10 ? 1046.5 : 783.99].forEach((f, i) => caseTone(f, .045, .12, i * .075));
+    }
     return { load, unlock, play, toggle, rig, brake, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
-      upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
+      mineHit, mineReward, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.
@@ -3842,9 +3859,12 @@
   $("home-ticket-upgrade").addEventListener("click", () => { showTab("upgrade"); selectUpgradeKind("tickets"); });
   document.addEventListener("ticket-upgrade-complete", () => PROGRESS.refresh());
 
+  const MINE = window.createMine?.({api: API, telegram: tg, sounds: SFX});
+  document.addEventListener("mine-complete", () => PROGRESS.refresh());
+
   function showTab(name) {
     if (window.YooSponsor && !window.YooSponsor.allowed) return;
-    if (!["progress", "case", "upgrade", "battlepass", "tourney", "reviews"].includes(name)) name = "progress";
+    if (!["progress", "case", "mine", "upgrade", "battlepass", "tourney", "reviews"].includes(name)) name = "progress";
     document.querySelectorAll(".tabs button").forEach((b) => {
       b.classList.toggle("on", b.dataset.tab === name);
       if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -3853,6 +3873,8 @@
     $("tab-progress").classList.toggle("hidden", name !== "progress");
     $("tab-case").classList.toggle("hidden", name !== "case");
     $("tab-tourney").classList.toggle("hidden", name !== "tourney");
+    $("tab-mine").classList.toggle("hidden", name !== "mine");
+    MINE?.setVisible(name === "mine");
     $("tab-reviews").classList.toggle("hidden", name !== "reviews");
     if (name === "reviews") loadReviews();
     $("tab-battlepass").classList.toggle("hidden", name !== "battlepass");
@@ -3864,7 +3886,7 @@
       if (panel.nextElementSibling !== link) panel.after(link);
       if (!$("roll").classList.contains("spinning") && !$("roll").classList.contains("done")) slideTo(3, 0);
     } else if (panel.previousElementSibling !== link) panel.before(link);
-    $("game-link").classList.toggle("hidden", ["reviews", "battlepass", "upgrade"].includes(name));
+    $("game-link").classList.toggle("hidden", ["reviews", "battlepass", "upgrade", "mine"].includes(name));
     ASSAULT.setTicketsTab(name === "progress");
     $("note").textContent = "";
     // The case and progress tabs have their own controls; Telegram's bottom button is only for the tournament form.
@@ -3951,6 +3973,7 @@
     showTab(roll || location.hash === "#case" || location.hash === "#bonus-case" ? "case" : location.hash === "#tourney" ? "tourney" : location.hash === "#reviews" ? "reviews" : "progress");
     if (location.hash === "#bonus-case") BONUS_CASE.open();
     if (location.hash === "#battlepass") showTab("battlepass");
+    if (location.hash === "#mine") showTab("mine");
     if (location.hash === "#upgrade") showTab("upgrade");
     if (location.hash === "#invite") shareReferral();
     if (roll) replay(roll[1]);
