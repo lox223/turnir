@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <linearGradient id="foil" x1="0" x2=".8" y1="0" y2="1">
+      <stop stop-color="#fff5a9"/><stop offset=".27" stop-color="#ffce53"/><stop offset=".52" stop-color="#ffa727"/><stop offset=".82" stop-color="#ffdb6a"/><stop offset="1" stop-color="#ed871c"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".2" y2="1">
+      <stop stop-color="#fff49c"/><stop offset=".46" stop-color="#ffc440"/><stop offset="1" stop-color="#db6913"/>
+    </linearGradient>
+    <linearGradient id="blue" x2=".18" y2="1">
+      <stop stop-color="#95edff"/><stop offset=".48" stop-color="#429df6"/><stop offset="1" stop-color="#3054c1"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".3" y2="1">
+      <stop stop-color="#d9b8ff"/><stop offset=".48" stop-color="#a679fa"/><stop offset="1" stop-color="#6941cf"/>
+    </linearGradient>
+    <linearGradient id="mint" x2=".3" y2="1"><stop stop-color="#adffdf"/><stop offset=".58" stop-color="#4ee0bb"/><stop offset="1" stop-color="#168e97"/></linearGradient>
+    <path id="star" d="M0-15 4-5 15-4 7 3 9 14 0 9-9 14-7 3-15-4-4-5Z"/>
+    <path id="shine" fill="#ffffcd" d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/>
+    <path id="coupon" d="M9 0H107Q114 0 114 7V22A9 9 0 0 0 114 40V55Q114 62 107 62H7Q0 62 0 55V40A9 9 0 0 0 0 22V7Q0 0 9 0Z"/>
+    <path id="slot" d="M5 10 24 4 43 10 45 34 25 43 3 35Z"/>
+  </defs>
+  <symbol id="stack" viewBox="0 0 172 138">
+    <g transform="translate(42 11) rotate(14 54 32)" stroke-linejoin="round">
+      <use href="#coupon" fill="#9d4713" stroke="#391e15" stroke-width="2" y="5"/>
+      <use href="#coupon" fill="url(#gold)" stroke="#ffec96" stroke-width="2"/>
+      <path d="M7 6H108V18M80 0V58" stroke="#ce711d" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+    </g>
+    <g transform="translate(26 33) rotate(-5 54 32)">
+      <use href="#coupon" fill="#ad5310" stroke="#733410" stroke-width="3" y="6"/>
+      <use href="#coupon" fill="#ef9821" stroke="#fff39e" stroke-width="2"/>
+    </g>
+    <g transform="translate(22 46) rotate(-21 57 31)">
+      <use href="#coupon" fill="#84430e" stroke="#7d390d" stroke-width="2" y="7"/>
+      <use href="#coupon" fill="#cb6010" y="5"/>
+      <use href="#coupon" fill="url(#foil)" stroke="#fff29d" stroke-width="2"/>
+      <path d="M13 1 43 1 16 61H7Q1 61 1 54V41Q16 32 3 21ZM53 1H62L34 61H25Z" fill="#fff" opacity=".22"/>
+      <path d="M8 16V9Q8 7 11 7H72M9 47V53Q9 55 11 55H72M103 17V8H89M103 45V54H89" fill="none" stroke="#cb6f11" stroke-width="2.5"/>
+      <path d="M81 1V61" stroke="#a95615" stroke-width="3" stroke-dasharray="5 4"/>
+      <g transform="translate(44 31) scale(1.25)">
+        <use href="#star" y="2" fill="#fff29d"/>
+        <use href="#star" fill="#a94a11"/>
+        <path d="M0-15 0 0-15-4-4-5ZM7 3 9 14 0 0 15-4Z" fill="#d5700c"/>
+      </g>
+      <path d="M91 21H98M91 25H98M91 29H98M91 35H98M91 40H98" stroke="#874212" stroke-width="2.4"/>
+    </g>
+    <use href="#shine" transform="translate(21 48) scale(1.1)"/><use href="#shine" transform="translate(33 19) scale(.5)"/><use href="#shine" transform="translate(142 89) scale(1.2)"/><use href="#shine" transform="translate(116 110) scale(.56)"/>
+  </symbol>
+  <symbol id="chest" viewBox="0 0 118 105">
+    <g transform="rotate(-8 58 55)" stroke-linejoin="round">
+      <path fill="#291444" stroke="#221239" stroke-width="5" d="M14 39Q14 15 37 15H84Q105 15 105 39L101 84 80 94 18 86Z"/>
+      <path fill="url(#violet)" d="M14 39Q14 15 37 15H84Q105 15 105 39L82 45Z"/>
+      <path fill="#5324a0" d="M16 48 81 53 80 93 18 85Z"/>
+      <path fill="#391875" d="M81 53 103 44 100 82 80 93Z"/>
+      <path fill="#9252ed" d="M24 50 72 56 70 82 25 77Z"/>
+      <path fill="#ae72fa" d="M15 37Q16 15 37 15H82Q65 20 64 42Z"/>
+      <path fill="url(#gold)" d="M13 34Q14 12 35 13L46 14Q27 16 25 36L25 79 15 80Z M66 42Q66 18 83 14 103 14 106 34L104 49 95 52 96 32Q89 14 82 27L78 43 78 90 67 88Z"/>
+      <path fill="#d37517" d="M97 33Q91 14 83 25L78 41H73Q78 14 92 20Z M95 48 104 45 102 83 94 86Z"/>
+      <path fill="#5838b1" d="M80 41Q81 20 90 26L96 36Z"/>
+      <path fill="#9c460e" d="M10 39 80 46 107 37 107 50 80 60 11 53Z M13 77 80 85 105 74 105 86 79 98 13 89Z"/>
+      <path fill="url(#gold)" d="M10 36 80 43 107 34 107 45 80 55 11 48Z M13 75 80 83 105 72 105 82 79 94 13 86Z"/>
+      <path stroke="#fff5ac" stroke-width="2" fill="none" d="M11 37 80 44 106 35 M14 76 80 84"/>
+      <path fill="#7e370e" d="M34 41 58 44 58 66 44 72 33 65Z"/>
+      <path fill="url(#gold)" stroke="#fff098" stroke-width="1.5" d="M34 38 57 41 57 61 45 67 34 61Z"/>
+      <path fill="#582753" d="M43 54a5 5 0 1 1 5 0l1 6-7-1Z"/>
+      <path d="M18 45 73 50M20 82 72 88" stroke="#963e19" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 54"/>
+    </g>
+    <use href="#shine" x="19" y="24"/><use href="#shine" x="96" y="66"/><use href="#shine" transform="translate(72 9) scale(.62)"/>
+  </symbol>
+  <symbol id="case" viewBox="0 0 48 48">
+    <g transform="rotate(-10 24 24)">
+      <path d="M16 15V8H32V15" stroke="#8fdafa" fill="none" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="3" y="15" width="42" height="27" rx="5" fill="#153d8a"/>
+      <rect x="3" y="12" width="42" height="27" rx="5" fill="url(#blue)"/>
+      <path d="M3 25H45M11 12V39M37 12V39" stroke="#234a9d" stroke-width="3"/>
+      <path d="M8 14H40" stroke="#beeeff" stroke-width="2"/>
+      <path fill="#ffd26a" d="M19 21H29V30H19Z"/><path d="M22 24H26V28H22Z" fill="#993f21"/>
+    </g>
+  </symbol>
+  <symbol id="quiz" viewBox="0 0 48 48">
+    <path fill="#50299d" transform="translate(0 3)" d="M6 17Q7 5 23 5 43 4 44 20 45 37 25 37L12 44 13 35Q3 31 6 17Z"/>
+    <path fill="url(#violet)" stroke="#d7bbff" stroke-width="1.3" d="M6 17Q7 5 23 5 43 4 44 20 45 37 25 37L12 44 13 35Q3 31 6 17Z"/>
+    <path d="M19 16C20 9 33 10 31 17 30 21 24 20 24 24" fill="none" stroke="white" stroke-width="4.6" stroke-linecap="round"/>
+    <circle cx="24" cy="30" r="2.5" fill="#fff"/>
+  </symbol>
+  <symbol id="top" viewBox="0 0 48 48">
+    <path d="M12 11H4Q4 24 16 25M36 11H44Q44 24 32 25M24 26V38M16 40H32" fill="none" stroke="#fba525" stroke-width="4.3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path fill="url(#gold)" d="M10 6H38L36 18Q35 28 24 31 13 28 12 18Z M18 36H30L35 42H13Z"/>
+    <path d="M9 6H39" stroke="#ffe990" stroke-width="3" stroke-linecap="round"/>
+    <path fill="#fff8b6" d="M13 9H17L19 24 15 19Z"/>
+    <use href="#star" fill="#b05a19" transform="translate(25 17) scale(.43)"/>
+  </symbol>
+  <symbol id="friend" viewBox="0 0 48 48">
+    <circle cx="33" cy="16" r="8" fill="#279fa9"/><path d="M21 36Q21 23 34 23 45 23 46 34V37H21Z" fill="#2388a0"/>
+    <circle cx="18" cy="15" r="10" fill="url(#mint)"/><path d="M2 36Q4 24 18 24 32 24 34 36V40H2Z" fill="url(#mint)"/>
+  </symbol>
+  <symbol id="game" viewBox="0 0 48 48">
+    <path fill="#ed6339" d="M19 10C10 1 24 0 24 6 30-2 35 7 29 11Z"/>
+    <circle cx="24" cy="24" r="17" fill="url(#gold)"/>
+    <path d="M13 39 21 39 M27 39 35 39" stroke="#ff8533" stroke-width="5" stroke-linecap="round"/>
+    <path d="M16 19V23M32 19V23" stroke="#422937" stroke-width="4" stroke-linecap="round"/>
+    <path d="M17 25 24 22 31 25 24 31Z" fill="#da5621"/>
+  </symbol>
+  <symbol id="shield" viewBox="0 0 48 48">
+    <path fill="url(#mint)" stroke="#c1ffee" stroke-width="2" d="M24 3 42 10 40 27Q37 37 24 44 11 37 8 27L6 10Z"/>
+    <path fill="#217e86" d="M24 9 36 14 35 25Q34 32 24 38Z"/><path d="M15 22 22 29 33 17" stroke="white" stroke-width="4" fill="none"/>
+  </symbol>
+  <symbol id="fire" viewBox="0 0 48 48">
+    <path fill="#ff7543" d="M19 2Q32 8 32 22L37 14Q51 38 25 45 2 42 7 23L13 14 14 23Q23 15 19 2Z"/>
+    <path fill="url(#gold)" d="M24 19Q20 27 16 31T24 44Q39 42 24 19Z"/>
+  </symbol>
+  <symbol id="boost" viewBox="0 0 48 48">
+    <path d="M6 33 24 19 42 33 42 42 24 29 6 42Z" fill="#e89223"/><path d="M6 18 24 4 42 18 42 28 24 14 6 28Z" fill="url(#gold)"/>
+  </symbol>
+  <symbol id="ticket" viewBox="0 0 48 48"><use href="#coupon" transform="translate(2 18) rotate(-13) scale(.36)" fill="currentColor"/><path d="M29 12 33 31" stroke="#543811" stroke-width="2" stroke-dasharray="3 2"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M2 8H22V12H2ZM4 12V21H20V12M12 8V21M12 8C1 8 5-4 12 8 19-4 23 8 12 8Z"/></g></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.6" d="M5 12 10 17 19 7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M9 5 16 12 9 19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M3 5H21V21H3ZM7 2V8M17 2V8M3 11H21M7 16H11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10A8.3 8.3 0 1 0 19 16M20 4V10H14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+</svg>

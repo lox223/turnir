@@ -568,7 +568,8 @@
 <link rel="stylesheet" href="ui-background.css?v=4.043">
 <link rel="stylesheet" href="mine.css?v=pick-1">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
-<script defer src="i18n-en.js?v=5.5"></script>
+<link rel="stylesheet" href="ticket-hub.css?v=1">
+<script defer src="i18n-en.js?v=5.6"></script>
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -739,10 +740,29 @@
     <button type="button" data-tab="reviews"><svg class="bp-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 4h16v12H9l-5 4Zm4 4h8m-8 4h5"/></svg><span>Отзывы</span></button>
   </nav>
   <section id="tab-progress">
-    <header class="section-heading">
+    <header class="section-heading pt-heading">
       <h1>Билеты и шансы</h1>
-      <div class="sub">Выполняй задания, собирай билеты.<br>Больше билетов — выше шанс в розыгрыше.</div>
+      <a id="home-prizes" href="https://t.me/YooStonkBot?start=prizes"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#gift"/></svg>Мои призы</a>
     </header>
+    <div id="p-summary" class="hidden">
+      <div class="progress-hero" id="p-hero">
+        <div class="p-label" id="p-prize">Текущий розыгрыш</div>
+        <div class="pt-art"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#stack"/></svg></div>
+        <div class="p-tickets"><span id="p-tickets">0</span> <span id="p-ticket-unit">билетов</span></div>
+        <div class="p-chance" id="p-chance"></div>
+        <div class="p-visual hidden" id="p-visual">
+          <img id="p-visual-img" alt="Афиша музыкального розыгрыша" decoding="async">
+          <div class="p-visual-copy"><b>6 призовых мест</b><span>3 музыкальных набора CS2</span><span>3 пополнения Steam<br>по 100 ₽</span></div>
+        </div>
+      </div>
+      <div class="p-grid">
+        <div class="p-stat"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#friend"/></svg><span>Друзья</span><b id="p-friends">0</b></div>
+        <div class="p-stat"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#fire"/></svg><span>Серия</span><b id="p-streak">0</b></div>
+      </div>
+      <div class="pt-shield"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#shield"/></svg><span id="p-shield"></span>
+        <button type="button" id="p-jump">Задания<svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#arrow"/></svg></button>
+      </div>
+    </div>
     <article class="next-action" id="next-action" aria-labelledby="next-action-title">
       <h2>Что сделать сейчас</h2>
       <span class="ui-state" id="next-action-state">Проверяем</span>
@@ -751,7 +771,6 @@
       <p class="home-pass-summary" id="home-pass-summary"></p>
     </article>
     <p class="home-event" id="home-event"></p>
-    <div class="home-links"><a id="home-prizes" href="https://t.me/YooStonkBot?start=prizes">Мои призы в боте</a></div>
     <section id="assault-card" class="assault-card hidden" aria-label="Общий штурм Цыпа-бум" aria-live="polite">
       <div class="assault-head"><div class="assault-title">Штурм Цыпа-бум</div><div class="assault-count" id="assault-count">0 из 30</div></div>
       <div class="assault-bar" aria-hidden="true"><div class="assault-fill" id="assault-fill"></div></div>
@@ -767,39 +786,40 @@
       </div>
     </section>
     <div id="progress-loading" class="p-empty">Загружаем твой прогресс…</div>
-    <div id="progress-offline" class="p-empty hidden"></div>
+    <div id="progress-offline" class="p-empty hidden" role="status"></div>
     <div id="progress-content" class="hidden">
-      <div class="progress-hero" id="p-hero">
-        <div class="p-label" id="p-prize">Текущий розыгрыш</div>
-        <div class="p-tickets"><span id="p-tickets">0</span> <span id="p-ticket-unit">билетов</span></div>
-        <div class="p-chance" id="p-chance"></div>
-        <div class="p-visual hidden" id="p-visual">
-          <img id="p-visual-img" alt="Афиша музыкального розыгрыша" decoding="async">
-          <div class="p-visual-copy"><b>6 призовых мест</b><span>3 музыкальных набора CS2</span><span>3 пополнения Steam<br>по 100 ₽</span></div>
+      <section class="pt-group" aria-labelledby="p-day-title">
+        <div class="pt-header"><h2 id="p-day-title" tabindex="-1">Сегодня</h2><span class="pt-tally" id="p-day-tally"></span></div>
+        <div class="pt-today">
+          <div class="p-chest" id="p-chest">
+            <div class="pt-loot"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#chest"/></svg></div>
+            <div class="pt-chest-copy"><b>Сундук дня</b><span id="p-chest-payout"></span>
+              <div id="p-daily-bar" aria-hidden="true"></div>
+              <span id="p-chest-info"></span>
+            </div>
+            <button type="button" class="hidden" id="p-chest-open">Открыть в боте</button>
+          </div>
+          <div id="p-daily"></div>
         </div>
-      </div>
-      <button type="button" id="home-ticket-upgrade" class="ticket-discovery"><b>Билеты на билеты</b><span>Улучшай от 20 билетов: ×2 или ×3</span></button>
-      <div class="p-grid">
-        <div class="p-stat"><span>👥 Друзья</span><b id="p-friends">0</b></div>
-        <div class="p-stat"><span>🔥 Серия кейса</span><b id="p-streak">0 дн.</b></div>
-      </div>
+      </section>
+      <section class="pt-group" id="p-week" aria-labelledby="p-week-title">
+        <div class="pt-header"><h2 id="p-week-title">На этой неделе</h2><span class="pt-date"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#calendar"/></svg><span id="p-week-date"></span></span></div>
+        <div id="p-weekly"></div>
+        <div role="status" id="p-feedback"></div>
+      </section>
+      <button type="button" id="home-ticket-upgrade" class="ticket-discovery"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#boost"/></svg><span><b>Апгрейд билетов</b>Улучшай от 20 билетов: ×2 или ×3</span><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#arrow"/></svg></button>
       <div class="p-referral" id="p-referral">
-        <div class="p-ref-head"><div class="p-ref-title">👥 Пригласи друзей</div><div class="p-ref-count" id="p-ref-count">0/3</div></div>
+        <div class="p-ref-head"><div class="p-ref-title"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#friend"/></svg>Пригласи друзей</div><div class="p-ref-count" id="p-ref-count">0/3</div></div>
         <div class="p-ref-copy" id="p-ref-copy">За 3 подтверждённых друзей — бонусный кейс со скином.</div>
         <div class="p-ref-bar"><div class="p-ref-fill" id="p-ref-fill"></div></div>
         <div class="p-ref-list" id="p-ref-list"></div>
-        <button type="button" class="p-ref-btn" id="p-ref-invite">📤 Пригласить друга</button>
-        <button type="button" class="p-ref-btn secondary hidden" id="p-ref-case">🎁 Открыть бонусный кейс</button>
+        <button type="button" class="p-ref-btn" id="p-ref-invite">Пригласить друга</button>
+        <button type="button" class="p-ref-btn secondary hidden" id="p-ref-case">Открыть бонусный кейс</button>
       </div>
-      <div class="p-section">📅 Сегодня</div>
-      <div class="p-list" id="p-daily"></div>
-      <div class="p-chest" id="p-chest"></div>
-      <div class="p-section" id="p-week-title">🗓 Неделя</div>
-      <div class="p-list" id="p-weekly"></div>
-      <div class="p-section">🎟 Откуда билеты</div>
+      <div class="pt-header"><h2>Откуда билеты</h2></div>
       <div class="p-list" id="p-ledger"></div>
-      <button type="button" id="p-refresh" class="p-refresh">🔄 Обновить прогресс</button>
     </div>
+    <button type="button" id="p-refresh" class="p-refresh"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#refresh"/></svg>Обновить прогресс</button>
   </section>
 
   <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
@@ -2477,21 +2497,129 @@
       visualImage.removeAttribute("src"); visual.classList.add("hidden"); hero.classList.remove("music");
     };
     visualImage.addEventListener("error", hideVisual);
-    let busy = false, loaded = false;
+    let busy = false;
     const clear = (id) => { while ($(id).firstChild) $(id).removeChild($(id).firstChild); };
     function setOffline(text) {
+      $("p-summary").classList.add("hidden");
       window.YooUI?.update("progress", null);
       loading.classList.add("hidden"); content.classList.add("hidden");
       offline.textContent = text; offline.classList.remove("hidden");
     }
-    function makeRow(icon, title, sub, done) {
-      const row = document.createElement("div"); row.className = "p-row" + (done ? " done" : "");
-      const ico = document.createElement("div"); ico.className = "p-ico"; ico.textContent = done ? "✅" : icon;
-      const copy = document.createElement("div"); copy.className = "p-copy";
-      const head = document.createElement("div"); head.className = "p-title"; head.textContent = title;
-      const detail = document.createElement("div"); detail.className = "p-sub"; detail.textContent = sub;
-      copy.append(head, detail); row.append(ico, copy);
-      return row;
+    const pt = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    function icon(name) {
+      const ns = "http://www.w3.org/2000/svg";
+      const image = document.createElementNS(ns, "svg"), art = document.createElementNS(ns, "use");
+      image.classList.add("pt-icon");
+      image.setAttribute("aria-hidden", "true");
+      art.setAttribute("href", "ticket-art.svg?v=1#" + name);
+      image.appendChild(art);
+      return image;
+    }
+    function badge(kind) {
+      const holder = pt("span", "pt-badge pt-" + kind);
+      holder.append(icon(kind));
+      return holder;
+    }
+    function amount(n) {
+      const value = pt("span", "pt-amount", (n > 0 ? "+" : "") + n);
+      value.append(icon("ticket"));
+      return value;
+    }
+    function openTasks(quiz = false) {
+      const url = new URL($("home-prizes").href);
+      url.searchParams.set("start", quiz ? "bpquiz" : "bptasks");
+      if (tg?.openTelegramLink) tg.openTelegramLink(url.href);
+      else location.href = url.href;
+    }
+    $("p-chest-open").addEventListener("click", () => openTasks());
+    $("p-jump").addEventListener("click", () => {
+      const title = $("p-day-title");
+      title.focus({preventScroll:true});
+      title.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    });
+    function daily(data) {
+      const count = data.daily.filter(task => task.done).length;
+      const chest = data.chest, box = $("p-chest");
+      $("p-day-tally").textContent = count + " / " + data.daily.length;
+      $("p-day-tally").classList.toggle("complete", count === data.daily.length);
+      $("p-chest-payout").replaceChildren(amount(chest.tickets));
+      box.classList.toggle("ready", chest.ready && !chest.done);
+      box.classList.toggle("done", chest.done);
+      $("p-chest-info").textContent = chest.done ? "Награда получена" : chest.ready ? "Все задания выполнены" : "Выполни все задания дня";
+      $("p-chest-open").classList.toggle("hidden", !chest.ready || chest.done);
+      $("p-daily-bar").replaceChildren(...data.daily.map((_, i) => pt("i", i < count ? "filled" : "")));
+      const actions = {
+        case: [() => showTab("case"), "В приложении"],
+        quiz: [() => openTasks(true), "В боте Telegram"],
+        top: [() => openTasks(), "В боте → Лидеры"],
+      };
+      $("p-daily").replaceChildren(...data.daily.map(task => {
+        const action = Object.hasOwn(actions, task.code) ? actions[task.code] : null;
+        const clickable = action && !task.done;
+        const row = pt(clickable ? "button" : "div", "pt-daily" + (task.done ? " done" : ""));
+        if (clickable) { row.type = "button"; row.addEventListener("click", action[0]); }
+        const title = task.title.replace(/^(🎰|🧠|🏆)\s*/u, "");
+        const copy = pt("span","pt-task-text");
+        copy.append(pt("b","",title),pt("small","",task.done ? "Выполнено" : action?.[1] || "Выполни сегодня"));
+        row.append(badge(action ? task.code : "calendar"),copy);
+        if (clickable || task.done) {
+          const mark = pt("span","pt-action");
+          mark.append(icon(task.done ? "tick" : task.code === "case" ? "arrow" : "external"));
+          row.append(mark);
+        }
+        return row;
+      }));
+    }
+    function weekly(data) {
+      const start = new Date(data.week_start + "T12:00:00Z");
+      const end = new Date(start.getTime()+6*86400000);
+      const short = d => String(d.getUTCDate()).padStart(2,"0")+"."+String(d.getUTCMonth()+1).padStart(2,"0");
+      $("p-week-date").textContent = short(start)+" – "+short(end);
+      $("p-week").hidden = !data.weekly.length;
+      $("p-weekly").replaceChildren(...data.weekly.map(task => {
+        const ready = task.ready && !task.claimed;
+        const row = pt("div","pt-weekly" + (task.claimed ? " done" : ready ? " ready" : ""));
+        const copy = pt("div","pt-task-text");
+        copy.append(pt("b","",task.title));
+        const icons = {cases:"case",quiz:"quiz",friend:"friend",game:"game"};
+        const type = Object.hasOwn(icons, task.code) ? icons[task.code] : "calendar";
+        row.append(badge(type),copy);
+        if (task.claimed) {
+          copy.append(pt("small","","Награда получена"));
+          const mark = pt("span","pt-action"); mark.append(icon("tick")); row.append(mark);
+        } else {
+          const line = pt("div","pt-track-line");
+          const track = pt("span","pt-track"), fill = pt("i","");
+          fill.style.width = Math.min(100, Math.max(0, task.value / Math.max(task.goal,1) * 100)) + "%";
+          track.append(fill); line.append(track,pt("span","",task.value + " / " + task.goal)); copy.append(line);
+          if (ready) {
+            const claim = pt("button","p-claim","Забрать");
+            claim.type = "button";
+            claim.append(amount(task.tickets));
+            claim.addEventListener("click", () => request("claim", task.code));
+            row.append(claim);
+          } else row.append(amount(task.tickets));
+        }
+        return row;
+      }));
+    }
+    function ledger(values) {
+      const sources = [["ticket","Участие","join"], ["friend","Друзья","friends"],
+        ["case","Кейсы","case"], ["quiz","Викторина","quiz"], ["chest","Сундук","chest"],
+        ["game","Цыпа-бум","game"], ["calendar","Недельные награды","weekly"], ["boost","Апгрейд билетов","ticket_upgrade"]];
+      const rows = [];
+      for (const [image, title, source] of sources) {
+        const value = values[source];
+        if (!value) continue;
+        const row = pt("div","pt-source"+(value<0?" negative":""));
+        row.append(icon(image),pt("span","",title),amount(value)); rows.push(row);
+      }
+      $("p-ledger").replaceChildren(...(rows.length ? rows : [pt("p","p-empty","Выполняй задания, чтобы увеличить шанс.")]));
     }
     function render(data) {
       window.YooUI?.update("progress", data);
@@ -2500,8 +2628,8 @@
         setOffline("Билеты и задания розыгрыша появятся с новым событием. Доступные сейчас действия — выше.");
         return;
       }
-      content.classList.remove("hidden"); loaded = true;
-      $("p-prize").textContent = "🎁 " + data.giveaway.prize;
+      content.classList.remove("hidden"); $("p-summary").classList.remove("hidden");
+      $("p-prize").textContent = data.giveaway.prize;
       if (visualNames.has(data.giveaway.visual)) {
         visualImage.src = data.giveaway.visual;
         visual.classList.remove("hidden"); hero.classList.add("music");
@@ -2511,71 +2639,79 @@
       const plural = count % 100 >= 11 && count % 100 <= 14 ? "билетов"
         : count % 10 === 1 ? "билет" : [2, 3, 4].includes(count % 10) ? "билета" : "билетов";
       $("p-ticket-unit").textContent = document.documentElement.lang === "en" ? (count === 1 ? "ticket" : "tickets") : plural;
-      $("p-chance").textContent = data.giveaway.chance ? "Твой " + data.giveaway.chance.replace(/<[^>]*>/g, "") : "Участвуй в розыгрыше, чтобы копить билеты.";
-      $("p-friends").textContent = data.giveaway.friends + " × 3";
+      const chance = (data.giveaway.chance || "").replace(/<[^>]*>/g, "");
+      $("p-chance").textContent = chance.startsWith("шанс ") ? "Твой " + chance
+        : chance ? chance[0].toUpperCase() + chance.slice(1) : "Участвуй в розыгрыше, чтобы копить билеты.";
+      $("p-friends").textContent = data.giveaway.friends;
       $("p-streak").textContent = data.streak.days + " дн.";
+      $("p-shield").textContent = data.streak.save_ready ? "Щит сохранит серию после одного пропуска."
+        : data.streak.save_left ? `Следующий щит через ${data.streak.save_left} дн.` : "Щит серии готов";
       const referrals = data.referrals || { confirmed: 0, goal: 3, case_ready: false, case_claimed: false, friends: [] };
       $("p-ref-count").textContent = `${referrals.confirmed}/${referrals.goal}`;
       $("p-ref-fill").style.width = Math.min(100, referrals.confirmed / Math.max(1, referrals.goal) * 100) + "%";
       $("p-ref-copy").textContent = referrals.case_ready ? "Бонусный кейс готов — обычный ежедневный кейс тоже останется доступен."
         : referrals.case_claimed ? "Бонусный кейс за 3 подтверждённых друзей уже открыт."
-        : `Ещё ${Math.max(0, referrals.goal - referrals.confirmed)} подтверждённых друга — и получишь бонусный кейс со скином.`;
+        : `За ${referrals.goal} подтверждённых друзей — бонусный кейс со скином.`;
       clear("p-ref-list");
       referrals.friends.slice(0, 5).forEach((friend) => {
         const row = document.createElement("div"); row.className = "p-ref-friend" + (friend.status === "confirmed" ? " ok" : "");
         const name = document.createElement("b"); name.textContent = friend.name;
-        const status = document.createElement("span"); status.textContent = friend.status === "confirmed" ? "✅ участвует" : "⏳ завершает вход";
+        const status = pt("span", "", friend.status === "confirmed" ? "Участвует" : "Завершает вход");
+        if (friend.status === "confirmed") status.prepend(icon("tick"));
         row.append(name, status); $("p-ref-list").appendChild(row);
       });
       $("p-ref-case").classList.toggle("hidden", !referrals.case_ready);
-      clear("p-daily");
-      data.daily.forEach((task) => $("p-daily").appendChild(makeRow("⬜", task.title, task.done ? "Готово" : "Выполни сегодня", task.done)));
-      const shield = data.streak.save_ready ? "🛡 Щит сохранит серию после одного пропуска." : data.streak.save_left ? `🛡 Следующий щит через ${data.streak.save_left} дн.` : "🛡 Щит серии готов.";
-      $("p-daily").appendChild(makeRow("🛡", "Защита серии", shield, false));
-      const chest = data.chest;
-      $("p-chest").textContent = chest.done ? `📦 Сундук на сегодня открыт: +${chest.tickets} 🎟` : chest.ready
-        ? `📦 Все задания выполнены — сундук +${chest.tickets} 🎟 ждёт в боте.`
-        : `📦 Выполни все ежедневные задания и забери +${chest.tickets} 🎟.`;
-      $("p-week-title").textContent = "🗓 Неделя с " + data.week_start.slice(8, 10) + "." + data.week_start.slice(5, 7);
-      clear("p-weekly");
-      data.weekly.forEach((task) => {
-        const row = makeRow(task.emoji, task.title, task.claimed ? "Награда получена" : `${task.value}/${task.goal} · +${task.tickets} 🎟`, task.claimed);
-        if (task.ready) {
-          const claim = document.createElement("button"); claim.type = "button"; claim.className = "p-claim"; claim.textContent = `+${task.tickets} 🎟`;
-          claim.addEventListener("click", async () => { claim.disabled = true; await request("claim", task.code); });
-          row.appendChild(claim);
-        } else if (task.claimed) {
-          const check = document.createElement("div"); check.className = "p-check"; check.textContent = "✓"; row.appendChild(check);
-        }
-        $("p-weekly").appendChild(row);
-      });
-      const sources = [["🎉", "Участие", data.ledger.join], ["👥", "Друзья", data.ledger.friends],
-                       ["🎰", "Кейсы", data.ledger.case], ["🧠", "Викторина", data.ledger.quiz],
-                       ["📦", "Сундук", data.ledger.chest], ["🐥", "Цыпа-бум", data.ledger.game],
-                       ["🗓", "Недельные награды", data.ledger.weekly], ["📈", "Апгрейд билетов", data.ledger.ticket_upgrade]];
-      clear("p-ledger");
-      sources.filter(([, , value]) => value).forEach(([icon, title, value]) =>
-        $("p-ledger").appendChild(makeRow(icon, title, (value > 0 ? "+" : "") + value + " 🎟", false)));
-      if (!$("p-ledger").children.length) $("p-ledger").appendChild(makeRow("🎟", "Пока только участие", "Выполняй задания, чтобы увеличить шанс.", false));
+      daily(data);
+      weekly(data);
+      ledger(data.ledger);
     }
     async function request(action = "state", code = "") {
-      if (busy) return;
+      if (busy || window.YooSponsor?.allowed === false) return;
       if (!live) { setOffline(inTelegram ? "Открой приложение кнопкой в боте — так Telegram подтвердит твой аккаунт." : "Открой этот раздел из бота в Telegram, чтобы увидеть личный прогресс."); return; }
       busy = true;
+      const feedback = $("p-feedback"), isClaim = action === "claim";
+      feedback.replaceChildren();
+      $("p-refresh").disabled = true;
+      $("p-refresh").classList.add("refreshing");
+      const toggleClaims = value => $("p-weekly").querySelectorAll(".p-claim").forEach(b => b.disabled = value);
+      toggleClaims(true);
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(),12000);
       try {
         const response = await fetch(API.replace(/\/$/, "") + "/api/progress", {
-          method: "POST", headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
+          method: "POST", signal:controller.signal, headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "1" },
           body: JSON.stringify({ initData: tg.initData, action, code }),
         });
         const data = await response.json();
-        if (data.error) setOffline(data.error);
-        else render(data);
+        if (data.error) {
+          if (isClaim) feedback.textContent = data.error;
+          else setOffline(data.error);
+          return;
+        }
+        if (!response.ok) throw Error("Progress unavailable");
+        render(data);
+        const claimed = isClaim && data.giveaway?.active && data.weekly?.find(row => row.code === code && row.claimed);
+        if (claimed) {
+          feedback.append(icon("tick"),pt("span","","Награда получена"),amount(claimed.tickets));
+          if (!$("tab-progress").classList.contains("hidden") && !document.hidden) {
+            try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) { /* Optional. */ }
+          }
+        }
       } catch (e) {
-        setOffline("Не получилось загрузить прогресс. Проверь соединение и попробуй ещё раз.");
-      } finally { busy = false; }
+        const error = "Не получилось загрузить прогресс. Проверь соединение и попробуй ещё раз.";
+        if (isClaim) feedback.textContent = error;
+        else setOffline(error);
+      } finally {
+        clearTimeout(timer);
+        busy = false; toggleClaims(false);
+        $("p-refresh").disabled = false;
+        $("p-refresh").classList.remove("refreshing");
+      }
     }
     $("p-refresh").addEventListener("click", () => request());
-    return { refresh() { if (!loaded || !content.classList.contains("hidden")) request(); } };
+    document.addEventListener("sponsor-access", e => {
+      if (e.detail.allowed && !$("tab-progress").classList.contains("hidden") && !document.hidden) request();
+    });
+    return { refresh() { request(); } };
   })();
 
   const ASSAULT = (() => {
@@ -2587,7 +2723,7 @@
     const show = (value) => card.classList.toggle("hidden", !ticketsTab || !value);
     const formatStart = (epoch) => {
       const date = new Date(epoch * 1000);
-      return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(date) : "";
+      return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat(globalThis.document?.documentElement?.lang === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(date) : "";
     };
     function render(raw) {
       const assault = raw && typeof raw === "object" ? raw : null;
