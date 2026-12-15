@@ -563,7 +563,7 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=reviews-1215b">
+<link rel="stylesheet" href="ui-refresh.css?v=reviews-1215c">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
 <link rel="stylesheet" href="mine.css?v=pick-1">
@@ -832,8 +832,26 @@
   </section>
 
   <section id="tab-reviews" class="hidden">
-    <h1>Отзывы участников</h1>
-    <div class="reviews-lead">Настоящие отзывы участников и победителей. Новые скриншоты появляются здесь регулярно.</div>
+    <div class="reviews-head">
+      <div class="reviews-intro">
+        <h1>Отзывы участников</h1>
+        <div class="reviews-lead">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#309fde"/><path fill="#fff" d="M5 11.6 18.1 6c.8-.3 1.2.1 1.1.9l-2 10.3c-.1.9-.7 1-1.4.6l-4.9-3.5c-.6-.4-.4-.8 0-1.2l5.2-4.8c.2-.2 0-.3-.3-.1l-6.7 4.3c-.6.4-1.2.5-1.9.3l-2.1-.6c-.7-.2-.7-.4-.1-.6Z"/></svg>
+          <span lang="ru">Скриншоты из Telegram</span><span lang="en">Telegram screenshots</span>
+          <b id="reviews-count" hidden></b>
+        </div>
+      </div>
+      <div class="review-layout" hidden>
+        <button type="button" id="reviews-compact" aria-controls="reviews-grid" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span lang="ru">Сетка</span><span lang="en">Grid</span>
+        </button>
+        <button type="button" id="reviews-wide" aria-controls="reviews-grid" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/></svg>
+          <span lang="ru">Лента</span><span lang="en">Feed</span>
+        </button>
+      </div>
+    </div>
     <div class="reviews-grid" id="reviews-grid"></div>
     <div class="reviews-empty hidden" id="reviews-empty">Скоро здесь появятся первые отзывы.</div>
     <button type="button" id="reviews-retry" class="p-refresh hidden">Загрузить отзывы снова</button>
@@ -1208,7 +1226,15 @@
     <a data-locale-page="rules" href="rules.html#ru" target="_blank" rel="noopener noreferrer">Правила и получение призов</a>
   </footer>
 </main>
-<dialog id="review-viewer" aria-label="Просмотр отзыва"><div class="review-bar"><button type="button" id="review-prev">‹</button><span id="review-index" aria-live="polite"></span><button type="button" id="review-next">›</button><button type="button" id="review-close">Закрыть</button></div><img id="review-full" alt=""></dialog>
+<dialog id="review-viewer" aria-label="Просмотр отзыва">
+  <div class="review-stage"><img id="review-full" alt=""></div>
+  <div class="review-bar">
+    <button type="button" id="review-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <span id="review-index" aria-live="polite"></span>
+    <button type="button" id="review-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button type="button" id="review-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg><span>Закрыть</span></button>
+  </div>
+</dialog>
 
 <script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
 <script src="mine-art.js?v=pick-1"></script>
@@ -3889,14 +3915,43 @@
   const reviewTiles = () => [...grid.querySelectorAll("img")];
   const reviewEn = () => document.documentElement.lang === "en";
   let reviewsLoading = false, currentReview, touch;
+  const compact = $("reviews-compact"), wide = $("reviews-wide");
+  function syncReviewCount() {
+    const images = reviewTiles();
+    const total = images.length;
+    images.forEach((image, index) => {
+      image.alt = (reviewEn() ? "Review " : "Отзыв ") + (index + 1);
+    });
+    $("reviews-count").hidden = !total;
+    $("reviews-count").textContent = total;
+    compact.parentElement.hidden = !total;
+    if (reviewViewer.open && currentReview?.isConnected) updateReviewIndex(currentReview);
+  }
+  // The images keep their natural aspect ratios. Reserve a whole number of
+  // two-pixel tracks for each card so the next one fits in the shorter column.
+  const tileSize = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.offsetHeight) target.style.gridRowEnd = "span " + Math.ceil((target.offsetHeight + 10) / 2);
+    }
+  });
+  function setReviewLayout(full) {
+    grid.classList.toggle("feed", full);
+    compact.setAttribute("aria-pressed", String(!full));
+    wide.setAttribute("aria-pressed", String(full));
+  }
+  compact.onclick = () => setReviewLayout(false);
+  wide.onclick = () => setReviewLayout(true);
+  function updateReviewIndex(image) {
+    const images = reviewTiles();
+    $("review-index").textContent = (images.indexOf(image)+1) + " / " + images.length;
+    $("review-prev").disabled = $("review-next").disabled = images.length < 2;
+  }
   function showReview(image) {
     if (!image || window.YooSponsor?.allowed === false) return;
-    const images = reviewTiles();
     currentReview = image;
     reviewFull.src = image.src;
     reviewFull.alt = image.alt;
-    $("review-index").textContent = (images.indexOf(image)+1) + " / " + images.length;
-    $("review-prev").disabled = $("review-next").disabled = images.length < 2;
+    updateReviewIndex(image);
     if (!reviewViewer.open) reviewViewer.showModal();
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       reviewFull.animate?.([{opacity:.55,transform:"scale(.98)"},{opacity:1,transform:"none"}],{duration:165});
@@ -3913,10 +3968,15 @@
       e.preventDefault(); stepReview(e.key === "ArrowLeft" ? -1 : 1);
     }
   });
-  reviewFull.addEventListener("touchstart", e => {
+  reviewViewer.addEventListener("click", e => {
+    if (e.target === reviewViewer) reviewViewer.close();
+  });
+  const reviewStage = reviewFull.parentElement;
+  reviewStage.addEventListener("touchcancel", () => { touch = null; });
+  reviewStage.addEventListener("touchstart", e => {
     touch = e.touches.length === 1 ? e.touches[0] : null;
   }, {passive:true});
-  reviewFull.addEventListener("touchend", e => {
+  reviewStage.addEventListener("touchend", e => {
     if (!touch || window.visualViewport?.scale > 1.01) return;
     const dx = e.changedTouches[0].clientX - touch.clientX;
     const dy = e.changedTouches[0].clientY - touch.clientY;
@@ -3929,6 +3989,8 @@
     const tile = document.createElement("button");
     tile.type = "button";
     tile.className = "review-tile";
+    tile.setAttribute("aria-haspopup","dialog");
+    tileSize.observe(tile);
     return tile;
   }
   async function reviewList(dir) {
@@ -3970,27 +4032,34 @@
         tile.dataset.file = file;
         tile.style.setProperty("--order",Math.min(index,5));
         const image = tile.firstElementChild || document.createElement("img");
-        image.alt = (reviewEn() ? "Review " : "Отзыв ") + (index+1);
         image.decoding = "async";
         const paths = sources.get(file);
         image.onerror = () => {
           if (paths.length) { image.src = paths.shift(); return; }
           if (!tile.isConnected) return;
+          tileSize.unobserve(tile);
           tile.remove();
+          syncReviewCount();
           empty.textContent = errorText;
           empty.classList.toggle("hidden", Boolean(grid.children.length));
           retry.classList.remove("hidden");
           if (reviewViewer.open && currentReview === image) reviewViewer.close();
         };
         if (!tile.firstElementChild) {
-          tile.append(image);
+          const footer = document.createElement("span");
+          footer.className = "review-foot";
+          footer.setAttribute("aria-hidden", "true");
+          tile.append(image, footer);
           image.src = paths.shift();
           tile.onclick = () => showReview(image);
         }
         return tile;
       });
-      if (tiles.length !== grid.children.length || tiles.some((t,i) => t !== grid.children[i]))
+      if (tiles.length !== grid.children.length || tiles.some((t,i) => t !== grid.children[i])) {
+        for (const [file, tile] of existing) if (!sources.has(file)) tileSize.unobserve(tile);
         grid.replaceChildren(...tiles);
+      }
+      syncReviewCount();
     }
     empty.classList.toggle("hidden", Boolean(grid.children.length));
     retry.classList.toggle("hidden", !failed);
@@ -4040,7 +4109,11 @@
     $("tab-mine").classList.toggle("hidden", name !== "mine");
     MINE?.setVisible(name === "mine");
     $("tab-reviews").classList.toggle("hidden", name !== "reviews");
-    if (name === "reviews") loadReviews();
+    if (name === "reviews") {
+      const tabs = document.querySelector("main > .tabs");
+      if (tabs) tabs.scrollLeft = tabs.scrollWidth;
+      loadReviews();
+    }
     $("tab-battlepass").classList.toggle("hidden", name !== "battlepass");
     $("tab-upgrade").classList.toggle("hidden", name !== "upgrade");
     document.dispatchEvent(new CustomEvent("battlepass-tab", {detail: name}));
