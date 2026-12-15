@@ -1,0 +1,33 @@
+/* Private inventory drawer, using the app's existing visual roles. */
+#prizes-dialog { color:var(--ui-text); background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:22px; padding:0; width:min(520px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; box-shadow:0 20px 80px #0009; }
+#prizes-dialog::backdrop { background:#060d15c9; }
+.pw-inner { padding:20px; }
+.pw-header { display:flex; align-items:center; justify-content:space-between; gap:12px; position:sticky; top:0; z-index:2; padding:16px 20px; background:var(--ui-bg); border-bottom:1px solid var(--ui-line); }
+.pw-header h2 { margin:0; font-size:23px; letter-spacing:-.04em; }
+#prizes-dialog button { min-height:44px; padding:10px 14px; border:1px solid var(--ui-line); border-radius:11px; color:var(--ui-text); background:var(--ui-raised); font:inherit; cursor:pointer; }
+#prizes-dialog button:disabled { opacity:.5; cursor:default; }
+#prizes-dialog :is(button,input,a):focus-visible { outline:3px solid var(--ui-action); outline-offset:3px; }
+#pw-close { min-width:44px; }
+.pw-balance { display:block; font-size:36px; font-weight:850; letter-spacing:-.05em; color:var(--ui-action); margin:6px 0 10px; }
+.pw-caption,.pw-note { color:var(--ui-muted); font-size:13px; line-height:1.55; }
+.pw-caption { margin:0 0 20px; }
+.pw-section { margin-top:22px; }
+.pw-section h3 { font-size:16px; margin:0 0 12px; }
+.pw-list { list-style:none; padding:0; margin:0; }
+.pw-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--ui-line); }
+.pw-item img { width:66px; height:52px; object-fit:contain; flex:none; }
+.pw-item div { min-width:0; flex:1; }
+.pw-item strong { display:block; font-size:14px; overflow-wrap:anywhere; }
+.pw-item small { display:block; color:var(--ui-muted); font-size:12px; margin-top:4px; }
+.pw-item b { white-space:nowrap; font-size:14px; }
+#pw-form label { display:block; margin:0 0 8px; font-weight:650; }
+#pw-trade { box-sizing:border-box; width:100%; min-height:48px; padding:12px; border:1px solid var(--ui-line); border-radius:10px; background:var(--ui-inset); color:var(--ui-text); font:inherit; font-size:14px; }
+.pw-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.pw-actions button { flex:1; }
+#prizes-dialog #pw-withdraw,#prizes-dialog #pw-confirm { background:var(--ui-action); color:var(--ui-on-action); border-color:var(--ui-action); font-weight:750; }
+#pw-confirmation { padding:14px; margin-top:14px; border:1px solid var(--ui-action); border-radius:12px; }
+#pw-confirmation p { font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+#pw-status { min-height:24px; font-size:14px; line-height:1.5; margin:0 0 12px; overflow-wrap:anywhere; }
+#pw-contact { color:var(--ui-action); display:inline-flex; min-height:44px; align-items:center; }
+#pw-refresh { width:100%; }
+@media(max-width:400px) { .pw-inner { padding:16px; } .pw-header { padding:12px 16px; } .pw-item { gap:8px; } }

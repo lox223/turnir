@@ -568,8 +568,9 @@
 <link rel="stylesheet" href="ui-background.css?v=4.043">
 <link rel="stylesheet" href="mine.css?v=pick-1">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
+<link rel="stylesheet" href="prizes.css?v=1">
 <link rel="stylesheet" href="ticket-hub.css?v=1">
-<script defer src="i18n-en.js?v=5.6"></script>
+<script defer src="i18n-en.js?v=5.7"></script>
 </head>
 <body class="bp-preview">
 <div id="ambient-bg" class="ambient-bg" data-motion="paused" aria-hidden="true" inert>
@@ -1239,6 +1240,7 @@
 <script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
 <script src="mine-art.js?v=pick-1"></script>
 <script src="mine.js?v=pick-1"></script>
+<script src="prizes.js?v=1"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
@@ -4067,11 +4069,14 @@
     reviewsLoading = false;
   }
   retry.addEventListener("click", loadReviews);
-  $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
+  const PRIZE_WALLET = window.createPrizeWallet?.({api: API, telegram: tg, catalog: [...ITEMS, ...BONUS_ITEMS]});
+  $("home-prizes").addEventListener("click", event => PRIZE_WALLET?.open(event));
+  $("home-prizes").setAttribute("aria-haspopup", "dialog");
+  $("home-prizes").href = "#prizes";
   let upgradeKind = "skins";
   const upgradeKinds = [$("upgrade-kind-skins"), $("upgrade-kind-tickets")];
   const upgradeOptions = {api: API, telegram: tg, inTelegram, sounds: SFX,
-    catalog: [...ITEMS, ...BONUS_ITEMS], prizesUrl: $("home-prizes").href, showTab, onLock: syncUpgradeLock};
+    catalog: [...ITEMS, ...BONUS_ITEMS], prizesUrl: `https://t.me/${BOT}?start=prizes`, showTab, onLock: syncUpgradeLock};
   const UPGRADE = window.createSkinUpgrade?.(upgradeOptions);
   const TICKET_UPGRADE = window.createSkinUpgrade?.({...upgradeOptions, ticketMode: true});
   function syncUpgradeLock() {
