@@ -566,7 +566,7 @@
 <link rel="stylesheet" href="ui-refresh.css?v=reviews-1215b">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
-<link rel="stylesheet" href="mine.css?v=0251">
+<link rel="stylesheet" href="mine.css?v=pick-1">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <script defer src="i18n-en.js?v=5.5"></script>
 </head>
@@ -803,9 +803,9 @@
   </section>
 
   <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
-    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub">Три удара киркой в день. Выбирай породу — ищи билеты.</p></header>
-    <div class="mine-console"><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
-    <div class="mine-scene"><div class="mine-beam" aria-hidden="true"></div><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
+    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub" id="mine-hint"><span lang="ru">Три раскопки в день. Нажми на камень, чтобы ударить киркой.</span><span lang="en">Three digs per day. Tap a rock to swing the pickaxe.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
+    <div class="mine-console"><span class="mine-charge" aria-hidden="true"><i></i><i></i><i></i></span><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
+    <div class="mine-scene"><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
     <p id="mine-status" class="mine-status" role="status" aria-live="polite">Открой шахту через бота в Telegram.</p>
     <button type="button" id="mine-refresh" class="mine-refresh">Обновить шахту</button>
     <details class="mine-rules"><summary>Шансы и правила</summary><p>Пусто — 50% · +2 билета — 35% · +5 — 13% · +10 — 2%.</p><p>Одна ячейка — одна попытка. Три попытки в день, без накопления. Обновление в 00:00 UTC (03:00 МСК). Нужны участие в открытом розыгрыше и подтверждённая подписка спонсора. Без розыгрыша попытки не тратятся.</p></details>
@@ -1191,7 +1191,8 @@
 <dialog id="review-viewer" aria-label="Просмотр отзыва"><div class="review-bar"><button type="button" id="review-prev">‹</button><span id="review-index" aria-live="polite"></span><button type="button" id="review-next">›</button><button type="button" id="review-close">Закрыть</button></div><img id="review-full" alt=""></dialog>
 
 <script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
-<script src="mine.js?v=0251"></script>
+<script src="mine-art.js?v=pick-1"></script>
+<script src="mine.js?v=pick-1"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
 <script>
@@ -1951,7 +1952,8 @@
     function caseRig() {
       const r = rig();
       if (!r || document.hidden || ($("tab-case").classList.contains("hidden") &&
-          !$("tab-upgrade")?.matches?.(":not(.hidden)"))) return null;
+          !$("tab-upgrade")?.matches?.(":not(.hidden)") &&
+          !$("tab-mine")?.matches?.(":not(.hidden)"))) return null;
       if (!caseBus) {
         const c = r.ctx, bus = c.createGain(), filter = c.createBiquadFilter(), limiter = c.createDynamicsCompressor();
         filter.type = "lowpass"; filter.frequency.value = 3400; filter.Q.value = .55;
@@ -2118,13 +2120,39 @@
       o.connect(g); g.connect(r.out);
       voice(o, [g], t, t + .08);
     }
-    function mineHit() { caseTone(180, .12, .065, 0, 65, "triangle"); caseTone(900, .035, .025, .035, 300); }
+    function mineSwing() {
+      // Short pitch glide as the handle lifts. Leave space for the impact.
+      caseTone(225, .026, .116, 0, 465, "triangle");
+      caseTone(410, .012, .085, .024, 715);
+    }
+    function mineHit(index = 0) {
+      // The second swing seats deeper. A short metallic ring follows the stone knock.
+      const hard = index > 0;
+      caseTone(hard ? 195 : 240, hard ? .132 : .099, .155, 0, hard ? 75 : 102, "triangle");
+      caseTone(hard ? 655 : 805, .062, .045, 0, 260, "triangle");
+      caseTone(1865, hard ? .043 : .031, .094, .002, 1560);
+      caseTone(hard ? 1040 : 1170, .029, .21, .006, hard ? 1005 : 1145);
+      caseTone(478, .032, .046, .044, 280, "triangle");
+      if (hard) caseTone(825, .026, .03, .082, 350, "triangle");
+    }
     function mineReward(reward) {
-      if (!reward) { caseTone(110, .05, .1); return; }
-      [523.25, 659.25, reward === 10 ? 1046.5 : 783.99].forEach((f, i) => caseTone(f, .045, .12, i * .075));
+      // Small, unevenly spaced fragments land before the receipt's bell motif.
+      caseTone(415, .048, .073, 0, 166, "triangle");
+      caseTone(1090, .026, .032, .022, 520, "triangle");
+      caseTone(635, .029, .059, .063, 284, "triangle");
+      caseTone(880, .014, .04, .123, 435, "triangle");
+      if (!reward) {
+        caseTone(189, .05, .16, .075, 115);
+        return;
+      }
+      const notes = reward === 10 ? [392, 493.88, 587.33, 783.99, 987.77]
+        : reward === 5 ? [392, 587.33, 783.99] : [392, 587.33];
+      if (reward === 10) caseTone(196, .044, .54, .08);
+      notes.forEach((hz, i) => chime(hz, .068 + i * .081, .043 - i * .003,
+        i === notes.length - 1 ? .45 : .24));
     }
     return { load, unlock, play, toggle, rig, brake, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
-      mineHit, mineReward, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
+      mineSwing, mineHit, mineReward, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.

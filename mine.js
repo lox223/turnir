@@ -11,23 +11,36 @@
     // An unacknowledged request survives reloads. Its ID never changes on a network retry.
     try { const p=JSON.parse(localStorage.getItem(storageKey)); if(p && /^[a-f0-9]{32}$/.test(p.request_id) && /^\d{4}-\d{2}-\d{2}$/.test(p.day) && Number.isInteger(p.cell) && p.cell>=0 && p.cell<12) pending=p; } catch (_) { /* Storage is optional. */ }
     function savePending(value) { pending=value; try { if(value) localStorage.setItem(storageKey,JSON.stringify(value)); else localStorage.removeItem(storageKey); } catch (_) { /* In-memory retry remains available. */ } }
-    function message(text) { status.textContent=tr(text); }
+    function message(text,reward=0) {
+      status.textContent=tr(text);
+      status.classList.toggle('found',reward>0);
+      status.classList.toggle('jackpot',reward===10);
+    }
+    function onScreen() { return visible && !document.hidden && window.YooSponsor?.allowed!==false; }
+    function validState(data) {
+      return data && Array.isArray(data.dug) && typeof data.day==='string' &&
+        ['available','no_giveaway','join','exhausted'].includes(data.status) &&
+        data.dug.every(d=>d && Number.isInteger(d.cell) && d.cell>=0 && d.cell<12 && [0,2,5,10].includes(d.reward));
+    }
     function draw() {
       const allowed=window.YooSponsor?.allowed !== false;
       for(let i=0;i<buttons.length;i++) {
         const button=buttons[i], result=snapshot?.dug.find(d=>d.cell===i);
         button.classList.toggle('dug',Boolean(result)); button.classList.toggle('rare',result?.reward===10);
         button.disabled=busy || !allowed || !snapshot || snapshot.status!=='available' || Boolean(result) || Boolean(pending && pending.cell!==i);
-        button.textContent=result ? result.reward ? '+'+result.reward+' 🎟' : '·' : '';
+        if(!art) button.textContent=result ? result.reward ? '+'+result.reward+' 🎟' : '·' : '⛏';
         button.setAttribute('aria-label',result ? tr('Раскопано')+' '+(i+1)+': '+result.reward+' 🎟' : tr('Копать ячейку')+' '+(i+1));
       }
       $('mine-attempts').textContent=snapshot ? tr('Раскопок осталось:')+' '+snapshot.remaining+' / 3' : tr('Проверяем попытки…');
-      $('mine-total').textContent='+'+(snapshot?.total||0)+' 🎟';
+
+      refreshButton.classList.toggle('retry',Boolean(pending && !busy));
+      if(art) art.update(snapshot);
+      else $('mine-total').textContent='+'+(snapshot?.total||0)+' 🎟';
       refreshButton.disabled=busy;
-      refreshButton.textContent=tr(pending ? 'Проверить результат раскопки' : 'Обновить шахту');
+      refreshButton.textContent=tr(pending && !busy ? 'Проверить результат раскопки' : 'Обновить шахту');
     }
     function render(data) {
-      if(!data || !Array.isArray(data.dug) || !['available','no_giveaway','join','exhausted'].includes(data.status)) throw new Error(tr('Не удалось загрузить шахту.'));
+      if(!validState(data)) throw new Error(tr('Не удалось загрузить шахту.'));
       snapshot=data;
       clearTimeout(highlightTimer); clearTimeout(resetTimer);
       const left=(data.highlight_until-data.server_time)*1000;
@@ -62,7 +75,8 @@
     }
     async function dig(cell) {
       if(busy || window.YooSponsor?.allowed===false) return;
-      if(!pending && (!snapshot || snapshot.status!=='available')) return;
+      if(!pending && (!snapshot || snapshot.status!=='available' || snapshot.dug.some(d=>d.cell===cell))) return;
+      const retry=Boolean(pending);
       busy=true;
       if(!pending) {
         const bytes=crypto.getRandomValues(new Uint8Array(16));
@@ -70,27 +84,54 @@
       }
       const attempt={...pending}, button=buttons[attempt.cell];
       draw(); message('Копаем…');
-      sounds?.unlock?.(); sounds?.mineHit?.(); button.classList.add('digging');
+      button.classList.add('digging'); board.setAttribute('aria-busy','true');
+      // Start the server transaction immediately. A retry retrieves the original
+      // receipt without suggesting that another attempt was spent.
+      const request=call({action:'dig',...attempt});
       try {
-        const data=await call({action:'dig',...attempt});
-        const r=data.result;
-        if(!r || r.request_id!==attempt.request_id || r.cell!==attempt.cell || ![0,2,5,10].includes(r.reward)) throw new Error(tr('Не удалось подтвердить результат.'));
-        savePending(null); render(data.mine);
-        message(r.reward ? tr('Найдено билетов:')+' +'+r.reward+' 🎟. '+tr('Начислено в розыгрыш.') : 'Здесь только порода. Попробуй другую ячейку.');
-        if(visible && !document.hidden) { sounds?.mineReward?.(r.reward); try { telegram?.HapticFeedback?.notificationOccurred?.(r.reward ? 'success':'warning'); } catch(_) { /* Optional haptics. */ } }
+        let swing;
+        if(onScreen()) {
+          try {
+            sounds?.unlock?.();
+            if(!retry) swing=art?.strike(button);
+          } catch(_) { art?.cleanup(); }
+        }
+        const [data]=await Promise.all([request,swing]);
+        const r=data.result, state=data.mine;
+        if(!validState(state) || !r || r.request_id!==attempt.request_id || r.cell!==attempt.cell ||
+           r.day!==attempt.day || ![0,2,5,10].includes(r.reward) || state.day<attempt.day ||
+           (state.day===r.day && !state.dug.some(d=>d.request_id===r.request_id && d.cell===r.cell && d.reward===r.reward)))
+          throw new Error(tr('Не удалось подтвердить результат.'));
+        savePending(null); render(state);
+        if(state.day===r.day) {
+          const note=r.reward ? tr('Найдено билетов:')+' +'+r.reward+' 🎟. '+tr('Начислено в розыгрыш.') :
+            state.remaining ? tr('Здесь только порода. Попробуй другую ячейку.') : '';
+          message(note+(state.remaining?'':' '+tr('На сегодня всё. Новые три раскопки — в 00:00 UTC (03:00 МСК).')),r.reward);
+          if(onScreen()) {
+            try { art?.reveal(button,r.reward,!retry); sounds?.mineReward?.(r.reward); } catch(_) { /* Receipt is final. */ }
+            try { telegram?.HapticFeedback?.notificationOccurred?.(r.reward ? 'success':'warning'); } catch(_) { /* Optional haptics. */ }
+          }
+        }
         document.dispatchEvent(new CustomEvent('mine-complete'));
       } catch(e) {
+        art?.cleanup();
         if(e.definitive) { savePending(null); snapshot=null; }
         message(e.definitive ? e.message : 'Не удалось проверить раскопку. Нажми «Проверить результат раскопки» — повторно попытка не спишется.');
-      } finally { button.classList.remove('digging'); busy=false; draw(); }
+      } finally { board.setAttribute('aria-busy','false'); button.classList.remove('digging'); busy=false; draw(); }
     }
     for(let i=0;i<12;i++) { const button=document.createElement('button'); button.type='button'; button.className='mine-cell'; button.addEventListener('click',()=>dig(i)); buttons.push(button); board.append(button); }
+    let art=null;
+    function mountArt() {
+      if(art) return;
+      try { art=window.createMineArt?.(board,buttons,sounds,telegram); } catch(_) { /* Use native buttons. */ }
+      if(art) draw();
+    }
     refreshButton.addEventListener('click',()=>pending ? dig(pending.cell) : refresh());
-    document.addEventListener('sponsor-access',e=>{ draw(); if(e.detail.allowed) refresh(); });
-    document.addEventListener('visibilitychange',()=>{ if(document.hidden) clearTimeout(resetTimer); else if(visible) refresh(); });
+    document.addEventListener('sponsor-access',e=>{ draw(); if(e.detail.allowed) refresh(); else art?.cleanup(); });
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) { clearTimeout(resetTimer); art?.cleanup(); } else if(visible) refresh(); });
     new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     draw();
     if(window.YooSponsor?.allowed) refresh();
-    return { setVisible(value) { visible=value; clearTimeout(resetTimer); if(value) refresh(); }, refresh };
+    return { setVisible(value) { visible=value; clearTimeout(resetTimer); if(value) { mountArt(); refresh(); } else art?.cleanup(); }, refresh };
   };
 })();
