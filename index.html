@@ -563,7 +563,7 @@
   #splash-start:focus-visible { outline: 2px solid #fff0a3; outline-offset: -8px; }
   @media (prefers-reduced-motion: reduce) { #splash, #splash-poster { transition: none; } }
 </style>
-<link rel="stylesheet" href="ui-refresh.css?v=roll-1215">
+<link rel="stylesheet" href="ui-refresh.css?v=reviews-1215b">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
@@ -1177,7 +1177,7 @@
     <a data-locale-page="rules" href="rules.html#ru" target="_blank" rel="noopener noreferrer">Правила и получение призов</a>
   </footer>
 </main>
-<dialog id="review-viewer" aria-label="Просмотр отзыва"><button type="button" id="review-close">Закрыть</button><img id="review-full" alt=""></dialog>
+<dialog id="review-viewer" aria-label="Просмотр отзыва"><div class="review-bar"><button type="button" id="review-prev">‹</button><span id="review-index" aria-live="polite"></span><button type="button" id="review-next">›</button><button type="button" id="review-close">Закрыть</button></div><img id="review-full" alt=""></dialog>
 
 <script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
 <script src="skin-upgrade.js?v=12"></script>
@@ -3703,56 +3703,120 @@
     return { start };
   })();
 
-  let reviewsLoading = false;
   const reviewViewer = $("review-viewer"), reviewFull = $("review-full");
-  $("review-close").addEventListener("click", () => reviewViewer.close());
+  const grid = $("reviews-grid"), empty = $("reviews-empty"), retry = $("reviews-retry");
+  const reviewTiles = () => [...grid.querySelectorAll("img")];
+  const reviewEn = () => document.documentElement.lang === "en";
+  let reviewsLoading = false, currentReview, touch;
+  function showReview(image) {
+    if (!image || window.YooSponsor?.allowed === false) return;
+    const images = reviewTiles();
+    currentReview = image;
+    reviewFull.src = image.src;
+    reviewFull.alt = image.alt;
+    $("review-index").textContent = (images.indexOf(image)+1) + " / " + images.length;
+    $("review-prev").disabled = $("review-next").disabled = images.length < 2;
+    if (!reviewViewer.open) reviewViewer.showModal();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      reviewFull.animate?.([{opacity:.55,transform:"scale(.98)"},{opacity:1,transform:"none"}],{duration:165});
+  }
+  function stepReview(delta) {
+    const images = reviewTiles();
+    if (images.length > 1) showReview(images[(images.indexOf(currentReview)+delta+images.length)%images.length]);
+  }
+  $("review-close").onclick = () => reviewViewer.close();
+  $("review-prev").onclick = () => stepReview(-1);
+  $("review-next").onclick = () => stepReview(1);
+  reviewViewer.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault(); stepReview(e.key === "ArrowLeft" ? -1 : 1);
+    }
+  });
+  reviewFull.addEventListener("touchstart", e => {
+    touch = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive:true});
+  reviewFull.addEventListener("touchend", e => {
+    if (!touch || window.visualViewport?.scale > 1.01) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > Math.max(42, Math.abs(dy)*1.5)) stepReview(dx < 0 ? 1 : -1);
+  }, {passive:true});
   reviewViewer.addEventListener("close", () => reviewFull.removeAttribute("src"));
+  reviewViewer.addEventListener("close", () => { currentReview = touch = null; });
+  function newReviewTile() {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "review-tile";
+    return tile;
+  }
+  async function reviewList(dir) {
+    const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 5500);
+    try {
+      const response = await fetch(dir+"manifest.json?v=1215b", {cache:"no-store",signal:abort.signal});
+      if (!response.ok) throw Error("Reviews unavailable");
+      const list = await response.json();
+      if (!Array.isArray(list)) throw Error("Invalid reviews list");
+      return list.filter(file => typeof file === "string" && /^review-\d{2,4}\.(?:png|jpe?g|webp)$/.test(file)
+        && file !== "review-11.png"); // Original contains a private trade URL.
+    } finally { clearTimeout(timer); }
+  }
   async function loadReviews() {
     if (reviewsLoading) return;
+    if (reviewViewer.open) return;
+    $("review-prev").ariaLabel = reviewEn() ? "Previous review" : "Предыдущий отзыв";
+    $("review-next").ariaLabel = reviewEn() ? "Next review" : "Следующий отзыв";
     reviewsLoading = true;
-    const grid = $("reviews-grid"), empty = $("reviews-empty"), retry = $("reviews-retry");
-    grid.setAttribute("aria-busy", "true");
+    grid.setAttribute("aria-busy","true");
     retry.classList.add("hidden");
-    let files = [], failed = false;
-    try {
-      const response = await fetch("reviews/manifest.json?v=0248", {cache: "no-store"});
-      if (!response.ok) throw new Error("reviews manifest unavailable");
-      const list = await response.json();
-      if (!Array.isArray(list)) throw new Error("Invalid reviews manifest");
-      files = list.filter(file => typeof file === "string" && /^review-\d{2}\.(?:png|jpe?g|webp)$/.test(file)).sort().reverse();
-    } catch (_) { failed = true; }
-    grid.replaceChildren();
-    empty.textContent = failed ? "Не удалось загрузить отзывы. Проверь соединение и повтори." : "Скоро здесь появятся первые отзывы.";
-    files.forEach((file, index) => {
-      const tile = document.createElement("button"), image = document.createElement("img");
-      tile.type = "button";
-      tile.className = "review-tile";
-      image.src = `reviews/${file}?v=0248`;
-      image.alt = `Отзыв ${index + 1}`;
-      image.loading = "lazy";
-      image.decoding = "async";
-      tile.addEventListener("click", () => {
-        if (window.YooSponsor?.allowed === false) return;
-        reviewFull.src = image.src;
-        reviewFull.alt = image.alt;
-        reviewViewer.showModal();
-      });
-      image.addEventListener("error", () => {
-        tile.remove();
-        empty.textContent = "Не удалось загрузить отзывы. Проверь соединение и повтори.";
-        empty.classList.toggle("hidden", Boolean(grid.children.length));
-        retry.classList.remove("hidden");
-      }, {once: true});
-      tile.append(image);
-      grid.append(tile);
+    const dirs = ["reviews/", ""];
+    const lists = await Promise.allSettled(dirs.map(reviewList));
+    const sources = new Map();
+    lists.forEach((result,i) => {
+      for (const file of result.value || []) {
+        if (!sources.has(file)) sources.set(file,[]);
+        sources.get(file).push(dirs[i]+file);
+      }
     });
+    const files = [...sources.keys()].sort((a,b) => parseInt(b.slice(7))-parseInt(a.slice(7)));
+    const failed = lists.every(r => r.status === "rejected");
+    const errorText = "Не удалось загрузить отзывы. Проверь соединение и повтори.";
+    empty.textContent = failed ? errorText : "Скоро здесь появятся первые отзывы.";
+    if (!failed && !reviewViewer.open) {
+      const existing = new Map([...grid.children].map(tile => [tile.dataset.file,tile]));
+      const tiles = files.map((file,index) => {
+        const tile = existing.get(file) || newReviewTile();
+        tile.dataset.file = file;
+        tile.style.setProperty("--order",Math.min(index,5));
+        const image = tile.firstElementChild || document.createElement("img");
+        image.alt = (reviewEn() ? "Review " : "Отзыв ") + (index+1);
+        image.decoding = "async";
+        const paths = sources.get(file);
+        image.onerror = () => {
+          if (paths.length) { image.src = paths.shift(); return; }
+          if (!tile.isConnected) return;
+          tile.remove();
+          empty.textContent = errorText;
+          empty.classList.toggle("hidden", Boolean(grid.children.length));
+          retry.classList.remove("hidden");
+          if (reviewViewer.open && currentReview === image) reviewViewer.close();
+        };
+        if (!tile.firstElementChild) {
+          tile.append(image);
+          image.src = paths.shift();
+          tile.onclick = () => showReview(image);
+        }
+        return tile;
+      });
+      if (tiles.length !== grid.children.length || tiles.some((t,i) => t !== grid.children[i]))
+        grid.replaceChildren(...tiles);
+    }
     empty.classList.toggle("hidden", Boolean(grid.children.length));
     retry.classList.toggle("hidden", !failed);
-    grid.setAttribute("aria-busy", "false");
+    grid.setAttribute("aria-busy","false");
     reviewsLoading = false;
   }
-  $("reviews-retry").addEventListener("click", loadReviews);
-  loadReviews();
+  retry.addEventListener("click", loadReviews);
   $("home-prizes").href = `https://t.me/${BOT}?start=prizes`;
   let upgradeKind = "skins";
   const upgradeKinds = [$("upgrade-kind-skins"), $("upgrade-kind-tickets")];
@@ -3790,6 +3854,7 @@
     $("tab-case").classList.toggle("hidden", name !== "case");
     $("tab-tourney").classList.toggle("hidden", name !== "tourney");
     $("tab-reviews").classList.toggle("hidden", name !== "reviews");
+    if (name === "reviews") loadReviews();
     $("tab-battlepass").classList.toggle("hidden", name !== "battlepass");
     $("tab-upgrade").classList.toggle("hidden", name !== "upgrade");
     document.dispatchEvent(new CustomEvent("battlepass-tab", {detail: name}));
@@ -3816,7 +3881,7 @@
     const section = $("tab-" + name);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       section.getAnimations?.().forEach(animation => animation.cancel());
-      section.animate?.([{opacity: .5}, {opacity: 1}], {duration: 180, easing: "ease-out"});
+      section.animate?.([{opacity:.64, transform:"translateY(5px)"}, {opacity:1, transform:"none"}], {duration:205, easing:"cubic-bezier(.2,.8,.25,1)"});
     }
     if (name === "case") { SFX.load(); FEED.start(); SHAKE.refresh(); BONUS_CASE.refresh(); } else { CASE_ROLL.finish(true); BONUS_CASE.finish(); FEED.stop(); FX.clear(); SFX.clearCase(); }
     if (name === "progress") { PROGRESS.refresh(); ASSAULT.refresh(); }

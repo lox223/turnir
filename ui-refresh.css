@@ -343,6 +343,29 @@ img[src*="charm_stitch-hd.webp"] {
   #items .item:hover { transform: none; }
   #locale-switch.locale-highlight { animation: none; }
 }
+
+/* Keep the newest screenshots in reading order on compact screens. */
+#reviews-grid { columns:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:start; }
+#reviews-grid .review-tile { position:relative; margin:0; width:100%; padding:0; background:var(--ui-inset); border-radius:12px; cursor:zoom-in; }
+#reviews-grid .review-tile:first-child[data-file="review-10.png"] { grid-row:span 2; }
+#reviews-grid .review-tile img { min-height:68px; object-fit:contain; }
+#reviews-grid .review-tile::after { content:"⤢"; position:absolute; right:4px; top:4px; width:22px; line-height:22px; color:white; background:#0b192bd9; border-radius:7px; font-size:15px; }
+#reviews-grid[aria-busy="true"]:empty { height:4px; background:linear-gradient(90deg,transparent,var(--ui-action),transparent); }
+#review-viewer .review-bar { display:flex; gap:6px; align-items:center; padding-bottom:10px; }
+#review-viewer .review-bar button { margin:0; padding:0 10px; cursor:pointer; }
+#review-viewer .review-bar #review-close { margin-left:auto; }
+#review-index { min-width:56px; text-align:center; font-variant-numeric:tabular-nums; color:var(--ui-action); font-weight:750; }
+#review-viewer img { border-radius:9px; max-height:calc(100dvh - 122px); touch-action:pan-y pinch-zoom; }
+#review-prev, #review-next { font-size:24px; }
+@media (prefers-reduced-motion:no-preference) {
+  main > .tabs button.on .bp-nav-icon { animation:nav-confirm 310ms ease-out; }
+  @keyframes nav-confirm { 0% { transform:translateY(2px) scale(.93); } 52% { transform:translateY(-2px) scale(1.09); } }
+  #reviews-grid .review-tile { animation:reveal-detail 220ms calc(var(--order)*32ms) ease-out backwards; }
+  #review-viewer[open], .bonus-case-preview[open] > :not(summary) { animation:reveal-detail 190ms ease-out; }
+  #items .item img, #review-viewer button { transition:transform 155ms ease-out; }
+  #review-viewer button:active { transform:scale(.94); }
+  #items .item:active img { transform:translateY(-3px) scale(1.06); }
+}
 /* Only presentation at the outer paint boundary changes; the original media stays byte-identical. */
 #splash-poster, #splash-video {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
