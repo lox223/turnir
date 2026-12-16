@@ -38,11 +38,54 @@ main > section { min-width: 0; }
 h1, h2, h3 { text-wrap: balance; }
 /* Compact Telegram header and consistent controls. */
 .locale-bar { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-bottom: 18px; }
-.app-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
-.app-brand-mark { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border: 1px solid #ffe8a860; border-radius: 12px 5px 12px 5px; background: var(--ui-action); color: var(--ui-on-action); }
-.app-brand-mark svg { width: 26px; height: 26px; }
-.app-brand-name { color: var(--ui-text); font-size: 22px; font-weight: 850; letter-spacing: -.055em; line-height: 1; }
-.app-brand-name span { color: var(--ui-action); }
+.app-brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; perspective: 650px; }
+/* A translucent ticket, with its face raised above a quiet gold edge. */
+.app-brand-mark {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  width: 38px; height: 38px; flex: none; border: 1px solid #ffe8a878;
+  border-radius: 12px 5px 12px 5px; color: #ffe5a0;
+  background: linear-gradient(145deg, #ffe8a84d, #ffca5526 48%, #bc791b45);
+  box-shadow: inset 0 1px #fff5d780, inset 0 -2px #9c601657,
+    0 3px 0 #80571b80, 0 6px 12px #0004;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transform-style: preserve-3d; transform: rotateX(8deg) rotateY(-12deg) rotateZ(-5deg);
+  animation: brand-ticket-float 7s ease-in-out infinite;
+}
+.app-brand-mark::before {
+  content: ""; position: absolute; inset: 3px; border: 1px solid #ffe8a826;
+  border-radius: 8px 3px 8px 3px; pointer-events: none;
+}
+.app-brand-mark::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, #fff5d757 49%, transparent 69%);
+  opacity: 0; animation: brand-ticket-light 9s ease-in-out infinite;
+}
+.app-brand-mark svg { width: 26px; height: 26px; transform: translateZ(5px); filter: drop-shadow(0 2px 1px #6b431a99); }
+.app-brand-name {
+  color: var(--ui-text); font-size: 22px; font-weight: 850;
+  letter-spacing: -.055em; line-height: 1; white-space: nowrap;
+  transform: rotateY(-5deg); transform-origin: left center;
+  text-shadow: 0 1px 0 #b9c9cc55, 0 2px 0 #384e6080, 0 4px 7px #0007;
+  transition: transform 600ms var(--motion-ease);
+}
+.app-brand-name span { color: var(--ui-action); text-shadow: 0 1px 0 #a47125, 0 2px 0 #704816, 0 4px 9px #0007; }
+@media (hover: hover) {
+  .app-brand:hover .app-brand-name { transform: rotateY(0deg) translateY(-1px); }
+}
+@keyframes brand-ticket-float {
+  0%, 100% { transform: translateY(0) rotateX(8deg) rotateY(-12deg) rotateZ(-5deg); }
+  50% { transform: translateY(-2px) rotateX(-5deg) rotateY(10deg) rotateZ(1deg); }
+}
+@keyframes brand-ticket-light {
+  0%, 64%, 100% { opacity: 0; }
+  76% { opacity: .6; }
+  88% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-brand-mark, .app-brand-mark::after { animation: none; }
+  .app-brand-name { transition: none; }
+  .app-brand:hover .app-brand-name { transform: rotateY(-5deg); }
+}
 .locale-bar [role="status"] { position: absolute; top: 62px; right: 16px; color: var(--ui-error); background: var(--ui-bg); font-size: .75rem; z-index: 2; }
 #locale-switch, .locale-bar .snd { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 8px; border: 1px solid var(--ui-line); border-radius: 10px; color: var(--ui-text); background: transparent; font-size: .75rem; font-weight: 750; }
 .locale-bar .snd { position: static; width: 44px; height: 44px; flex: none; }
