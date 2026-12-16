@@ -6,7 +6,7 @@
   let previousFocus = null, lastStatus = null, pending = null, lastChecked = 0;
   const held = new Map(), listeners = new Set();
   const nativeFetch = window.fetch.bind(window);
-  const fallbackInvite = "https://t.me/capigive";
+  const fallbackInvite = "https://t.me/+Z61-g2exLek5OWFi";
   const validInvite = value => {
     try { const u = new URL(value); return u.origin === "https://t.me" && !u.username && !u.password ? u.href : fallbackInvite; }
     catch (_) { return fallbackInvite; }

@@ -351,6 +351,15 @@
                   overflow-y: auto; overscroll-behavior: contain; border: 1px solid #454335; border-radius: 18px;
                   background: #11151a; color: #f7f7f2; box-shadow: 0 24px 90px #0009; }
   .share-dialog::backdrop { background: #030509c9; }
+  .sponsor-task-dialog { width:min(420px,calc(100% - 24px)); margin:auto; border:1px solid #565f6b; border-radius:16px; padding:20px; background:#11151a; color:#f7f7f2; }
+  .sponsor-task-dialog::backdrop { background:#030509c9; }
+  .sponsor-task-dialog h2 { margin:0 36px 10px 0; }
+  .sponsor-task-dialog p { line-height:1.5; }
+  .sponsor-task-dialog .close { position:absolute; right:12px; top:10px; min-width:36px; min-height:36px; border:0; border-radius:50%; background:transparent; color:inherit; font-size:24px; }
+  .sponsor-task-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .sponsor-task-actions a,.sponsor-task-actions button { min-height:44px; padding:11px 14px; border-radius:10px; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+  .sponsor-task-actions a { background:#ffd43b; color:#080a0d; }
+  .sponsor-task-actions button { border:1px solid #687381; background:transparent; color:inherit; }
   .share-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   .share-head h2 { margin: 0; font-size: 19px; }
   .share-close { flex: none; width: 44px; height: 44px; border: 1px solid #49515a; border-radius: 50%; background: transparent;
@@ -808,6 +817,19 @@
         <div id="p-weekly"></div>
         <div role="status" id="p-feedback"></div>
       </section>
+      <section class="pt-group hidden" id="p-sponsor-task" aria-labelledby="p-sponsor-task-title">
+        <div class="pt-header"><h2 id="p-sponsor-task-title">Задание партнёра</h2><span class="pt-tally">+10 🎟</span></div>
+        <div class="pt-weekly" id="p-sponsor-task-row"><div class="pt-task-text"><b id="p-sponsor-task-name"></b><small id="p-sponsor-task-copy"></small></div><a id="p-sponsor-task-link" class="p-claim" target="_blank" rel="noopener">Подписаться</a><button type="button" id="p-sponsor-task-check" class="p-claim">Проверить</button></div>
+        <div role="status" id="p-sponsor-task-feedback"></div>
+      </section>
+      <dialog id="sponsor-task-dialog" class="sponsor-task-dialog" aria-labelledby="sponsor-task-dialog-title" aria-describedby="sponsor-task-dialog-copy">
+        <button type="button" class="close" id="sponsor-task-dialog-close" aria-label="Закрыть">×</button>
+        <h2 id="sponsor-task-dialog-title">Задание партнёра: +10 билетов</h2>
+        <p id="sponsor-task-dialog-name"></p>
+        <p id="sponsor-task-dialog-copy">Подпишись и получи 10 билетов. Не отписывайся, иначе они сгорят.</p>
+        <p id="sponsor-task-dialog-feedback" role="status" aria-live="polite"></p>
+        <div class="sponsor-task-actions"><a id="sponsor-task-dialog-link" target="_blank" rel="noopener">Подписаться</a><button type="button" id="sponsor-task-dialog-check">Проверить</button></div>
+      </dialog>
       <button type="button" id="home-ticket-upgrade" class="ticket-discovery"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#boost"/></svg><span><b>Апгрейд билетов</b>Улучшай от 20 билетов: ×2 или ×3</span><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#arrow"/></svg></button>
       <div class="p-referral" id="p-referral">
         <div class="p-ref-head"><div class="p-ref-title"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#friend"/></svg>Пригласи друзей</div><div class="p-ref-count" id="p-ref-count">0/3</div></div>
@@ -1237,7 +1259,7 @@
   </div>
 </dialog>
 
-<script src="sponsor-gate.js?v=sponsor-fix-0247"></script>
+<script src="sponsor-gate.js?v=sponsor-task-0248"></script>
 <script src="mine-art.js?v=pick-1"></script>
 <script src="mine.js?v=pick-1"></script>
 <script src="prizes.js?v=1"></script>
@@ -2636,10 +2658,61 @@
         return row;
       }));
     }
+    const sponsorTaskDialog = $("sponsor-task-dialog");
+    let sponsorTaskDialogShown = false, currentSponsorTask = null;
+    function showSponsorTaskOffer() {
+      if (!currentSponsorTask?.enabled || currentSponsorTask.earned || currentSponsorTask.revoked || sponsorTaskDialogShown) return;
+      sponsorTaskDialogShown = true;
+      sponsorTaskDialog.showModal();
+    }
+    $("p-jump").addEventListener("click", showSponsorTaskOffer);
+    $("sponsor-task-dialog-close").addEventListener("click", () => sponsorTaskDialog.close());
+    sponsorTaskDialog.addEventListener("click", event => {
+      if (event.target !== sponsorTaskDialog) return;
+      const rect = sponsorTaskDialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) sponsorTaskDialog.close();
+    });
+    for (const id of ["p-sponsor-task-link", "sponsor-task-dialog-link"]) $(id).addEventListener("click", event => {
+      if (tg?.openTelegramLink) { event.preventDefault(); tg.openTelegramLink($(id).href); }
+    });
+    $("sponsor-task-dialog-check").addEventListener("click", () => sponsorTask());
+    async function sponsorTask() {
+      const button = $("p-sponsor-task-check"), dialogButton = $("sponsor-task-dialog-check");
+      const feedback = text => {
+        $("p-sponsor-task-feedback").textContent = text;
+        $("sponsor-task-dialog-feedback").textContent = text;
+      };
+      if (busy || !live) return;
+      busy = true; button.disabled = dialogButton.disabled = true; feedback("Проверяем подписку…");
+      try {
+        const response = await fetch(API.replace(/\/$/, "") + "/api/sponsor-task", {method:"POST",headers:{"Content-Type":"application/json","ngrok-skip-browser-warning":"1"},body:JSON.stringify({initData:tg.initData,action:"verify"})});
+        const data = await response.json();
+        if (!response.ok && data.error) { feedback(data.error); return; }
+        feedback(data.granted ? "+10 билетов добавлены." : data.task?.earned ? "Бонус уже получен." : data.task?.revoked ? "Бонус снят после подтверждённой отписки." : "Подпишись, затем повтори проверку.");
+        sponsorTaskState(data.task);
+        busy = false;
+        await request();
+      } catch (_) { feedback("Не удалось проверить подписку. Попробуй ещё раз."); }
+      finally { busy = false; button.disabled = dialogButton.disabled = false; }
+    }
+    $("p-sponsor-task-check").addEventListener("click", sponsorTask);
+    function sponsorTaskState(task) {
+      currentSponsorTask = task;
+      const group = $("p-sponsor-task");
+      if (!task || !task.enabled) { group.classList.add("hidden"); if (sponsorTaskDialog.open) sponsorTaskDialog.close(); return; }
+      group.classList.remove("hidden");
+      $("p-sponsor-task-name").textContent = task.title || "Канал задания";
+      $("p-sponsor-task-link").href = task.invite_url || "https://t.me/";
+      $("sponsor-task-dialog-link").href = $("p-sponsor-task-link").href;
+      $("sponsor-task-dialog-name").textContent = task.title || "Канал задания";
+      const earned = task.earned === true, revoked = task.revoked === true;
+      $("p-sponsor-task-copy").textContent = earned ? "Бонус получен" : revoked ? "Бонус снят после подтверждённой отписки" : "Подпишись и получи +10 билетов";
+      for (const id of ["p-sponsor-task-link", "p-sponsor-task-check", "sponsor-task-dialog-link", "sponsor-task-dialog-check"]) $(id).classList.toggle("hidden", earned || revoked);
+    }
     function ledger(values) {
       const sources = [["ticket","Участие","join"], ["friend","Друзья","friends"],
         ["case","Кейсы","case"], ["quiz","Викторина","quiz"], ["chest","Сундук","chest"],
-        ["game","Цыпа-бум","game"], ["calendar","Недельные награды","weekly"], ["boost","Апгрейд билетов","ticket_upgrade"]];
+        ["game","Цыпа-бум","game"], ["calendar","Недельные награды","weekly"], ["ticket","Задание партнёра","sponsor_task"], ["boost","Апгрейд билетов","ticket_upgrade"]];
       const rows = [];
       for (const [image, title, source] of sources) {
         const value = values[source];
@@ -2691,6 +2764,7 @@
       $("p-ref-case").classList.toggle("hidden", !referrals.case_ready);
       daily(data);
       weekly(data);
+      sponsorTaskState(data.sponsor_task);
       ledger(data.ledger);
     }
     async function request(action = "state", code = "") {
