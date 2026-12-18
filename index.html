@@ -575,7 +575,8 @@
 <link rel="stylesheet" href="ui-refresh.css?v=brand-3d-1216">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
-<link rel="stylesheet" href="mine.css?v=echo-2">
+<link rel="stylesheet" href="mine.css?v=expedition-1218">
+<link rel="stylesheet" href="mine-expedition.css?v=cavern-0260">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <link rel="stylesheet" href="prizes.css?v=1">
 <link rel="stylesheet" href="ticket-hub.css?v=partner-2">
@@ -848,11 +849,13 @@
   </section>
 
   <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
-    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub" id="mine-hint"><span lang="ru">Нажми на камень или удерживай и отпусти на бирюзовом кольце.</span><span lang="en">Tap a rock or hold and release when the ring turns teal.</span><span class="echo-tip" lang="ru">Запомни, как загораются кристаллы, и повтори в том же порядке.</span><span class="echo-tip" lang="en">Watch the crystals light up, then tap them in the same order.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
+    <header class="section-heading"><h1 id="mine-heading">Эхо шахты</h1><p class="sub" id="mine-hint"><span lang="ru">Нажми на камень или удерживай и отпусти на бирюзовом кольце.</span><span lang="en">Tap a rock or hold and release when the ring turns teal.</span><span class="echo-tip" lang="ru">Запомни, как загораются кристаллы, и повтори в том же порядке.</span><span class="echo-tip" lang="en">Watch the crystals light up, then tap them in the same order.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
     <div class="mine-modes" role="group" aria-labelledby="mine-heading">
+      <button type="button" aria-pressed="false" id="mine-explore" aria-controls="mine-expedition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 5 16 3-5 3 5 5-16M4 4h16M7 11h10"/></svg><span lang="ru">Экспедиция</span><span lang="en">Expedition</span></button>
       <button type="button" aria-pressed="true" id="mine-daily" aria-controls="mine-shift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M9 5Q17 2 20 15L14 10 9 5ZM3 21l1-4 3 3Z"/></svg><span lang="ru">Раскопки</span><span lang="en">Daily digs</span></button>
       <button type="button" aria-pressed="false" id="mine-echo" aria-controls="echo-room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 7 4h10l5 5-10 12ZM2 9h20M12 4 8 9l4 12 4-12Z"/></svg><span lang="ru">Эхо шахты</span><span lang="en">Mine echo</span></button>
     </div>
+    <div id="mine-expedition" hidden></div>
     <div id="mine-shift">
     <div class="mine-console"><span class="mine-charge" aria-hidden="true"><i></i><i></i><i></i></span><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
     <div class="mine-scene"><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
@@ -1283,9 +1286,10 @@
 </dialog>
 
 <script src="sponsor-gate.js?v=sponsor-task-0248"></script>
-<script src="mine-art.js?v=echo-2"></script>
-<script src="mine.js?v=echo-2"></script>
-<script src="mine-echo.js?v=2"></script>
+<script src="mine-art.js?v=expedition-1218"></script>
+<script src="mine.js?v=expedition-1218"></script>
+<script src="mine-echo.js?v=expedition-1"></script>
+<script src="mine-expedition.js?v=cavern-0260"></script>
 <script src="prizes.js?v=1"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
@@ -4246,6 +4250,22 @@
 
   const MINE = window.createMine?.({api: API, telegram: tg, sounds: SFX});
   const ECHO = window.createMineEcho?.(SFX,tg,MINE);
+  const EXPEDITION = window.createMineExpedition?.({api: API, telegram: tg, sounds: SFX});
+  let mineMode = "explore";
+  function selectMineMode(mode) {
+    if ($("mine-board").getAttribute("aria-busy") === "true") return;
+    mineMode = mode;
+    const active = !$("tab-mine").classList.contains("hidden");
+    if (mode !== "echo") ECHO?.leave(); else ECHO?.enter();
+    $("tab-mine").classList.toggle("expedition-mode", mode === "explore");
+    $("mine-expedition").hidden = mode !== "explore";
+    $("mine-shift").hidden = mode !== "daily";
+    $("echo-room").hidden = mode !== "echo";
+    for (const kind of ["explore", "daily", "echo"]) $("mine-" + kind).setAttribute("aria-pressed", String(mode === kind));
+    EXPEDITION?.setVisible(active && mode === "explore");
+  }
+  for (const kind of ["explore", "daily", "echo"]) $("mine-" + kind).addEventListener("click", () => selectMineMode(kind));
+  selectMineMode("explore");
   document.addEventListener("mine-complete", () => PROGRESS.refresh());
 
   function showTab(name) {
@@ -4260,8 +4280,9 @@
     $("tab-case").classList.toggle("hidden", name !== "case");
     $("tab-tourney").classList.toggle("hidden", name !== "tourney");
     $("tab-mine").classList.toggle("hidden", name !== "mine");
-    if (name !== "mine") ECHO?.leave();
+    if (name !== "mine") { ECHO?.leave(); EXPEDITION?.setVisible(false); }
     MINE?.setVisible(name === "mine");
+    if (name === "mine") selectMineMode(mineMode);
     $("tab-reviews").classList.toggle("hidden", name !== "reviews");
     if (name === "reviews") {
       const tabs = document.querySelector("main > .tabs");

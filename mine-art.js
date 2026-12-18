@@ -266,29 +266,18 @@
     function feedback(kind) {
       try { telegram?.HapticFeedback?.impactOccurred?.(kind); } catch (_) { /* Optional in Telegram. */ }
     }
-    const masterKey='yooskins.mine.precision.v1.'+(telegram?.initDataUnsafe?.user?.id||'guest');
     const master=root.querySelector('#mine-mastery');
-    let hits=0, gold=false, preciseButton=null;
-    try {
-      const record=JSON.parse(localStorage.getItem(masterKey));
-      hits=Math.min(3,Math.max(0,parseInt(record?.hits,10)||0));
-      gold=hits===3 && record?.gold!==false;
-    } catch {}
+    let preciseButton=null;
     function renderPick(){
-      root.classList.toggle('mine-gold',gold);
+      const level=Math.max(1,Number(root.dataset.pickLevel)||1);
+      root.classList.toggle('mine-gold',level>=3);
       const en=document.documentElement.lang==='en';
-      master.disabled=hits<3;
-      master.setAttribute('aria-pressed',String(gold));
-      master.querySelector('span').textContent=hits<3 ?
-        (en?'Golden pick · perfect hits':'Золотая кирка · точные удары') :
-        gold?(en?'Golden pick equipped':'Золотая кирка надета'):(en?'Equip golden pick':'Надеть золотую кирку');
-      master.querySelector('b').textContent=hits<3?hits+' / 3':(en?'Switch':'Сменить');
+      master.disabled=false;
+      master.querySelector('span').textContent=(en?'Pickaxe · level ':'Кирка · уровень ')+level;
+      master.querySelector('b').textContent=en?'Upgrade':'Улучшить';
     }
-    function savePick(){
-      try {localStorage.setItem(masterKey,JSON.stringify({hits,gold}));} catch {}
-      renderPick();
-    }
-    master.onclick=()=>{if(hits===3){gold=!gold;savePick();}};
+    master.onclick=()=>document.getElementById('mine-explore')?.click();
+    document.addEventListener('mine-profile',renderPick);
     new MutationObserver(renderPick).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     renderPick();
     // A hold only affects visuals and local cosmetics. The native click owns the dig.
@@ -435,11 +424,6 @@
       });
     }
     function reveal(button,reward,split) {
-      if(split && preciseButton===button && hits<3) {
-        hits++;
-        gold=hits===3;
-        savePick();
-      }
       preciseButton=null;
       button.classList.remove('cracked');
       if(reduced.matches || !layer.animate) return;

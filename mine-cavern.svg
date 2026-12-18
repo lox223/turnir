@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" fill="none">
+<!-- Original YooSkins cavern. Static painted layers keep WebView animation inexpensive. -->
+<defs>
+ <radialGradient id="air" cx=".5" cy=".34" r=".72"><stop stop-color="#244450"/><stop offset=".5" stop-color="#122a36"/><stop offset="1" stop-color="#071522"/></radialGradient>
+ <linearGradient id="wall" x2=".9" y2="1"><stop stop-color="#344952"/><stop offset=".48" stop-color="#1c323e"/><stop offset="1" stop-color="#0b1b2b"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#172b35"/><stop offset="1" stop-color="#07121e"/></linearGradient>
+ <linearGradient id="wood" x2="1" y2="0"><stop stop-color="#281f1c"/><stop offset=".28" stop-color="#80623e"/><stop offset=".55" stop-color="#a17b4b"/><stop offset="1" stop-color="#3a3026"/></linearGradient>
+ <linearGradient id="crossbar" x2="0" y2="1"><stop stop-color="#b08c58"/><stop offset=".24" stop-color="#705133"/><stop offset=".8" stop-color="#423127"/><stop offset="1" stop-color="#201d1c"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#ffe0a0" stop-opacity=".7"/><stop offset=".26" stop-color="#ffb94f" stop-opacity=".18"/><stop offset="1" stop-color="#ffb84f" stop-opacity="0"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#9bf3d8" stop-opacity=".34"/><stop offset="1" stop-color="#51d2bc" stop-opacity="0"/></radialGradient>
+ <linearGradient id="beam" x1=".5" x2=".5" y2="1"><stop stop-color="#ffe3a5" stop-opacity=".12"/><stop offset="1" stop-color="#ffdd93" stop-opacity="0"/></linearGradient>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#b0bcc2"/><stop offset=".5" stop-color="#4b626d"/><stop offset="1" stop-color="#203444"/></linearGradient>
+ <linearGradient id="ore" x2=".5" y2="1"><stop stop-color="#dbfff0"/><stop offset=".35" stop-color="#79cdbb"/><stop offset="1" stop-color="#285e62"/></linearGradient>
+</defs>
+<path fill="url(#air)" d="M0 0h480v560H0z"/>
+<!-- Receding cut-rock faces. -->
+<path d="M77 76 174 48l111 9 102 52-5 284-92 63-137-16-72-69Z" fill="#0d202b"/>
+<path d="m130 130 104-36 106 43 24 76-26 150-84 40-102-31-39-133Z" fill="#102630"/>
+<path d="m164 165 86-28 57 49 21 103-52 70-94-14-29-77Z" fill="#18343b"/>
+<path d="m0 39 82 15 38 67-36 59 22 66-28 73 28 80-49 44L0 427Z" fill="url(#wall)"/>
+<path d="m480 35-83 21-29 61 17 76-15 71 32 55-24 81 47 37 55-12Z" fill="url(#wall)"/>
+<path d="m0 58 62 10 33 55-48-7L0 136Zm0 91 45-20 39 51-54 34L0 202Zm0 80 33-6 51 29-29 45-55-12Zm0 82 54-6 24 66-60 13L0 366Z" fill="#3b535d" opacity=".54"/>
+<path d="m480 76-48-5-41 48 56 17 33-25Zm0 77-38-4-57 44 21 46 74-31Zm0 82-72 19-24 24 34 39 62-13Zm0 94-61 5-28 60 50 13 39-31Z" fill="#3a4f58" opacity=".53"/>
+<path d="m0 136 48-20 36 64-54 34M0 285l55 12 23 74-60 13m462-248-33-3-62 60 21 46m74 65-62 13-27 77 50 13" stroke="#091926" stroke-width="4"/>
+<path d="m0 94 38-3 24-23m-62 96 45-35m-45 193 54-17m426-202-48-32m48 97-38-19m38 203-61-18" stroke="#71868a" stroke-opacity=".22" stroke-width="2"/>
+<!-- Broken roof with several rock strata rather than a flat rectangle. -->
+<path d="M0 0h480v61l-54 27-44-12-37 26-51-20-58 10-63-15-44 17-56-17-37 13L0 75Z" fill="#11222c"/>
+<path d="m0 32 66 8 39 18 66-19 50 22 66-13 47 10 57-20 49 12 40-7v18l-54 27-44-12-37 26-51-20-58 10-63-15-44 17-56-17-37 13L0 75Z" fill="#293b43"/>
+<path d="m57 44 16 33 56 17 14-47m78 14 15 31 58-10 19-29m78-15-9 38 44 12 14-38" stroke="#081925" stroke-width="4"/>
+<!-- Floor shelves and rails recede toward the rear of the chamber. -->
+<path d="m0 427 111-51 89 18 71-3 102-20 107 54v135H0Z" fill="url(#floor)"/>
+<path d="m0 466 115-42 83 14 79-11 91-5 112 43M0 510l137-47 147 7 196 37" stroke="#38505a" stroke-opacity=".35" stroke-width="3"/>
+<g stroke="#392f27" stroke-width="9"><path d="m194 413 80 2m-94 16 108 3m-130 24 151 1m-183 29 215 3m-260 42 307 2m-369 38 420 4"/></g>
+<path d="m213 403-91 157m131-157 115 157" stroke="#172733" stroke-width="12"/>
+<path d="m211 403-92 157m133-157 113 157" stroke="url(#steel)" stroke-width="5"/>
+<!-- Timber supports carry visible joints, iron straps and grain. -->
+<path d="m28 43 30-4-3 384-30 25Z" stroke="#101a20" stroke-width="7" fill="url(#wood)"/>
+<path d="m425 41 30 7 4 400-31-23Z" stroke="#101a20" stroke-width="7" fill="url(#wood)"/>
+<path d="m20 47 442-3-1 35-440 4Z" stroke="#111c23" stroke-width="7" fill="url(#crossbar)"/>
+<path d="m50 76 69 60 12-16-52-45m352 3-66 58-15-16 47-43" stroke="#18212a" stroke-width="3" fill="#695034"/>
+<path d="m34 103 10 35-8 43m9 28-7 79 6 46-9 39m407-267-5 37 7 30-4 49m2 21-2 48 7 31-6 52" stroke="#382b24" stroke-width="2"/>
+<path d="m28 132 28-2v18l-28 3Zm-2 199 29-5v19l-29 6Zm399-202 31 2v19l-31-3Zm3 197 30 6v19l-29-6Z" fill="#43545d" stroke="#17242e" stroke-width="2"/>
+<g fill="#b2bcc0" stroke="#283840" stroke-width="1.5"><circle cx="42" cy="140" r="3"/><circle cx="40" cy="338" r="3"/><circle cx="440" cy="141" r="3"/><circle cx="444" cy="339" r="3"/></g>
+<path d="m26 50 431-3" stroke="#c4a06a" stroke-opacity=".55" stroke-width="2"/>
+<!-- Warm hanging lamp; light is painted, not a full-screen animated blur. -->
+<path d="M80 76q55 23 104-1t110 0q54 17 110 0" stroke="#070f18" stroke-width="5"/>
+<path d="M104 87v48" stroke="#0b141d" stroke-width="4"/>
+<ellipse cx="104" cy="170" rx="112" ry="127" fill="url(#lamp)"/>
+<path d="m98 157-71 221h170l-87-221Z" fill="url(#beam)"/>
+<path d="m90 139 9-8h11l9 8-4 7v38l5 7v8H88v-8l5-7v-38Z" fill="#3e3228" stroke="#101c24" stroke-width="3"/>
+<path d="M95 146h18v36H95Z" fill="#e7a34b"/><path d="M99 147h10v33H99Z" fill="#ffe8a4"/>
+<path d="M95 139h19m-20 48h21" stroke="#c99b58" stroke-width="3"/>
+<!-- Teal seam and tiny peripheral crystals tie the art to YooSkins. -->
+<ellipse cx="390" cy="366" rx="75" ry="90" fill="url(#glow)"/>
+<path d="m381 346 4-29 9-9 6 16-5 32 13-18 10-3-3 27 11-5-4 20-20 9-30-9-5-20Z" fill="url(#ore)" stroke="#102c37" stroke-width="2"/>
+<path d="m385 317 9-9-3 30m17 0 10-3-17 28m-29-7 9-10-1 23" stroke="#caffed" stroke-opacity=".8" stroke-width="2"/>
+<path d="m71 291 13-19 7 3 13-23m284-18 14 9 12-16 15 4" stroke="#75b9ad" stroke-opacity=".3" stroke-width="2"/>
+<!-- Foreground rubble establishes the contact plane. -->
+<g stroke="#091723" stroke-width="2"><path d="m0 441 36-28 41 7 19 38-28 18-68-5Z" fill="#213744"/><path d="m0 441 36-28 41 7-23 24Z" fill="#50606a"/><path d="m382 459 22-40 39-12 37 30v39l-61 7Z" fill="#223c48"/><path d="m382 459 22-40 39-12 6 32-30 10Z" fill="#4f656c"/><path d="m73 461 16-19 19 4 11 24-29 7Z" fill="#3e535f"/><path d="m352 460 20-22 20 14 4 19-35 4Z" fill="#40525b"/></g>
+<g fill="#8fa6aa" opacity=".35"><path d="m52 397 5-3 7 4-6 3Zm277 44 6-4 4 5-7 3ZM137 408l5-3 5 4-4 2Zm211-37 3-3 5 3-4 3Z"/></g>
+</svg>

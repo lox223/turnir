@@ -137,9 +137,10 @@
       echoState:()=>snapshot?.echo,
       async echoCall(payload) {
         const {echo}=await call(payload);
-        if(snapshot?.echo && echo && Number.isInteger(echo.earned)){
-          snapshot.echo.earned=Math.max(snapshot.echo.earned,echo.earned);
-          if(echo.status==='claimed') snapshot.echo.status='claimed';
+        if(snapshot?.echo && echo && Number.isInteger(echo.earned) && (!echo.day || echo.day===snapshot.echo.day)){
+          snapshot.echo.earned=echo.earned;
+          snapshot.echo.status=echo.earned>=3?'claimed':'available';
+          for(const key of ['best','ore_balance','ore_today','ore_limit']) if(Number.isFinite(echo[key])) snapshot.echo[key]=echo[key];
         }
         return echo;
       },
