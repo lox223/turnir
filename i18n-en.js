@@ -86,7 +86,8 @@
   const cache = new Map();
   let texts = {}, templates = [];
 
-  function lineTranslation(line) {
+  function lineTranslation(line, depth = 0) {
+    if (depth > 4) return line;
     const source = line.trim();
     if (!cyrillic.test(source)) return line;
     let english = Object.hasOwn(texts, source) ? texts[source] : null;
@@ -96,13 +97,17 @@
         if (!match) continue;
         english = target.replace(marker, (_, number) => {
           const value = match.groups["p" + number];
-          return Object.hasOwn(texts, value) ? texts[value] : value;
+          return lineTranslation(value, depth + 1);
         });
         break;
       }
     }
     if (english === null && line.includes(" · ")) {
-      return line.split(" · ").map((part) => Object.hasOwn(texts, part) ? texts[part] : part).join(" · ");
+      return line.split(" · ").map(part => lineTranslation(part, depth + 1)).join(" · ");
+    }
+    if (english === null) {
+      const prefix = source.match(/^(?:[^\p{L}\p{N}\s<>]+\s+)+/u);
+      if (prefix) english = prefix[0] + lineTranslation(source.slice(prefix[0].length), depth + 1);
     }
     return english === null ? line : line.replace(source, () => english);
   }
@@ -110,7 +115,7 @@
   function translate(text) {
     if (typeof text !== "string" || !cyrillic.test(text)) return text;
     if (cache.has(text)) return cache.get(text);
-    const english = text.split("\n").map(lineTranslation).join("\n");
+    const english = text.split("\n").map(line => lineTranslation(line)).join("\n");
     if (cache.size >= 500) cache.clear();
     cache.set(text, english);
     return english;
@@ -147,7 +152,7 @@
 
   function loadEnglish() {
     window.YooLocaleEnglish = {translate};
-    return fetch(new URL("i18n-en.json?v=5.7", document.baseURI)).then((response) => {
+    return fetch(new URL("i18n-en.json?v=5.8", document.baseURI)).then((response) => {
       if (!response.ok) throw new Error("English catalog unavailable");
       return response.json();
     }).then((catalog) => {
