@@ -575,10 +575,10 @@
 <link rel="stylesheet" href="ui-refresh.css?v=brand-3d-1216">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
-<link rel="stylesheet" href="mine.css?v=pick-1">
+<link rel="stylesheet" href="mine.css?v=echo-1">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <link rel="stylesheet" href="prizes.css?v=1">
-<link rel="stylesheet" href="ticket-hub.css?v=1">
+<link rel="stylesheet" href="ticket-hub.css?v=partner-2">
 <script defer src="i18n-en.js?v=5.7"></script>
 </head>
 <body class="bp-preview">
@@ -818,17 +818,19 @@
         <div role="status" id="p-feedback"></div>
       </section>
       <section class="pt-group hidden" id="p-sponsor-task" aria-labelledby="p-sponsor-task-title">
-        <div class="pt-header"><h2 id="p-sponsor-task-title">Задание партнёра</h2><span class="pt-tally">+10 🎟</span></div>
-        <div class="pt-weekly" id="p-sponsor-task-row"><div class="pt-task-text"><b id="p-sponsor-task-name"></b><small id="p-sponsor-task-copy"></small></div><a id="p-sponsor-task-link" class="p-claim" target="_blank" rel="noopener">Подписаться</a><button type="button" id="p-sponsor-task-check" class="p-claim">Проверить</button></div>
+        <div class="pt-header"><h2 id="p-sponsor-task-title"><span lang="ru">Задание партнёра</span><span lang="en">Partner task</span></h2><span class="pt-tally">+10 <svg class="pt-icon" aria-hidden="true"><use href="ticket-art.svg?v=1#ticket"/></svg></span></div>
+        <div class="pt-weekly" id="p-sponsor-task-row"><div class="pt-task-text"><b id="p-sponsor-task-name"></b><small id="p-sponsor-task-copy"></small></div><a id="p-sponsor-task-link" class="p-claim" target="_blank" rel="noopener">Подписаться</a><button type="button" id="p-sponsor-task-check" class="p-claim"><span lang="ru">Проверить</span><span lang="en">Verify</span></button></div>
         <div role="status" id="p-sponsor-task-feedback"></div>
       </section>
+      <div id="partner-confirmation" role="status" hidden></div>
       <dialog id="sponsor-task-dialog" class="sponsor-task-dialog" aria-labelledby="sponsor-task-dialog-title" aria-describedby="sponsor-task-dialog-copy">
         <button type="button" class="close" id="sponsor-task-dialog-close" aria-label="Закрыть">×</button>
-        <h2 id="sponsor-task-dialog-title">Задание партнёра: +10 билетов</h2>
+        <div class="partner-art" aria-hidden="true"><svg><use href="ticket-art.svg?v=1#stack"/></svg></div>
+        <h2 id="sponsor-task-dialog-title"><span lang="ru">+10 билетов за подписку</span><span lang="en">Join for 10 tickets</span></h2>
         <p id="sponsor-task-dialog-name"></p>
-        <p id="sponsor-task-dialog-copy">Подпишись и получи 10 билетов. Не отписывайся, иначе они сгорят.</p>
+        <p id="sponsor-task-dialog-copy"><span lang="ru">Подпишись на канал и нажми «Проверить». При отписке бонус сгорит.</span><span lang="en">Join the channel, then tap Verify. Leaving the channel removes the bonus.</span></p>
         <p id="sponsor-task-dialog-feedback" role="status" aria-live="polite"></p>
-        <div class="sponsor-task-actions"><a id="sponsor-task-dialog-link" target="_blank" rel="noopener">Подписаться</a><button type="button" id="sponsor-task-dialog-check">Проверить</button></div>
+        <div class="sponsor-task-actions"><a id="sponsor-task-dialog-link" target="_blank" rel="noopener">Подписаться</a><button type="button" id="sponsor-task-dialog-check"><span lang="ru">Проверить</span><span lang="en">Verify</span></button></div>
       </dialog>
       <button type="button" id="home-ticket-upgrade" class="ticket-discovery"><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#boost"/></svg><span><b>Апгрейд билетов</b>Улучшай от 20 билетов: ×2 или ×3</span><svg class="pt-icon" aria-hidden="true" focusable="false"><use href="ticket-art.svg?v=1#arrow"/></svg></button>
       <div class="p-referral" id="p-referral">
@@ -846,12 +848,29 @@
   </section>
 
   <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
-    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub" id="mine-hint"><span lang="ru">Три раскопки в день. Нажми на камень, чтобы ударить киркой.</span><span lang="en">Three digs per day. Tap a rock to swing the pickaxe.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
+    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub" id="mine-hint"><span lang="ru">Три раскопки в день. Нажми на камень, чтобы ударить киркой.</span><span lang="en">Three digs per day. Tap a rock to swing the pickaxe.</span><span class="echo-tip" lang="ru">Запомни, как загораются кристаллы, и повтори в том же порядке.</span><span class="echo-tip" lang="en">Watch the crystals light up, then tap them in the same order.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
+    <div class="mine-modes" role="group" aria-labelledby="mine-heading">
+      <button type="button" aria-pressed="true" id="mine-daily" aria-controls="mine-shift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M9 5Q17 2 20 15L14 10 9 5ZM3 21l1-4 3 3Z"/></svg><span lang="ru">Раскопки</span><span lang="en">Daily digs</span></button>
+      <button type="button" aria-pressed="false" id="mine-echo" aria-controls="echo-room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 7 4h10l5 5-10 12ZM2 9h20M12 4 8 9l4 12 4-12Z"/></svg><span lang="ru">Эхо шахты</span><span lang="en">Mine echo</span></button>
+    </div>
+    <div id="mine-shift">
     <div class="mine-console"><span class="mine-charge" aria-hidden="true"><i></i><i></i><i></i></span><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
     <div class="mine-scene"><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
     <p id="mine-status" class="mine-status" role="status" aria-live="polite">Открой шахту через бота в Telegram.</p>
     <button type="button" id="mine-refresh" class="mine-refresh">Обновить шахту</button>
     <details class="mine-rules"><summary>Шансы и правила</summary><p>Пусто — 50% · +2 билета — 35% · +5 — 13% · +10 — 2%.</p><p>Одна ячейка — одна попытка. Три попытки в день, без накопления. Обновление в 00:00 UTC (03:00 МСК). Нужны участие в открытом розыгрыше и подтверждённая подписка спонсора. Без розыгрыша попытки не тратятся.</p></details>
+    </div>
+    <div id="echo-room" hidden>
+      <div class="echo-head">
+        <div><small lang="ru">Серия</small><small lang="en">Streak</small><b id="echo-score">0</b></div>
+        <div id="echo-status" role="status" aria-live="polite"></div>
+        <div><small lang="ru">Рекорд</small><small lang="en">Best</small><b id="echo-best">0</b></div>
+      </div>
+      <div id="echo-track" aria-hidden="true"></div>
+      <div id="echo-pads"></div>
+      <button type="button" id="echo-play"></button>
+      <p class="echo-note"><span lang="ru">Тренировка памяти. Билеты и попытки не тратятся, наград нет.</span><span lang="en">Memory practice. No tickets or digs spent, no rewards.</span></p>
+    </div>
   </section>
 
   <section id="tab-reviews" class="hidden">
@@ -1260,8 +1279,9 @@
 </dialog>
 
 <script src="sponsor-gate.js?v=sponsor-task-0248"></script>
-<script src="mine-art.js?v=pick-1"></script>
+<script src="mine-art.js?v=echo-1"></script>
 <script src="mine.js?v=pick-1"></script>
+<script src="mine-echo.js?v=1"></script>
 <script src="prizes.js?v=1"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
@@ -2205,6 +2225,11 @@
       caseTone(478, .032, .046, .044, 280, "triangle");
       if (hard) caseTone(825, .026, .03, .082, 350, "triangle");
     }
+    function echoNote(index) {
+      const hz = [293.66,329.63,369.99,440,493.88,587.33,659.26,739.99,880][index];
+      if (hz) chime(hz,0,.065,.38);
+      else caseTone(215,.058,.23,0,110,"triangle");
+    }
     function mineReward(reward) {
       // Small, unevenly spaced fragments land before the receipt's bell motif.
       caseTone(415, .048, .073, 0, 166, "triangle");
@@ -2222,7 +2247,7 @@
         i === notes.length - 1 ? .45 : .24));
     }
     return { load, unlock, play, toggle, rig, brake, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
-      mineSwing, mineHit, mineReward, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
+      mineSwing, mineHit, mineReward, echoNote, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.
@@ -2550,6 +2575,7 @@
     let busy = false;
     const clear = (id) => { while ($(id).firstChild) $(id).removeChild($(id).firstChild); };
     function setOffline(text) {
+      sponsorTaskState(null);
       $("p-summary").classList.add("hidden");
       window.YooUI?.update("progress", null);
       loading.classList.add("hidden"); content.classList.add("hidden");
@@ -2660,12 +2686,37 @@
     }
     const sponsorTaskDialog = $("sponsor-task-dialog");
     let sponsorTaskDialogShown = false, currentSponsorTask = null;
+    const todayGroup = $("p-day-title").closest("section");
+    let scrolledToTasks = false, participant = false;
+    document.addEventListener("battlepass-tab", event => {
+      if (event.detail !== "progress") scrolledToTasks = false;
+    });
     function showSponsorTaskOffer() {
-      if (!currentSponsorTask?.enabled || currentSponsorTask.earned || currentSponsorTask.revoked || sponsorTaskDialogShown) return;
-      sponsorTaskDialogShown = true;
+      if (sponsorTaskDialogShown || !scrolledToTasks || !participant || document.hidden || !live ||
+          window.YooSponsor?.allowed === false || document.documentElement.classList.contains("splash-open") ||
+          document.querySelector("dialog[open]") || !$("p-sponsor-task").getClientRects().length ||
+          !currentSponsorTask?.enabled || currentSponsorTask.earned || currentSponsorTask.revoked ||
+          (currentSponsorTask.status && currentSponsorTask.status !== "required")) return;
+      const rect = todayGroup.getBoundingClientRect();
+      if (rect.height <= 0 || rect.top >= innerHeight - 16 || rect.bottom < 16) return;
       sponsorTaskDialog.showModal();
+      sponsorTaskDialogShown = true;
+      window.removeEventListener("scroll", onTaskScroll);
+      todayObserver?.disconnect();
     }
-    $("p-jump").addEventListener("click", showSponsorTaskOffer);
+    function onTaskScroll() {
+      if (sponsorTaskDialogShown || scrollY <= 0 || $("tab-progress").classList.contains("hidden")) return;
+      scrolledToTasks = true;
+      showSponsorTaskOffer();
+    }
+    const todayObserver = window.IntersectionObserver ? new IntersectionObserver(showSponsorTaskOffer) : null;
+    todayObserver?.observe(todayGroup);
+    window.addEventListener("scroll", onTaskScroll, {passive:true});
+    document.addEventListener("splash-complete", showSponsorTaskOffer);
+    $("p-jump").addEventListener("click", () => {
+      scrolledToTasks = true;
+      requestAnimationFrame(showSponsorTaskOffer);
+    });
     $("sponsor-task-dialog-close").addEventListener("click", () => sponsorTaskDialog.close());
     sponsorTaskDialog.addEventListener("click", event => {
       if (event.target !== sponsorTaskDialog) return;
@@ -2676,6 +2727,7 @@
       if (tg?.openTelegramLink) { event.preventDefault(); tg.openTelegramLink($(id).href); }
     });
     $("sponsor-task-dialog-check").addEventListener("click", () => sponsorTask());
+    const partnerText = (ru,en) => document.documentElement.lang === "en" ? en : ru;
     async function sponsorTask() {
       const button = $("p-sponsor-task-check"), dialogButton = $("sponsor-task-dialog-check");
       const feedback = text => {
@@ -2683,36 +2735,51 @@
         $("sponsor-task-dialog-feedback").textContent = text;
       };
       if (busy || !live) return;
-      busy = true; button.disabled = dialogButton.disabled = true; feedback("Проверяем подписку…");
+      busy = true; button.disabled = dialogButton.disabled = true; feedback(partnerText("Проверяем подписку…","Verifying…"));
       try {
-        const response = await fetch(API.replace(/\/$/, "") + "/api/sponsor-task", {method:"POST",headers:{"Content-Type":"application/json","ngrok-skip-browser-warning":"1"},body:JSON.stringify({initData:tg.initData,action:"verify"})});
+        const response = await fetch(API.replace(/\/$/, "") + "/api/sponsor-task", {signal:AbortSignal.timeout(12000),method:"POST",headers:{"Content-Type":"application/json","ngrok-skip-browser-warning":"1"},body:JSON.stringify({initData:tg.initData,action:"verify"})});
         const data = await response.json();
-        if (!response.ok && data.error) { feedback(data.error); return; }
-        feedback(data.granted ? "+10 билетов добавлены." : data.task?.earned ? "Бонус уже получен." : data.task?.revoked ? "Бонус снят после подтверждённой отписки." : "Подпишись, затем повтори проверку.");
+        if (!response.ok) { feedback(partnerText(data.error || "Проверка недоступна.", "Couldn’t verify. Try again.")); return; }
+        feedback(data.granted ? partnerText("+10 билетов начислено", "10 tickets added") :
+          data.task?.earned || data.task?.revoked ? "" : partnerText("Подпишись, затем повтори проверку.", "Join the channel, then try again."));
         sponsorTaskState(data.task);
+        if (data.granted) {
+          const note = $("partner-confirmation");
+          note.replaceChildren(icon("tick"),pt("span","",partnerText("+10 билетов начислено","10 tickets added")));
+          note.hidden = false;
+          setTimeout(() => { note.hidden = true; }, 3200);
+          try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch {}
+        }
         busy = false;
         await request();
-      } catch (_) { feedback("Не удалось проверить подписку. Попробуй ещё раз."); }
+      } catch (_) { feedback(partnerText("Не удалось проверить подписку. Попробуй ещё раз.", "Couldn’t verify. Try again.")); }
       finally { busy = false; button.disabled = dialogButton.disabled = false; }
     }
     $("p-sponsor-task-check").addEventListener("click", sponsorTask);
     function sponsorTaskState(task) {
       currentSponsorTask = task;
+      if (task?.earned || task?.revoked) {
+        if (sponsorTaskDialog.open) sponsorTaskDialog.close();
+      }
       const group = $("p-sponsor-task");
       if (!task || !task.enabled) { group.classList.add("hidden"); if (sponsorTaskDialog.open) sponsorTaskDialog.close(); return; }
       group.classList.remove("hidden");
-      $("p-sponsor-task-name").textContent = task.title || "Канал задания";
+      const title = task.title || partnerText("Канал задания","Partner channel");
+      $("p-sponsor-task-name").textContent = title;
       $("p-sponsor-task-link").href = task.invite_url || "https://t.me/";
       $("sponsor-task-dialog-link").href = $("p-sponsor-task-link").href;
-      $("sponsor-task-dialog-name").textContent = task.title || "Канал задания";
+      $("sponsor-task-dialog-name").textContent = title;
       const earned = task.earned === true, revoked = task.revoked === true;
-      $("p-sponsor-task-copy").textContent = earned ? "Бонус получен" : revoked ? "Бонус снят после подтверждённой отписки" : "Подпишись и получи +10 билетов";
-      for (const id of ["p-sponsor-task-link", "p-sponsor-task-check", "sponsor-task-dialog-link", "sponsor-task-dialog-check"]) $(id).classList.toggle("hidden", earned || revoked);
+      $("p-sponsor-task-copy").textContent = earned ? partnerText("Бонус получен", "Bonus claimed") : revoked ? partnerText("Бонус снят после отписки", "Bonus removed after leaving") : partnerText("При отписке бонус сгорит", "Leaving the channel removes the bonus");
+      if (!sponsorTaskDialogShown && scrolledToTasks) requestAnimationFrame(showSponsorTaskOffer);
+      if (!participant && !earned && !revoked)
+        $("p-sponsor-task-copy").textContent = partnerText("Сначала вступи в розыгрыш через бота", "Join the giveaway in the bot first");
+      for (const id of ["p-sponsor-task-link", "p-sponsor-task-check", "sponsor-task-dialog-link", "sponsor-task-dialog-check"]) $(id).classList.toggle("hidden", !participant || earned || revoked);
     }
     function ledger(values) {
       const sources = [["ticket","Участие","join"], ["friend","Друзья","friends"],
         ["case","Кейсы","case"], ["quiz","Викторина","quiz"], ["chest","Сундук","chest"],
-        ["game","Цыпа-бум","game"], ["calendar","Недельные награды","weekly"], ["ticket","Задание партнёра","sponsor_task"], ["boost","Апгрейд билетов","ticket_upgrade"]];
+        ["game","Цыпа-бум","game"], ["calendar","Недельные награды","weekly"], ["ticket",partnerText("Задание партнёра","Partner task"),"sponsor_task"], ["boost","Апгрейд билетов","ticket_upgrade"]];
       const rows = [];
       for (const [image, title, source] of sources) {
         const value = values[source];
@@ -2764,6 +2831,7 @@
       $("p-ref-case").classList.toggle("hidden", !referrals.case_ready);
       daily(data);
       weekly(data);
+      participant = Number(data.giveaway.tickets) > 0;
       sponsorTaskState(data.sponsor_task);
       ledger(data.ledger);
     }
@@ -2811,6 +2879,7 @@
     }
     $("p-refresh").addEventListener("click", () => request());
     document.addEventListener("sponsor-access", e => {
+      if (!e.detail.allowed && sponsorTaskDialog.open) sponsorTaskDialog.close();
       if (e.detail.allowed && !$("tab-progress").classList.contains("hidden") && !document.hidden) request();
     });
     return { refresh() { request(); } };
@@ -4172,6 +4241,7 @@
   document.addEventListener("ticket-upgrade-complete", () => PROGRESS.refresh());
 
   const MINE = window.createMine?.({api: API, telegram: tg, sounds: SFX});
+  const ECHO = window.createMineEcho?.(SFX,tg);
   document.addEventListener("mine-complete", () => PROGRESS.refresh());
 
   function showTab(name) {
@@ -4186,6 +4256,7 @@
     $("tab-case").classList.toggle("hidden", name !== "case");
     $("tab-tourney").classList.toggle("hidden", name !== "tourney");
     $("tab-mine").classList.toggle("hidden", name !== "mine");
+    if (name !== "mine") ECHO?.leave();
     MINE?.setVisible(name === "mine");
     $("tab-reviews").classList.toggle("hidden", name !== "reviews");
     if (name === "reviews") {

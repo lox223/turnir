@@ -150,6 +150,19 @@
     <path d="M5 5H25" stroke="#ffe879" stroke-width="2"/>
   `,'mine-ticket');
 
+  // Crystal colour and cluster size follow the confirmed reward.
+  const shard = (x,y,angle,size) => `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
+    <path d="M-9 -19 0 -32 8 -22 7 -3 0 1 -7 -3Z" fill="currentColor" stroke="#0a1730" stroke-width="1.5"/>
+    <path d="M-8 -19 0 -30 -3 -17 -6 -4Z" fill="#fff" opacity=".8"/>
+    <path d="M0 -30 7 -22 3 -18 -3 -17Z" fill="white" opacity=".45"/>
+    <path d="M3 -18 7 -22 6 -4 0 0Z" fill="#322051" opacity=".56"/>
+    <path d="M-7 -19 -3 -17 3 -18" stroke="#fff" fill="none"/></g>`;
+  const findArt = reward => svg('0 0 72 44',
+    '<ellipse cx="36" cy="38" rx="24" ry="3" fill="currentColor" opacity=".45"/>' +
+    (reward===10 ? shard(24,38,-55,.65)+shard(48,38,53,.68) : '') +
+    (reward>=5 ? shard(30,38,-25,.88)+shard(42,38,27,.83) : '') +
+    shard(36,38,5,1.08)+sparkle(30,16,.55)+sparkle(51,10,.37),'mine-find');
+
   window.createMineArt = (board, buttons, sounds, telegram) => {
     const scene=board.parentElement, root=scene.closest('#tab-mine');
     const tool=root.querySelector('.mine-tool'), counter=root.querySelector('#mine-total');
@@ -173,7 +186,7 @@
         const value=find?String(reward):'';
         if(out.dataset.value!==value) {
           out.dataset.value=value;
-          out.innerHTML=!find?'':reward?'+'+reward+ticket:rubble;
+          out.innerHTML=!find?'':reward ? findArt(reward)+'<span class="mine-earned">+'+reward+ticket+'</span>' : rubble;
         }
         b.classList.toggle('empty',reward===0);
         b.classList.toggle('vein',reward===5);
