@@ -3,18 +3,18 @@
   'use strict';
   const COPY = {
     ru: {
-      title:'Экспедиция', subtitle:'Глубже — интереснее. Руда остаётся с тобой.', start:'Начать спуск', resume:'Продолжить спуск', end:'На поверхность', hit:'Ударить', wait:'Проверяем…', refresh:'Обновить', retry:'Повторить запрос',
+      title:'Экспедиция', subtitle:'Наметь тоннель от флага до выхода. Оставь заряд на жилы руды.', start:'Начать спуск', resume:'Продолжить спуск', end:'На поверхность', hit:'Ударить', wait:'Проверяем…', refresh:'Обновить', retry:'Повторить запрос',
       ore:'Руда', depth:'Глубина', record:'Рекорд', pick:'Кирка', level:'ур.', upgrade:'Улучшить', max:'Максимальный уровень', power:'Сила удара', collection:'Коллекция кристаллов', goals:'Цели на сегодня', reward:'Забрать', claimed:'Получено', active:'активной игры', rocks:'камней', boss:'страж', bosses:'Стражи', perfect:'Точный удар', combo:'Комбо', normal:'Есть трещина', broken:'Камень расколот', scout:'Разведчик', delver:'В глубину', guardian:'Победитель стража',
-      shale:'Сланец', limestone:'Известняк', basalt:'Базальт', obsidian:'Обсидиан', guardianRock:'Страж пласта', ready:'Нажми «Начать спуск». Билеты и руда — разные награды.', timing:'Попади в бирюзовую зону', noNoise:'Только звуки ударов и находок. Без фонового шума.', noTickets:'Три раскопки, «Эхо» и ещё до 5 билетов за цели экспедиции в сутки.', rules:'Как играть', rule1:'Удары по бирюзовой зоне дают комбо и сильнее раскалывают камень. Стражи появляются на границах пластов.', rule2:'Руда нужна только для кирки. Её нельзя купить, обменять на деньги или билеты. Коллекция и рекорды сохраняются.', rule3:'Цели считают активную игру, а не ожидание. Для билетов нужны участие в открытом розыгрыше и подписка спонсора. Сброс — 00:00 UTC.',
+      shale:'Сланец', limestone:'Известняк', basalt:'Базальт', obsidian:'Обсидиан', guardianRock:'Страж пласта', ready:'Нажми «Начать спуск». Билеты и руда — разные награды.', timing:'Попади в бирюзовую зону', noNoise:'Только звуки ударов и находок. Без фонового шума.', noTickets:'Три раскопки, «Эхо» и ещё до 5 билетов за цели экспедиции в сутки.', rules:'Как играть', rule1:'Каждый шаг тратит заряд. Жила ◆ даёт две дополнительные руды, а в зале стража нужно пройти через печать ✧.', rule2:'Руда нужна только для кирки. Её нельзя купить, обменять на деньги или билеты. Коллекция и рекорды сохраняются.', rule3:'Цели считают активную игру, а не ожидание. Для билетов нужны участие в открытом розыгрыше и подписка спонсора. Сброс — 00:00 UTC.',
       rich_vein:'Богатая жила: больше руды', crystal_grotto:'Кристальная пещера: ищи редкие находки', falling_rocks:'Обвал: плотнее порода', calm:'Тихий пласт', remaining:'камней осталось',
-      jade:'Нефрит', amber:'Янтарь', amethyst:'Аметист', sapphire:'Сапфир', ruby:'Рубин', star:'Звёздный кристалл', rare:'Редкий', found:'Найдено', newBest:'Новый рекорд', treasure:'Тайник с рудой', summary:'Экспедиция сохранена', duration:'В шахте', activeTime:'Активно', tickets:'Билеты', earnedOre:'Добыто руды', total:'За эту сессию', improveHint:'Улучшай кирку за руду. Лимит билетов не меняется.', signIn:'Открой шахту через бота в Telegram.', offline:'Ответ не подтверждён. Повтори запрос: награда не удвоится.', blocked:'Сначала запусти бота и пройди проверку.', slow:'Слишком быстрый удар. Дождись следующей зоны.', stale:'Камень уже изменился. Обновляю спуск.', notReady:'Цель ещё не выполнена.', noOre:'Пока не хватает руды.', expired:'Сессия сохранена. Начни новый спуск.', failure:'Не удалось загрузить экспедицию.', saved:'Прогресс сохранён на сервере.', rewardAdded:'Билеты начислены', oreAdded:'Руда получена', sessionOnly:'Билеты считаются только после подтверждения сервера.', meter:'м', aboutTime:'Обычно 5–10 минут, без обязательного таймера.', locked:'Сначала подтверди подписку основного спонсора.', goDaily:'Дневные раскопки', goEcho:'Эхо шахты', finishConfirm:'Завершить текущий спуск? Руда и коллекция сохранятся.', confirm:'Завершить', cancel:'Продолжить играть', goalTime:'Активное время', rewardsLeft:'Цели дают ещё до +5 билетов за день.'
+      jade:'Нефрит', amber:'Янтарь', amethyst:'Аметист', sapphire:'Сапфир', ruby:'Рубин', star:'Звёздный кристалл', rare:'Редкий', found:'Найдено', newBest:'Новый рекорд', treasure:'Тайник с рудой', summary:'Экспедиция сохранена', duration:'В шахте', activeTime:'Активно', tickets:'Билеты', earnedOre:'Добыто руды', total:'За эту сессию', improveHint:'Каждый уровень кирки даёт дополнительный заряд на маршрут.', signIn:'Открой шахту через бота в Telegram.', offline:'Ответ не подтверждён. Повтори запрос: награда не удвоится.', blocked:'Сначала запусти бота и пройди проверку.', slow:'Слишком быстрый удар. Дождись следующей зоны.', stale:'Камень уже изменился. Обновляю спуск.', notReady:'Цель ещё не выполнена.', noOre:'Пока не хватает руды.', expired:'Сессия сохранена. Начни новый спуск.', failure:'Не удалось загрузить экспедицию.', saved:'Прогресс сохранён на сервере.', rewardAdded:'Билеты начислены', oreAdded:'Руда получена', sessionOnly:'Билеты считаются только после подтверждения сервера.', meter:'м', aboutTime:'Обычно 5–10 минут, без обязательного таймера.', locked:'Сначала подтверди подписку основного спонсора.', goDaily:'Дневные раскопки', goEcho:'Эхо шахты', finishConfirm:'Завершить текущий спуск? Руда и коллекция сохранятся.', confirm:'Завершить', cancel:'Продолжить играть', goalTime:'Активное время', rewardsLeft:'Цели дают ещё до +5 билетов за день.'
     },
     en: {
-      title:'Expedition', subtitle:'Go deeper. Keep everything you discover.', start:'Start descent', resume:'Resume descent', end:'Return to surface', hit:'Strike', wait:'Checking…', refresh:'Refresh', retry:'Retry request',
+      title:'Expedition', subtitle:'Plan a tunnel from the flag to the exit. Save charge for ore pockets.', start:'Start descent', resume:'Resume descent', end:'Return to surface', hit:'Strike', wait:'Checking…', refresh:'Refresh', retry:'Retry request',
       ore:'Ore', depth:'Depth', record:'Best depth', pick:'Pickaxe', level:'lv.', upgrade:'Upgrade', max:'Maximum level', power:'Strike power', collection:'Crystal collection', goals:'Today’s goals', reward:'Claim', claimed:'Claimed', active:'active play', rocks:'rocks', boss:'guardian', bosses:'Guardians', perfect:'Perfect strike', combo:'Combo', normal:'A crack!', broken:'Rock shattered', scout:'Scout', delver:'Delver', guardian:'Guardian breaker',
-      shale:'Shale', limestone:'Limestone', basalt:'Basalt', obsidian:'Obsidian', guardianRock:'Stratum guardian', ready:'Start a descent. Tickets and ore are separate rewards.', timing:'Strike inside the teal zone', noNoise:'Only strikes and discoveries. No background noise.', noTickets:'Three daily digs, Mine echo, plus up to 5 expedition goal tickets a day.', rules:'How to play', rule1:'Striking in the teal zone builds combos and breaks rocks faster. Guardians protect stratum boundaries.', rule2:'Ore upgrades your pickaxe only. No purchases, cash value or ticket exchange. Collections and records persist.', rule3:'Goals count active play, not waiting. Tickets require an open giveaway, participation and sponsor membership. Resets at 00:00 UTC.',
+      shale:'Shale', limestone:'Limestone', basalt:'Basalt', obsidian:'Obsidian', guardianRock:'Stratum guardian', ready:'Start a descent. Tickets and ore are separate rewards.', timing:'Strike inside the teal zone', noNoise:'Only strikes and discoveries. No background noise.', noTickets:'Three daily digs, Mine echo, plus up to 5 expedition goal tickets a day.', rules:'How to play', rule1:'Each step spends charge. Ore pockets ◆ yield two extra ore each. Visit the seal ✧ to pass a guardian.', rule2:'Ore upgrades your pickaxe only. No purchases, cash value or ticket exchange. Collections and records persist.', rule3:'Goals count active play, not waiting. Tickets require an open giveaway, participation and sponsor membership. Resets at 00:00 UTC.',
       rich_vein:'Rich vein: more ore', crystal_grotto:'Crystal grotto: seek rare finds', falling_rocks:'Cave-in: tougher rock', calm:'Quiet stratum', remaining:'rocks left',
-      jade:'Jade', amber:'Amber', amethyst:'Amethyst', sapphire:'Sapphire', ruby:'Ruby', star:'Star crystal', rare:'Rare', found:'Found', newBest:'New personal best', treasure:'Ore cache', summary:'Expedition saved', duration:'In the mine', activeTime:'Active play', tickets:'Tickets', earnedOre:'Ore mined', total:'This session', improveHint:'Upgrade with ore. Ticket limits stay the same.', signIn:'Open the mine through the Telegram bot.', offline:'No confirmation. Retry safely: rewards cannot be duplicated.', blocked:'Start the bot and complete verification first.', slow:'Too fast. Wait for the next strike window.', stale:'The rock has changed. Refreshing your descent.', notReady:'This goal is not complete yet.', noOre:'Not enough ore yet.', expired:'Session saved. Start another descent.', failure:'Could not load the expedition.', saved:'Progress saved on the server.', rewardAdded:'Tickets added', oreAdded:'Ore collected', sessionOnly:'Tickets count only after server confirmation.', meter:'m', aboutTime:'Usually 5–10 minutes. No mandatory countdown.', locked:'Confirm the main sponsor subscription first.', goDaily:'Daily digs', goEcho:'Mine echo', finishConfirm:'End this descent? Your ore and collection will be saved.', confirm:'End descent', cancel:'Keep playing', goalTime:'Active time', rewardsLeft:'Goals add up to 5 tickets a day.'
+      jade:'Jade', amber:'Amber', amethyst:'Amethyst', sapphire:'Sapphire', ruby:'Ruby', star:'Star crystal', rare:'Rare', found:'Found', newBest:'New personal best', treasure:'Ore cache', summary:'Expedition saved', duration:'In the mine', activeTime:'Active play', tickets:'Tickets', earnedOre:'Ore mined', total:'This session', improveHint:'Each pick upgrade adds one charge to every route.', signIn:'Open the mine through the Telegram bot.', offline:'No confirmation. Retry safely: rewards cannot be duplicated.', blocked:'Start the bot and complete verification first.', slow:'Too fast. Wait for the next strike window.', stale:'The rock has changed. Refreshing your descent.', notReady:'This goal is not complete yet.', noOre:'Not enough ore yet.', expired:'Session saved. Start another descent.', failure:'Could not load the expedition.', saved:'Progress saved on the server.', rewardAdded:'Tickets added', oreAdded:'Ore collected', sessionOnly:'Tickets count only after server confirmation.', meter:'m', aboutTime:'Usually 5–10 minutes. No mandatory countdown.', locked:'Confirm the main sponsor subscription first.', goDaily:'Daily digs', goEcho:'Mine echo', finishConfirm:'End this descent? Your ore and collection will be saved.', confirm:'End descent', cancel:'Keep playing', goalTime:'Active time', rewardsLeft:'Goals add up to 5 tickets a day.'
     }
   };
   const CRYSTALS = ['jade','amber','amethyst','sapphire','ruby','star'];
@@ -57,8 +57,9 @@
     let particles=[], particleFrame=0, effectTimer=0, impactTimer=0, reformTimer=0, lastDraw=0, hitAnimations=[];
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const storageKey='yooskins.mine.expedition.pending.v1.'+(telegram?.initDataUnsafe?.user?.id||'guest');
-    try { const p=JSON.parse(localStorage.getItem(storageKey)); if(p&&/^[a-f0-9]{32}$/.test(p.request_id)&&/^expedition_(start|hit|upgrade|claim|end)$/.test(p.action)) pending=p; } catch(_) { /* Optional storage. */ }
+    try { const p=JSON.parse(localStorage.getItem(storageKey)); if(p&&/^[a-f0-9]{32}$/.test(p.request_id)&&/^expedition_(start|hit|route|upgrade|claim|end)$/.test(p.action)) pending=p; } catch(_) { /* Optional storage. */ }
     root.innerHTML=`<div class="mx-scene" id="mx-scene" data-rock="shale"><img class="mx-cavern" src="mine-cavern.svg?v=1" alt="" draggable="false"><div class="mx-atmosphere" aria-hidden="true"></div><div class="mx-hud"><div><span data-mx-copy="depth"></span><strong id="mx-depth">0 <small>m</small></strong></div><div class="mx-ore"><span data-mx-copy="ore"></span><strong id="mx-ore">0</strong></div><div><span data-mx-copy="record"></span><strong id="mx-best">0 <small>m</small></strong></div></div><div class="mx-scene-top"><b id="mx-combo"></b></div><p id="mx-event" class="mx-event"></p><button type="button" class="mx-rock" id="mx-rock" aria-describedby="mx-timing-label"><span class="mx-rock-art" id="mx-rock-art"></span></button><span class="mx-impact" id="mx-impact" aria-hidden="true"></span><div class="mx-rock-caption"><strong id="mx-rock-name"></strong><span id="mx-hp"></span></div><canvas id="mx-fx" aria-hidden="true"></canvas><span class="mx-hand-tool" id="mx-hand-tool" aria-hidden="true">${pickArt}</span><div class="mx-find" id="mx-find" aria-live="polite"></div></div>
+      <section id="mx-survey" hidden><header><strong id="mx-map-title"></strong><b id="mx-map-meter"></b></header><p id="mx-map-help"></p><div id="mx-map"></div><footer><button type="button" id="mx-back"></button><button type="button" id="mx-commit"></button></footer></section>
       <div class="mx-timing-wrap" id="mx-timing-wrap"><p id="mx-timing-label"></p><div class="mx-timing" aria-hidden="true"><i class="mx-target" id="mx-target"></i><i class="mx-marker" id="mx-marker"></i></div></div>
       <div class="mx-controls"><button type="button" class="mx-primary" id="mx-action"></button><button type="button" class="mx-secondary" id="mx-end"></button></div>
       <p class="mx-status" id="mx-status" role="status" aria-live="polite"></p><button type="button" class="mx-retry" id="mx-retry" hidden></button>
@@ -82,7 +83,61 @@
       const rows=[[text('depth'),int(data.depth)+' '+text('meter')],[text('activeTime'),formatTime(data.active_seconds)],[text('earnedOre'),int(data.ore??data.ore_earned)],[text('tickets'),int(data.mine_tickets??data.tickets)]];
       $('mx-summary-values').replaceChildren(...rows.map(([name,value])=>{const el=document.createElement('p'),b=document.createElement('b');el.textContent=name+' ';b.textContent=value;el.append(b);return el;}));
     }
+    const bilingual=(ru,en)=>document.documentElement.lang==='en'?en:ru;
+    let routeId=null, path=[];
+    function surveyView(){
+      const board=state?.rock?.survey;
+      const panel=$('mx-survey');
+      panel.hidden=!board;
+      $('mx-scene').classList.toggle('surveying',Boolean(board));
+      if(!board)return;
+      if(routeId!==state.rock.id){routeId=state.rock.id;path=[board.entry];}
+      const tip=path[path.length-1], ended=tip===board.exit;
+      const charge=board.charge+state.profile.pick_level-1;
+      const left=charge-path.slice(1).reduce((sum,i)=>sum+board.cost[i],0);
+      const charged=board.seal==null||path.includes(board.seal);
+      const pockets=board.ore.filter(i=>path.includes(i)).length;
+      $('mx-map-title').textContent=bilingual('План выработки','Tunnel survey');
+      $('mx-map-meter').textContent='⚡ '+left+' / '+charge+'   ◆ '+pockets+'/3';
+      $('mx-map-help').textContent=board.seal!=null?bilingual('Пройди через печать ✧ и доберись до выхода ↓.','Visit the seal ✧ before reaching the exit ↓.'):bilingual('Веди тоннель к ↓. Число — расход заряда, ◆ даёт +2 руды.','Dig towards ↓. Numbers show charge cost. Each ◆ earns 2 extra ore.');
+      $('mx-back').textContent=bilingual('↶ Шаг назад','↶ Undo step');
+      $('mx-back').disabled=busy||!!pending||path.length<2;
+      $('mx-commit').textContent=bilingual('Спуститься ↓','Descend ↓');
+      $('mx-commit').disabled=busy||!!pending||!ended||!charged;
+      const nodes=board.cost.map((cost,i)=>{
+        const tile=document.createElement('button');
+        tile.type='button';
+        const index=path.indexOf(i);
+        const adjacent=Math.abs(tip%5-i%5)+Math.abs(Math.floor(tip/5)-Math.floor(i/5))===1;
+        const open=adjacent&&!ended&&index<0&&cost<=left&&(i!==board.exit||charged);
+        tile.className='survey-tile material-'+cost+(index>=0?' dug':'')+(open?' reachable':'')+(i===tip?' current':'');
+        tile.disabled=busy||!!pending||!open;
+        const mark=document.createElement('b'),number=document.createElement('small');
+        mark.textContent=i===board.exit?'↓':i===board.entry?'⚑':i===board.seal?'✧':board.ore.includes(i)?'◆':index>=0?'•':'';
+        tile.dataset.kind=i===board.exit?'exit':board.ore.includes(i)?'ore':'rock';
+        number.textContent=i===board.entry?'':String(cost);
+        if(index>=0){
+          for(const neighbor of [path[index-1],path[index+1]]){
+            if(neighbor==null)continue;
+            const rail=document.createElement('i');
+            const side=({'-5':'north','1':'east','5':'south','-1':'west'})[neighbor-i];
+            rail.className='map-rail '+side;
+            tile.append(rail);
+          }
+        }
+        tile.append(mark,number);
+        const kind=i===board.exit?bilingual('Выход','Exit'):i===board.seal?bilingual('Печать','Seal'):board.ore.includes(i)?text('ore'):text('rocks');
+        tile.setAttribute('aria-label',kind+' '+(i+1)+' · ⚡ '+cost);
+        tile.onclick=()=>{path.push(i);surveyView();try{sounds?.mineHit?.(board.ore.includes(i)?1:0);}catch(_){}};
+        return tile;
+      });
+      $('mx-map').replaceChildren(...nodes);
+    }
+    $('mx-back').onclick=()=>{if(path.length>1)path.pop();surveyView();};
+    $('mx-commit').onclick=()=>act('expedition_route',{session_id:state.session.id,rock_id:state.rock.id,path:path.map(i=>String.fromCharCode(97+i)).join('')});
     function controls(){
+      surveyView();
+      $("mx-action").hidden=Boolean(state?.rock?.survey);
       const active=Boolean(state?.session&&state.session.status!=='ended'&&state.session.status!=='closed');
       $('mx-rock').disabled=busy||!active||!!pending||!onScreen();
       $('mx-action').disabled=busy||!!pending||window.YooSponsor?.allowed===false||!state;
@@ -135,7 +190,7 @@
       $('mx-combo').textContent=s?.combo>1?text('combo')+' ×'+int(s.combo):'';
       $('mx-event').textContent=state.event?text(state.event.kind)+' · '+int(state.event.remaining):'';
       $('mx-event').hidden=!state.event;
-      $('mx-timing-wrap').hidden=!r;$('mx-timing-label').textContent=text('timing');
+      $('mx-timing-wrap').hidden=!r||Boolean(r.survey);$('mx-timing-label').textContent=text('timing');
       const from=Number(r?.window_start??.38),to=Number(r?.window_end??.62);
       $('mx-target').style.left=(from*100)+'%';$('mx-target').style.width=((to-from)*100)+'%';
       if(r?.id!==oldRock) $('mx-scene').classList.remove('mx-perfect','mx-broken');
@@ -187,7 +242,9 @@
       if(result.action==='expedition_hit'||result.perfect!==undefined){
         $('mx-scene').classList.toggle('mx-perfect',Boolean(result.perfect));
         $('mx-scene').classList.toggle('mx-broken',Boolean(result.broken));
-        message(result.broken?'broken':result.perfect?'perfect':'normal',Boolean(result.perfect));
+        if(result.action==='expedition_route'){
+          $('mx-status').textContent=bilingual('Проход открыт','Tunnel opened')+' · +'+result.ore+' '+text('ore').toLowerCase();
+        }else message(result.broken?'broken':result.perfect?'perfect':'normal',Boolean(result.perfect));
         const impact=()=>{
           if(!onScreen()) return;
           try{sounds?.mineHit?.(result.perfect?1:0);telegram?.HapticFeedback?.impactOccurred?.(result.broken?'medium':'light');}catch(_){}
@@ -227,9 +284,9 @@
     }
     function startClock(){
       cancelAnimationFrame(frame);frame=0;
-      if(!onScreen()||!state?.rock)return;
+      if(!onScreen()||!state?.rock||state.rock.survey)return;
       const tick=()=>{
-        if(!onScreen()||!state?.rock)return;
+        if(!onScreen()||!state?.rock||state.rock.survey)return;
         const r=state.rock, now=(Date.now()+clockOffset)/1000, period=Number(r.period)||1.8;
         const phase=(((now-r.issued_at)/period)%1+1)%1;
         const hot=phase>=(r.window_start??.38)&&phase<=(r.window_end??.62);

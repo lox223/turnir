@@ -37,9 +37,16 @@ window.createMineEcho = (sounds, telegram, service) => {
   function stop(){run++;token=null;flash='';retryRequest=null;clearTimeout(timer);clearLights();phase='ready';cursor=score=0;pattern=[];}
   function draw(){
     const hints={saving:text('Проверяем…','Checking…'),retry:text('Нет связи','Offline'),ready:text('Повтори мелодию','Repeat the melody'),show:text('Запоминай','Watch closely'),turn:text('Твой ход','Your turn'),win:text('Верно!','Perfect!'),end:text('Серия завершена','Streak over')};
-    $('echo-status').textContent=hints[phase];$('echo-score').textContent=score;$('echo-best').textContent=best;room.dataset.phase=phase;
+    const rule=score%3===1?text('С конца','Reverse order'):score%3===2?text('Зеркало ↔','Mirror ↔'):text('По порядку','In order');
+    room.dataset.echoRule=String(score%3);
+    $('echo-status').textContent=['show','turn'].includes(phase)?hints[phase]+' · '+rule:hints[phase];$('echo-score').textContent=score;$('echo-best').textContent=best;room.dataset.phase=phase;
     start.textContent=phase==='retry'?text('Повторить запрос','Retry request'):phase==='end'?text('Ещё раз','Play again'):['show','turn','win'].includes(phase)?text('Начать заново','Restart'):text('Начать игру','Play');
     start.disabled=phase==='saving'||mode==='loading';rewards();
+    if(phase==='show'||phase==='turn')$('echo-info').textContent=[
+      text('Повтори ноты в том же порядке.','Repeat the notes in order.'),
+      text('Сначала последняя нота, затем двигайся к первой.','Start with the last note and work back to the first.'),
+      text('Сохрани порядок. Для каждой ноты нажми отражение в том же ряду.','Keep the order. Tap each note’s mirror image in the same row.')
+    ][score%3];
     track.replaceChildren(...Array.from({length:pattern.length||3},(_,i)=>{const el=document.createElement('i');if(i<cursor)el.className='filled';return el;}));
     pads.forEach((p,i)=>{p.disabled=phase!=='turn';p.setAttribute('aria-label',text('Кристалл ','Crystal ')+(i+1));});
   }
@@ -67,7 +74,9 @@ window.createMineEcho = (sounds, telegram, service) => {
   function light(i,wrong=false){clearLights();pads[i].classList.add(wrong?'wrong':'lit');flashTimer=setTimeout(clearLights,phase==='show'?360:210);if(!document.hidden){try{sounds?.echoNote?.(wrong?-1:i);}catch(_){}}}
   function next(){
     if(!active||!token)return;flash='';answer=[];phase='show';cursor=0;draw();let step=0;
-    const play=()=>{if(!active||phase!=='show'||document.hidden)return;if(step===pattern.length){phase='turn';draw();return;}light(pattern[step++]);timer=setTimeout(play,Math.max(500,690-score*16));};
+    const play=()=>{if(!active||phase!=='show'||document.hidden)return;if(step===pattern.length){phase='turn';draw();return;}const note=pattern[score%3===1?pattern.length-1-step:step];
+      const shown=score%3===2?3*Math.floor(note/3)+2-note%3:note;
+      light(shown);step++;timer=setTimeout(play,Math.max(500,690-score*16));};
     timer=setTimeout(play,400);
   }
   function guess(i){

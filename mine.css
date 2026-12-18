@@ -189,3 +189,14 @@ html[lang="en"] #tab-mine [lang="ru"],html:not([lang="en"]) #tab-mine [lang="en"
 .mine-gold .mine-pick path[fill="#243c56"] { fill:#83421a; }
 .mine-gold .mine-tool .mine-pick { filter:drop-shadow(0 0 7px #ffae236b); }
 .echo-mode .mine-fx { display:none; }
+
+#mine-sonar {margin:12px 0;padding:14px 16px;border:1px solid #426761;border-radius:12px;background:linear-gradient(115deg,#153b37,#152832);color:#e6f8f0}
+#mine-sonar b {font:700 17px monospace;letter-spacing:2px;white-space:pre;color:#a6f1cb}
+#mine-sonar p,#mine-sonar-result {margin:6px 0 0;font-size:13px;line-height:1.4}
+#mine-sonar-result{color:#a6f1cb}
+#mine-board button:nth-child(1)::before,#mine-board button:nth-child(3)::before{position:absolute;top:3px;left:5px;z-index:3;color:#abefce;font:700 12px monospace}
+#mine-board button:nth-child(1)::before{content:'A'}
+#mine-board button:nth-child(3)::before{content:'B'}
+#echo-room[data-echo-rule="1"] #echo-status {color:#ffca87}
+#echo-room[data-echo-rule="2"] #echo-status {color:#ceb3ff}
+#echo-room[data-echo-rule="2"] #echo-pads {background:linear-gradient(90deg,transparent 49.6%,#b69abf70 50%,transparent 50.4%)}

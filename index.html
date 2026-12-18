@@ -575,8 +575,8 @@
 <link rel="stylesheet" href="ui-refresh.css?v=brand-3d-1216">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
-<link rel="stylesheet" href="mine.css?v=expedition-1218">
-<link rel="stylesheet" href="mine-expedition.css?v=cavern-0260">
+<link rel="stylesheet" href="mine.css?v=survey-0261">
+<link rel="stylesheet" href="mine-expedition.css?v=survey-0261">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <link rel="stylesheet" href="prizes.css?v=1">
 <link rel="stylesheet" href="ticket-hub.css?v=partner-2">
@@ -849,7 +849,7 @@
   </section>
 
   <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
-    <header class="section-heading"><h1 id="mine-heading">Эхо шахты</h1><p class="sub" id="mine-hint"><span lang="ru">Нажми на камень или удерживай и отпусти на бирюзовом кольце.</span><span lang="en">Tap a rock or hold and release when the ring turns teal.</span><span class="echo-tip" lang="ru">Запомни, как загораются кристаллы, и повтори в том же порядке.</span><span class="echo-tip" lang="en">Watch the crystals light up, then tap them in the same order.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
+    <header class="section-heading"><h1 id="mine-heading">Эхо шахты</h1><p class="sub" id="mine-hint"><span lang="ru">Выбери клетку по показаниям датчиков и раскопай её киркой.</span><span lang="en">Use the sensors to choose a tile, then dig with your pickaxe.</span><span class="echo-tip" lang="ru">Следи за кристаллами и правилом раунда.</span><span class="echo-tip" lang="en">Watch the crystals and follow the rule for this round.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
     <div class="mine-modes" role="group" aria-labelledby="mine-heading">
       <button type="button" aria-pressed="false" id="mine-explore" aria-controls="mine-expedition"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 5 16 3-5 3 5 5-16M4 4h16M7 11h10"/></svg><span lang="ru">Экспедиция</span><span lang="en">Expedition</span></button>
       <button type="button" aria-pressed="true" id="mine-daily" aria-controls="mine-shift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M9 5Q17 2 20 15L14 10 9 5ZM3 21l1-4 3 3Z"/></svg><span lang="ru">Раскопки</span><span lang="en">Daily digs</span></button>
@@ -857,6 +857,7 @@
     </div>
     <div id="mine-expedition" hidden></div>
     <div id="mine-shift">
+    <section id="mine-sonar" hidden data-original-language><b id="mine-sonar-readings"></b><p id="mine-sonar-caption"></p></section><p id="mine-sonar-result" role="status" data-original-language></p>
     <div class="mine-console"><span class="mine-charge" aria-hidden="true"><i></i><i></i><i></i></span><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
     <div class="mine-scene"><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
     <button id="mine-mastery" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 15 9M9 5Q17 2 20 15L14 10 9 5ZM3 21l1-4 3 3Z"/></svg><span></span><b></b></button>
@@ -1287,9 +1288,9 @@
 
 <script src="sponsor-gate.js?v=sponsor-task-0248"></script>
 <script src="mine-art.js?v=expedition-1218"></script>
-<script src="mine.js?v=expedition-1218"></script>
-<script src="mine-echo.js?v=expedition-1"></script>
-<script src="mine-expedition.js?v=cavern-0260"></script>
+<script src="mine.js?v=survey-0261"></script>
+<script src="mine-echo.js?v=survey-0261"></script>
+<script src="mine-expedition.js?v=survey-0261"></script>
 <script src="prizes.js?v=1"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>

@@ -22,7 +22,27 @@
         ['available','no_giveaway','join','exhausted'].includes(data.status) &&
         data.dug.every(d=>d && Number.isInteger(d.cell) && d.cell>=0 && d.cell<12 && [0,2,5,10].includes(d.reward));
     }
+    const local=(ru,en)=>document.documentElement.lang==='en'?en:ru;
+    function sampleCell(data){
+      const free=buttons.map((_,i)=>i).filter(i=>!data.dug.some(d=>d.cell===i));
+      let hash=2166136261;
+      for(const c of data.day+':'+data.dug.map(d=>d.cell).join('.')+':'+(telegram?.initDataUnsafe?.user?.id||0)){
+        hash=Math.imul(hash^c.charCodeAt(0),16777619);
+      }
+      return free[(hash>>>0)%free.length];
+    }
+    function paintSonar(){
+      const panel=$('mine-sonar');
+      if(!panel)return;
+      panel.hidden=snapshot?.status!=='available';
+      if(panel.hidden)return;
+      const target=sampleCell(snapshot);
+      const row=Math.floor(target/3),col=target%3;
+      $('mine-sonar-readings').textContent='A  '+(row+col)+'     B  '+(row+2-col);
+      $('mine-sonar-caption').textContent=local('Найди образец по двум датчикам. A и B в верхних углах показывают расстояние в шагах по горизонтали и вертикали.','Locate the sample. Sensors A and B in the top corners show distance in horizontal and vertical steps.');
+    }
     function draw() {
+      paintSonar();
       const allowed=window.YooSponsor?.allowed !== false;
       for(let i=0;i<buttons.length;i++) {
         const button=buttons[i], result=snapshot?.dug.find(d=>d.cell===i);
@@ -77,6 +97,7 @@
     async function dig(cell) {
       if(busy || window.YooSponsor?.allowed===false) return;
       if(!pending && (!snapshot || snapshot.status!=='available' || snapshot.dug.some(d=>d.cell===cell))) return;
+      const sample=snapshot?.status==="available"?sampleCell(snapshot):null;
       const retry=Boolean(pending);
       busy=true;
       if(!pending) {
@@ -112,6 +133,10 @@
             try { art?.reveal(button,r.reward,!retry); sounds?.mineReward?.(r.reward); } catch(_) { /* Receipt is final. */ }
             try { telegram?.HapticFeedback?.notificationOccurred?.(r.reward ? 'success':'warning'); } catch(_) { /* Optional haptics. */ }
           }
+        }
+        if(!retry&&sample!=null){
+          const detail=$('mine-sonar-result');
+          if(detail)detail.textContent=sample===cell?local('Образец найден!','Sample located!'):local('Образец был в клетке ','The sample was in cell ')+(sample+1)+'.';
         }
         document.dispatchEvent(new CustomEvent('mine-complete'));
       } catch(e) {
