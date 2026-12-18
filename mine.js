@@ -42,6 +42,7 @@
     function render(data) {
       if(!validState(data)) throw new Error(tr('Не удалось загрузить шахту.'));
       snapshot=data;
+      document.dispatchEvent(new CustomEvent('mine-state'));
       clearTimeout(highlightTimer); clearTimeout(resetTimer);
       const left=(data.highlight_until-data.server_time)*1000;
       tab.classList.toggle('mine-new',left>0);
@@ -70,7 +71,7 @@
       if(busy || window.YooSponsor?.allowed===false) return;
       busy=true; draw();
       try { const data=await call({action:'state'}); render(data.mine); }
-      catch(e) { snapshot=null; message(e.message); }
+      catch(e) { snapshot=null; message(e.message); document.dispatchEvent(new CustomEvent('mine-state')); }
       finally { busy=false; draw(); }
     }
     async function dig(cell) {
@@ -132,6 +133,16 @@
     new MutationObserver(()=>draw()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     draw();
     if(window.YooSponsor?.allowed) refresh();
-    return { setVisible(value) { visible=value; clearTimeout(resetTimer); if(value) { mountArt(); refresh(); } else art?.cleanup(); }, refresh };
+    return {
+      echoState:()=>snapshot?.echo,
+      async echoCall(payload) {
+        const {echo}=await call(payload);
+        if(snapshot?.echo && echo && Number.isInteger(echo.earned)){
+          snapshot.echo.earned=Math.max(snapshot.echo.earned,echo.earned);
+          if(echo.status==='claimed') snapshot.echo.status='claimed';
+        }
+        return echo;
+      },
+      setVisible(value) { visible=value; clearTimeout(resetTimer); if(value) { mountArt(); refresh(); } else art?.cleanup(); }, refresh };
   };
 })();

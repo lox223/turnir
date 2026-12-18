@@ -575,7 +575,7 @@
 <link rel="stylesheet" href="ui-refresh.css?v=brand-3d-1216">
 <link rel="stylesheet" href="sponsor-gate.css?v=3.043">
 <link rel="stylesheet" href="ui-background.css?v=4.043">
-<link rel="stylesheet" href="mine.css?v=echo-1">
+<link rel="stylesheet" href="mine.css?v=echo-2">
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <link rel="stylesheet" href="prizes.css?v=1">
 <link rel="stylesheet" href="ticket-hub.css?v=partner-2">
@@ -848,7 +848,7 @@
   </section>
 
   <section id="tab-mine" class="hidden" aria-labelledby="mine-heading">
-    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub" id="mine-hint"><span lang="ru">Три раскопки в день. Нажми на камень, чтобы ударить киркой.</span><span lang="en">Three digs per day. Tap a rock to swing the pickaxe.</span><span class="echo-tip" lang="ru">Запомни, как загораются кристаллы, и повтори в том же порядке.</span><span class="echo-tip" lang="en">Watch the crystals light up, then tap them in the same order.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
+    <header class="section-heading"><h1 id="mine-heading">Билетная шахта</h1><p class="sub" id="mine-hint"><span lang="ru">Нажми на камень или удерживай и отпусти на бирюзовом кольце.</span><span lang="en">Tap a rock or hold and release when the ring turns teal.</span><span class="echo-tip" lang="ru">Запомни, как загораются кристаллы, и повтори в том же порядке.</span><span class="echo-tip" lang="en">Watch the crystals light up, then tap them in the same order.</span></p><div class="mine-tool" aria-hidden="true"></div></header>
     <div class="mine-modes" role="group" aria-labelledby="mine-heading">
       <button type="button" aria-pressed="true" id="mine-daily" aria-controls="mine-shift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 15 9M9 5Q17 2 20 15L14 10 9 5ZM3 21l1-4 3 3Z"/></svg><span lang="ru">Раскопки</span><span lang="en">Daily digs</span></button>
       <button type="button" aria-pressed="false" id="mine-echo" aria-controls="echo-room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 7 4h10l5 5-10 12ZM2 9h20M12 4 8 9l4 12 4-12Z"/></svg><span lang="ru">Эхо шахты</span><span lang="en">Mine echo</span></button>
@@ -856,9 +856,10 @@
     <div id="mine-shift">
     <div class="mine-console"><span class="mine-charge" aria-hidden="true"><i></i><i></i><i></i></span><span id="mine-attempts">Проверяем попытки…</span><strong id="mine-total">+0 🎟</strong></div>
     <div class="mine-scene"><div class="mine-board" id="mine-board" role="group" aria-label="Ячейки шахты"></div></div>
+    <button id="mine-mastery" type="button" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 15 9M9 5Q17 2 20 15L14 10 9 5ZM3 21l1-4 3 3Z"/></svg><span></span><b></b></button>
     <p id="mine-status" class="mine-status" role="status" aria-live="polite">Открой шахту через бота в Telegram.</p>
     <button type="button" id="mine-refresh" class="mine-refresh">Обновить шахту</button>
-    <details class="mine-rules"><summary>Шансы и правила</summary><p>Пусто — 50% · +2 билета — 35% · +5 — 13% · +10 — 2%.</p><p>Одна ячейка — одна попытка. Три попытки в день, без накопления. Обновление в 00:00 UTC (03:00 МСК). Нужны участие в открытом розыгрыше и подтверждённая подписка спонсора. Без розыгрыша попытки не тратятся.</p></details>
+    <details class="mine-rules"><summary>Шансы и правила</summary><p lang="ru">Точный удар усиливает эффект раскола. Шансы одинаковы при любом ударе.</p><p lang="en">A perfect hit adds a stronger shatter effect. Every hit has the same odds.</p><p>Пусто — 50% · +2 билета — 35% · +5 — 13% · +10 — 2%.</p><p>Одна ячейка — одна попытка. Три попытки в день, без накопления. Обновление в 00:00 UTC (03:00 МСК). Нужны участие в открытом розыгрыше и подтверждённая подписка спонсора. Без розыгрыша попытки не тратятся.</p></details>
     </div>
     <div id="echo-room" hidden>
       <div class="echo-head">
@@ -866,10 +867,13 @@
         <div id="echo-status" role="status" aria-live="polite"></div>
         <div><small lang="ru">Рекорд</small><small lang="en">Best</small><b id="echo-best">0</b></div>
       </div>
+      <div class="echo-tiers"><span id="echo-early"></span><span id="echo-late"></span><b><svg aria-hidden="true"><use href="ticket-art.svg?v=1#ticket"/></svg><span id="echo-earned"></span></b></div>
       <div id="echo-track" aria-hidden="true"></div>
       <div id="echo-pads"></div>
       <button type="button" id="echo-play"></button>
-      <p class="echo-note"><span lang="ru">Тренировка памяти. Билеты и попытки не тратятся, наград нет.</span><span lang="en">Memory practice. No tickets or digs spent, no rewards.</span></p>
+      <p class="echo-note" id="echo-info" role="status"></p>
+      <div class="echo-skins"><span lang="ru">Цвета кристаллов за серию из 5 и 8 раундов</span><span lang="en">Crystal colors for streaks of 5 and 8 rounds</span>
+      <div id="echo-themes"><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
     </div>
   </section>
 
@@ -1279,9 +1283,9 @@
 </dialog>
 
 <script src="sponsor-gate.js?v=sponsor-task-0248"></script>
-<script src="mine-art.js?v=echo-1"></script>
-<script src="mine.js?v=pick-1"></script>
-<script src="mine-echo.js?v=1"></script>
+<script src="mine-art.js?v=echo-2"></script>
+<script src="mine.js?v=echo-2"></script>
+<script src="mine-echo.js?v=2"></script>
 <script src="prizes.js?v=1"></script>
 <script src="skin-upgrade.js?v=12"></script>
 <script src="ui-refresh.js?v=0233"></script>
@@ -2779,7 +2783,7 @@
     function ledger(values) {
       const sources = [["ticket","Участие","join"], ["friend","Друзья","friends"],
         ["case","Кейсы","case"], ["quiz","Викторина","quiz"], ["chest","Сундук","chest"],
-        ["game","Цыпа-бум","game"], ["calendar","Недельные награды","weekly"], ["ticket",partnerText("Задание партнёра","Partner task"),"sponsor_task"], ["boost","Апгрейд билетов","ticket_upgrade"]];
+        ["game","Цыпа-бум","game"], ["ticket",partnerText("Раскопки","Daily digs"),"mine_dig"], ["ticket",partnerText("Эхо шахты","Mine echo"),"mine_echo"], ["calendar","Недельные награды","weekly"], ["ticket",partnerText("Задание партнёра","Partner task"),"sponsor_task"], ["boost","Апгрейд билетов","ticket_upgrade"]];
       const rows = [];
       for (const [image, title, source] of sources) {
         const value = values[source];
@@ -4241,7 +4245,7 @@
   document.addEventListener("ticket-upgrade-complete", () => PROGRESS.refresh());
 
   const MINE = window.createMine?.({api: API, telegram: tg, sounds: SFX});
-  const ECHO = window.createMineEcho?.(SFX,tg);
+  const ECHO = window.createMineEcho?.(SFX,tg,MINE);
   document.addEventListener("mine-complete", () => PROGRESS.refresh());
 
   function showTab(name) {

@@ -1,5 +1,5 @@
-/* A local memory game. No daily dig requests or rewards. */
-window.createMineEcho = (sounds, telegram) => {
+/* Ticket rounds are confirmed by the mine service. Themes and records are local. */
+window.createMineEcho = (sounds, telegram, service) => {
   'use strict';
   const $ = id => document.getElementById(id);
   const mine = $('tab-mine'), room = $('echo-room'), start = $('echo-play');
@@ -35,18 +35,94 @@ window.createMineEcho = (sounds, telegram) => {
     board.append(pad);
     pads.push(pad);
   });
+  let run=0, token=null, earned=0, mode='loading', flash='', answer=[], retryRequest=null;
+  const palettes = [colors,
+    ['#93ffe5','#66fcff','#64bdff','#8d99ff','#db8aff','#f8b5ff','#bde9ff','#80b3ff','#6de9c1'],
+    ['#ffd969','#ffa938','#ff7a47','#ff9ea0','#ffe599','#ff8a28','#ff5e65','#ffc352','#fff1ac']];
+  let skin=0;
+  try { const saved=Number(localStorage.getItem(key+'.skin')); if([0,1,2].includes(saved)) skin=saved; } catch {}
+  const themeButtons=[...$('echo-themes').querySelectorAll('button')];
+  function updateTheme(){
+    const names=[text('Классика','Classic'),text('Север','Aurora'),text('Магма','Magma')];
+    if(best<[0,5,8][skin]) skin=0;
+    themeButtons.forEach((b,i)=>{
+      const level=[0,5,8][i];
+      b.disabled=best<level;
+      b.setAttribute('aria-pressed',String(i===skin));
+      b.textContent=names[i]+(b.disabled?' · '+level:'');
+    });
+    pads.forEach((b,i)=>b.style.setProperty('--ore',palettes[skin][i]));
+  }
+  themeButtons.forEach((b,i)=>b.onclick=()=>{
+    skin=i;
+    try{localStorage.setItem(key+'.skin',String(i));}catch{}
+    updateTheme();
+  });
+  function rewards(){
+    $('echo-early').classList.toggle('paid',earned>=1);
+    $('echo-late').classList.toggle('paid',earned>=3);
+    $('echo-early').textContent=(earned>=1?'✓ ':'')+text('2 раунда  ·  +1','2 rounds  ·  +1');
+    $('echo-late').textContent=(earned>=3?'✓ ':'')+text('4 раунда  ·  +2','4 rounds  ·  +2');
+    $('echo-earned').textContent=earned+' / 3';
+    $('echo-info').textContent=flash || (mode==='claimed' ? text('Все билеты получены. Сброс в 03:00 МСК.','All tickets earned. Resets at 00:00 UTC.') :
+      mode==='available' ? text('Раунды подряд. До 3 билетов в день, без расхода раскопок.','Consecutive rounds. Up to 3 tickets daily. No digs spent.') :
+      mode==='loading' ? text('Проверяем награды…','Checking rewards…') :
+      text('Тренировка. Для билетов нужен открытый розыгрыш и участие.','Practice only. Join an open giveaway to earn tickets.'));
+    updateTheme();
+  }
+  function sync(){
+    const state=service?.echoState();
+    earned=state?.earned||0;
+    mode=state?.status||'practice';
+    if(active) draw();
+  }
+  document.addEventListener('mine-state',sync);
+  async function submit(payload) {
+    const id=run;
+    phase='saving'; retryRequest=null; draw();
+    let data;
+    try {
+      data=await service.echoCall(payload);
+      if(!data) throw Error();
+    } catch(e) {
+      if(run!==id) return;
+      phase=e.definitive?'end':'retry';
+      if(!e.definitive) retryRequest=payload;
+      flash=e.definitive?text('Сессия истекла. Начни заново.','Session expired. Start again.'):
+        text('Нет подтверждения. Повтори запрос.','No confirmation. Retry the request.');
+      draw(); return;
+    }
+    if(data.granted || data.earned>earned) document.dispatchEvent(new CustomEvent('mine-complete'));
+    if(run!==id || !active) return;
+    if(data.status==='ended') {phase='end';draw();return;}
+    if(data.status==='practice') mode='practice';
+    if(data.status==='claimed') mode='claimed';
+    const delta=Math.max(0,(data.earned||0)-earned);
+    earned=data.earned??earned;
+    if(delta && payload.action==='echo_round'){
+      flash='+'+delta+text(delta===1?' билет начислен':' билета начислено',delta===1?' ticket added':' tickets added');
+      try {sounds?.mineReward?.(delta); telegram?.HapticFeedback?.notificationOccurred?.('success');} catch{}
+    }
+    token=data.status==='playing'?data.token:null;
+    if(token) pattern=data.notes;
+    phase=score?'win':'ready'; draw();
+    if(!score) next();
+    else timer=setTimeout(next,delta?1550:760);
+  }
   function clearLights() {
     clearTimeout(flashTimer);
     pads.forEach(b=>b.classList.remove('lit','wrong'));
   }
   function stop() {
-    clearTimeout(timer);
+    run++; token=null; flash=''; retryRequest=null; clearTimeout(timer);
     clearLights();
     phase = 'ready'; cursor = score = 0; pattern = [];
   }
   function draw() {
     const playing = phase==='show' || phase==='turn' || phase==='win';
     const hints = {
+      saving:text('Проверяем…','Checking…'),
+      retry:text('Нет связи','Offline'),
       ready:text('Повтори мелодию','Repeat the melody'),
       show:text('Запоминай','Watch closely'),
       turn:text('Твой ход','Your turn'),
@@ -58,7 +134,10 @@ window.createMineEcho = (sounds, telegram) => {
     $('echo-best').textContent = best;
     start.textContent = playing ? text('Начать заново','Restart') :
       phase==='end' ? text('Ещё раз','Play again') : text('Начать игру','Play');
+    if(phase==='retry') start.textContent=text('Повторить запрос','Retry');
+    start.disabled=phase==='saving' || mode==='loading';
     room.dataset.phase = phase;
+    rewards();
     track.replaceChildren(...Array.from({length:pattern.length||3},(_,i)=>{
       const dot = document.createElement('i');
       if(i<cursor) dot.className='filled';
@@ -77,10 +156,13 @@ window.createMineEcho = (sounds, telegram) => {
   }
   function next() {
     if(!active) return;
-    // These random notes exist only in practice and never select daily dig results.
+    flash=''; answer=[];
+    if(!token) {
+    // Random notes after the ticket rounds are only for practice.
     let index = Math.floor(Math.random()*9);
     if(pattern.at(-1)===index) index=(index+1+Math.floor(Math.random()*8))%9;
     pattern.push(index);
+    }
     phase='show'; cursor=0; draw();
     let step=0;
     const play=()=>{
@@ -94,7 +176,7 @@ window.createMineEcho = (sounds, telegram) => {
   function guess(i) {
     if(!active || phase!=='turn') return;
     const ok = pattern[cursor]===i;
-    light(i,!ok);
+    answer.push(i); light(i,!ok);
     if(!ok) {
       phase='end';
       pads[pattern[cursor]].classList.add('lit');
@@ -107,7 +189,8 @@ window.createMineEcho = (sounds, telegram) => {
         best=score;
         try { localStorage.setItem(key,String(best)); } catch {}
       }
-      timer=setTimeout(next,860);
+      if(token) submit({action:'echo_round',token,answer:[...answer]});
+      else timer=setTimeout(next,860);
     }
     draw();
     try { telegram?.HapticFeedback?.impactOccurred?.(ok?'light':'medium'); } catch {}
@@ -115,12 +198,14 @@ window.createMineEcho = (sounds, telegram) => {
   start.onclick=()=>{
     if(!active || window.YooSponsor?.allowed===false) return;
     try { sounds?.unlock?.(); } catch {}
+    if(retryRequest) {flash=''; submit(retryRequest);return;}
     stop();
     const first=Math.floor(Math.random()*9);
     pattern=[first,(first+1+Math.floor(Math.random()*8))%9];
     const rect=room.getBoundingClientRect();
     if(rect.top<0 || rect.bottom>innerHeight) room.scrollIntoView({block:'center',behavior:'instant'});
-    next();
+    if(mode==='available') submit({action:'echo_start'});
+    else next();
   };
   function select(echo) {
     if(active===echo || (echo && $('mine-board').getAttribute('aria-busy')==='true')) return;
@@ -131,7 +216,7 @@ window.createMineEcho = (sounds, telegram) => {
     room.hidden=!echo;
     $('mine-daily').setAttribute('aria-pressed',String(!echo));
     $('mine-echo').setAttribute('aria-pressed',String(echo));
-    if(active) draw();
+    if(active) sync();
   }
   $('mine-daily').onclick=()=>select(false);
   $('mine-echo').onclick=()=>select(true);

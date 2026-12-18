@@ -266,8 +266,90 @@
     function feedback(kind) {
       try { telegram?.HapticFeedback?.impactOccurred?.(kind); } catch (_) { /* Optional in Telegram. */ }
     }
+    const masterKey='yooskins.mine.precision.v1.'+(telegram?.initDataUnsafe?.user?.id||'guest');
+    const master=root.querySelector('#mine-mastery');
+    let hits=0, gold=false, preciseButton=null;
+    try {
+      const record=JSON.parse(localStorage.getItem(masterKey));
+      hits=Math.min(3,Math.max(0,parseInt(record?.hits,10)||0));
+      gold=hits===3 && record?.gold!==false;
+    } catch {}
+    function renderPick(){
+      root.classList.toggle('mine-gold',gold);
+      const en=document.documentElement.lang==='en';
+      master.disabled=hits<3;
+      master.setAttribute('aria-pressed',String(gold));
+      master.querySelector('span').textContent=hits<3 ?
+        (en?'Golden pick · perfect hits':'Золотая кирка · точные удары') :
+        gold?(en?'Golden pick equipped':'Золотая кирка надета'):(en?'Equip golden pick':'Надеть золотую кирку');
+      master.querySelector('b').textContent=hits<3?hits+' / 3':(en?'Switch':'Сменить');
+    }
+    function savePick(){
+      try {localStorage.setItem(masterKey,JSON.stringify({hits,gold}));} catch {}
+      renderPick();
+    }
+    master.onclick=()=>{if(hits===3){gold=!gold;savePick();}};
+    new MutationObserver(renderPick).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    renderPick();
+    // A hold only affects visuals and local cosmetics. The native click owns the dig.
+    let aim=null, charged=null, chargeUntil=0, aimFrame=0;
+    function clearAim(){
+      cancelAnimationFrame(aimFrame);
+      aim?.ring.remove();
+      aim=null;
+    }
+    function aimAt(b,e){
+      if(!e.isPrimary || e.button!==0 || b.disabled) return;
+      clearAim(); charged=null;
+      const ring=document.createElement('span');
+      ring.className='mine-aim'; ring.setAttribute('aria-hidden','true');
+      b.insertBefore(ring,b.lastElementChild);
+      aim={b,ring,id:e.pointerId,start:performance.now()};
+      let glowing=false;
+      const paint=t=>{
+        if(!aim || b.disabled) { clearAim(); return; }
+        const u=Math.max(0,t-aim.start)/850;
+        const radius=Math.abs(1-u%2);
+        ring.style.setProperty('--diameter', reduced.matches?'50%':(44+radius*53)+'%');
+        const hot=radius<=.22;
+        ring.classList.toggle('hot',hot);
+        if(hot && !glowing) feedback('light');
+        glowing=hot;
+        aimFrame=requestAnimationFrame(paint);
+      };
+      aimFrame=requestAnimationFrame(paint);
+    }
+    buttons.forEach(b=>{
+      b.addEventListener('pointerdown',e=>aimAt(b,e));
+      b.addEventListener('contextmenu',e=>e.preventDefault());
+      b.addEventListener('pointerleave',()=>{if(aim?.b===b) clearAim();});
+    });
+    window.addEventListener('pointercancel',clearAim);
+    window.addEventListener('pointerup',e=>{
+      if(!aim || aim.id!==e.pointerId) return;
+      if(aim.ring.classList.contains('hot')) {
+        charged=aim.b; chargeUntil=performance.now()+400;
+      }
+      clearAim();
+    },true);
+    function precisionHit(x,y){
+      const ring=sprite('shock',x,y);
+      animate(ring,[{opacity:1,transform:'scale(.25)'},{opacity:.93,offset:.3},{opacity:0,transform:'scale(2.4)'}],460);
+      const label=sprite('perfect',Math.max(92,Math.min(layer.clientWidth-92,x)),y-45);
+      label.textContent=document.documentElement.lang==='en'?'Perfect hit!':'Точный удар!';
+      animate(label,[{opacity:0,transform:'translateY(12px) scale(.8)'},{opacity:1,transform:'scale(1.09)',offset:.18},
+        {opacity:1,transform:'translateY(-8px)',offset:.68},{opacity:0,transform:'translateY(-24px)'}],910);
+      for(const b of buttons){
+        if(b.classList.contains('dug') || b.classList.contains('digging')) continue;
+        const p=center(b), dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy);
+        if(d>164) continue;
+        animate(b.firstElementChild,[{transform:'none'},{transform:'translate('+dx*.045+'px,'+dy*.045+'px) rotate(2deg)',offset:.28},{transform:'none'}],275,d*.56);
+      }
+      sounds?.echoNote?.(5);
+    }
     let finishSwing=null;
     function cleanup() {
+      clearAim(); charged=null; preciseButton=null;
       finishSwing?.();
       for(const fx of animations) fx.cancel();
       animations.clear(); layer.replaceChildren();
@@ -275,8 +357,14 @@
       for(const b of buttons) b.classList.remove('cracked');
     }
     function strike(button) {
+      const precise = charged===button && performance.now()<chargeUntil;
       cleanup();
-      if(reduced.matches || !layer.animate) { sounds?.mineHit?.(); return Promise.resolve(); }
+      preciseButton=precise ? button : null;
+      if(reduced.matches || !layer.animate) {
+        sounds?.mineHit?.(precise?1:0);
+        if(precise) feedback('heavy');
+        return Promise.resolve();
+      }
       const {x,y}=center(button);
       const side=x>layer.clientWidth*.64?-1:1;
       const scale=Math.min(1,layer.clientWidth/414);
@@ -288,10 +376,11 @@
       tool.classList.add('working');
       const hit=index=>{
         sounds?.mineHit?.(index);
-        feedback(index?'medium':'light');
+        feedback(index ? precise?'heavy':'medium' : 'light');
         button.classList.add('cracked');
         animate(button,[{transform:'translateY(4px) scale(.93)'},{transform:'translate(-2px,-2px) scale(1.02)'},{transform:'translate(2px,1px)'},{transform:'none'}],205);
         burst(x,y,index);
+        if(precise && index) precisionHit(x,y);
       };
       // The tip rotates about the wrapped handle, not the center of the sprite.
       // Moving the wrist during the upswing keeps the head inside edge cells.
@@ -346,6 +435,12 @@
       });
     }
     function reveal(button,reward,split) {
+      if(split && preciseButton===button && hits<3) {
+        hits++;
+        gold=hits===3;
+        savePick();
+      }
+      preciseButton=null;
       button.classList.remove('cracked');
       if(reduced.matches || !layer.animate) return;
       const {x,y}=center(button);
