@@ -83,7 +83,7 @@ window.createMineEcho = (sounds, telegram, service) => {
   }
   function next(){
     if(!active||!token)return;flash='';answer=[];phase='show';cursor=0;draw();let step=0;
-    const play=()=>{if(!active||phase!=='show'||document.hidden)return;if(step===pattern.length){phase='turn';draw();return;}light(shownPattern()[step]);step++;timer=setTimeout(play,Math.max(500,690-score*16));};
+    const play=()=>{if(!active||phase!=='show'||document.hidden)return;if(step===pattern.length){phase='turn';draw();return;}light(pattern[step]);step++;timer=setTimeout(play,Math.max(500,690-score*16));};
     timer=setTimeout(play,400);
   }
   function guess(i){
@@ -94,8 +94,9 @@ window.createMineEcho = (sounds, telegram, service) => {
     light(i,!ok);
     cursor++;
     if(!ok){
-      const canonical=canonicalAnswer(answer);
-      canonical[cursor-1]=(canonical[cursor-1]+1)%9;
+      // Complete the unplayed suffix so an early mistake is a valid, wrong
+      // server answer. Reverse/mirror conversion must preserve that mistake.
+      const canonical=canonicalAnswer(answer.concat(expected.slice(cursor)));
       phase='saving';
       submit({action:'echo_round',token,answer:canonical});
     }else if(cursor===expected.length){
