@@ -72,20 +72,36 @@ window.createMineEcho = (sounds, telegram, service) => {
     phase=score?'win':'ready';draw();timer=setTimeout(next,score?950:250);
   }
   function light(i,wrong=false){clearLights();pads[i].classList.add(wrong?'wrong':'lit');flashTimer=setTimeout(clearLights,phase==='show'?360:210);if(!document.hidden){try{sounds?.echoNote?.(wrong?-1:i);}catch(_){}}}
+  function mirror(index){return 3*Math.floor(index/3)+2-index%3;}
+  function shownPattern(){
+    const sequence=score%3===1?[...pattern].reverse():[...pattern];
+    return score%3===2?sequence.map(mirror):sequence;
+  }
+  function canonicalAnswer(input){
+    const shown=score%3===2?input.map(mirror):[...input];
+    return score%3===1?shown.reverse():shown;
+  }
   function next(){
     if(!active||!token)return;flash='';answer=[];phase='show';cursor=0;draw();let step=0;
-    const play=()=>{if(!active||phase!=='show'||document.hidden)return;if(step===pattern.length){phase='turn';draw();return;}const note=pattern[score%3===1?pattern.length-1-step:step];
-      const shown=score%3===2?3*Math.floor(note/3)+2-note%3:note;
-      light(shown);step++;timer=setTimeout(play,Math.max(500,690-score*16));};
+    const play=()=>{if(!active||phase!=='show'||document.hidden)return;if(step===pattern.length){phase='turn';draw();return;}light(shownPattern()[step]);step++;timer=setTimeout(play,Math.max(500,690-score*16));};
     timer=setTimeout(play,400);
   }
   function guess(i){
-    if(!active||phase!=='turn')return;
-    const ok=pattern[cursor]===i;answer.push(i);light(i,!ok);
+    if(!active||phase!=='turn'||pads[i]?.disabled)return;
+    const expected=shownPattern();
+    const ok=expected[cursor]===i;
+    answer.push(i);
+    light(i,!ok);
+    cursor++;
     if(!ok){
-      // Even failed rounds are sent; the server invalidates the challenge token.
-      phase='saving';submit({action:'echo_round',token,answer:[...answer,...pattern.slice(answer.length)]});
-    }else if(++cursor===pattern.length){phase='saving';submit({action:'echo_round',token,answer:[...answer]});}
+      const canonical=canonicalAnswer(answer);
+      canonical[cursor-1]=(canonical[cursor-1]+1)%9;
+      phase='saving';
+      submit({action:'echo_round',token,answer:canonical});
+    }else if(cursor===expected.length){
+      phase='saving';
+      submit({action:'echo_round',token,answer:canonicalAnswer(answer)});
+    }
     draw();try{telegram?.HapticFeedback?.impactOccurred?.(ok?'light':'medium');}catch(_){}
   }
   start.onclick=()=>{
