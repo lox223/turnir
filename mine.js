@@ -84,7 +84,7 @@
         body:JSON.stringify({initData:telegram.initData,...payload}), signal:AbortSignal.timeout(12000),
       });
       const data=await response.json();
-      if(!response.ok || data.error) { const e=new Error(data.error || tr('Не удалось загрузить шахту.')); e.definitive=response.status===409; throw e; }
+      if(!response.ok || data.error) { const e=new Error(data.error || tr('Не удалось загрузить шахту.')); e.status=response.status; e.code=data.code; e.definitive=response.status===409; throw e; }
       return data;
     }
     async function refresh() {
@@ -164,7 +164,7 @@
         const {echo}=await call(payload);
         if(snapshot?.echo && echo && Number.isInteger(echo.earned) && (!echo.day || echo.day===snapshot.echo.day)){
           snapshot.echo.earned=echo.earned;
-          snapshot.echo.status=echo.earned>=3?'claimed':'available';
+          snapshot.echo.status=echo.earned>=3?'claimed':echo.practice?'practice':'available';
           for(const key of ['best','ore_balance','ore_today','ore_limit']) if(Number.isFinite(echo[key])) snapshot.echo[key]=echo[key];
         }
         return echo;

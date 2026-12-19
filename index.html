@@ -580,6 +580,68 @@
 <link rel="stylesheet" href="skin-upgrade.css?v=13">
 <link rel="stylesheet" href="prizes.css?v=1">
 <link rel="stylesheet" href="ticket-hub.css?v=partner-2">
+<style>
+/* Echo: keep the cue, beat counter and crystal grid stationary between phases. */
+#tab-mine.echo-mode .section-heading {margin:0 0 10px;padding:0}
+#tab-mine.echo-mode :is(#mine-hint,.mine-tool) {display:none}
+#echo-room {--accent:#78e1dd;--glow:112,224,219; padding:14px; background:radial-gradient(ellipse at 12% 0%,rgba(var(--glow),.075),transparent 56%),linear-gradient(160deg,#172e3e,#0e1c2a 68%);border-color:#344d61;font-variant-numeric:tabular-nums}
+#echo-room[data-echo-rule="1"] {--accent:#ffcb78;--glow:255,195,98}
+#echo-room[data-echo-rule="2"] {--accent:#c2a0ff;--glow:177,142,255}
+#echo-room .echo-head {display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:32px;color:#99b2c7;font-size:12px}
+#echo-room .echo-head>div {flex:1}
+#echo-room .echo-head>div:last-child {text-align:right}
+#echo-room .echo-head small {font-size:11px;font-weight:600;line-height:1.15}
+#echo-room .echo-head b {font-size:19px;line-height:1.18}
+#echo-room .echo-earned-wrap {display:flex;justify-content:center;align-items:center;gap:6px;flex:none;padding:6px 12px;border-radius:20px;background:#ffca4910;border:1px solid #ffca4933}
+#echo-room .echo-earned-wrap b {font-size:14px;color:#ffda87}
+.echo-earned-wrap svg {width:21px;height:17px}
+.echo-cue {display:flex;align-items:center;gap:11px;margin:12px 0;padding:9px 10px;min-height:60px;border-radius:12px;background:linear-gradient(100deg,rgba(var(--glow),.13),rgba(var(--glow),.04));color:var(--accent);border:1px solid rgba(var(--glow),.22)}
+.echo-cue svg {flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.echo-cue strong {display:block;font-size:16px;line-height:1.25}
+.echo-cue small {display:block;color:#cedfea;font-size:12px;line-height:1.35;margin-top:2px}
+.echo-prompt {display:flex;align-items:center;justify-content:space-between;gap:4px}
+#echo-room .echo-prompt #echo-status {font-size:14px;color:#d9e8f4;line-height:20px}
+#echo-room[data-phase=turn] .echo-prompt #echo-status {color:#ffd36c}
+#echo-room[data-phase=win] .echo-prompt #echo-status {color:#8af5cb}
+#echo-count {font-size:13px;font-weight:700;color:#c1d5e7}
+#echo-room #echo-track {margin:6px 0 11px;height:5px}
+#echo-room #echo-track i {background:#334458}
+#echo-room #echo-track .heard {background:var(--accent)}
+#echo-room #echo-track .filled {background:#78f3cd}
+#echo-room #echo-track .missed {background:#ff8089}
+#echo-room #echo-pads {gap:7px;isolation:isolate;background:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#echo-room #echo-pads button {height:clamp(54px,min(21vw,10.6dvh),96px);border:1px solid #415366;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,color-mix(in srgb,var(--ore) 19%,#0a1422),transparent 78%),linear-gradient(#1b2b40,#0e1a29);box-shadow:inset 0 1px #ffffff13,inset 0 -3px #030e1f70,0 3px 4px #07111d80}
+#echo-room #echo-pads svg {height:86%;width:79%;overflow:visible}
+#echo-room #echo-pads button span {color:#c6d9e8;font-size:11px;top:6px;left:8px;line-height:1}
+#echo-room #echo-pads button:focus-visible,#echo-room button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+#echo-room[data-phase=show] #echo-pads button:not(.lit) svg {opacity:.55}
+#echo-room #echo-pads button.lit {background:radial-gradient(ellipse at 50% 55%,white,var(--ore) 44%,#182c42 110%);border-color:#fff;box-shadow:inset 0 0 0 1.5px #fff,0 0 14px color-mix(in srgb,var(--ore) 58%,transparent)}
+#echo-room #echo-pads button.lit span {color:#fff;text-shadow:0 1px 3px #0f2030}
+#echo-room #echo-pads button.wrong {background:#6b2239;border-color:#ff8293}
+#echo-room #echo-pads button.expected {background:#164940;border-color:#8effd7;box-shadow:inset 0 0 0 1px #8effd7}
+#echo-room #echo-pads button:is(.wrong,.expected)::after {position:absolute;inset:auto 4px 4px auto;display:grid;place-items:center;background:#081823;width:22px;height:22px;color:#90ffd8;border-radius:50%;content:'✓';font-weight:900}
+#echo-room #echo-pads button.wrong::after {content:'×';color:#ff95a0}
+#echo-room #echo-play {transition-property:transform;margin:12px auto 0;min-height:46px;touch-action:manipulation}
+#echo-room:is([data-phase=show],[data-phase=turn],[data-phase=win],[data-phase=saving]) #echo-play {color:#d8e6f4;border:1px solid #39556d;background:#21374a;box-shadow:none;font-size:14px}
+#echo-room #echo-play:disabled {opacity:.7}
+#echo-room #echo-info {margin:9px 0 0;min-height:18px;line-height:1.35;font-size:12px}
+#echo-room .echo-tiers {gap:8px}
+#echo-room .echo-tiers>span {font-size:12px}
+#echo-room .echo-theme-label {display:flex;justify-content:space-between;color:#c2d5e4}
+#echo-room #echo-themes button {min-height:44px}
+@media(max-height:700px),(max-width:360px) {
+  #echo-room {padding:10px}
+  .echo-cue {padding:7px 8px;gap:8px;margin:8px 0}
+  .echo-cue svg {width:24px}
+  #echo-room #echo-pads {gap:5px}
+  #echo-room #echo-pads button span {left:5px;top:5px;font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #echo-room #echo-pads button.lit::before {position:absolute;content:'';inset:2px;border-radius:12px;border:2px solid #fff;animation:echo-ripple .34s ease-out both}
+  @keyframes echo-ripple {from{opacity:1;transform:scale(.38)}to{opacity:0;transform:scale(1.05)}}
+  #echo-room #echo-track i {transition:background-color .1s}
+}
+</style>
 <script defer src="i18n-en.js?v=5.8"></script>
 </head>
 <body class="bp-preview">
@@ -865,19 +927,28 @@
     <button type="button" id="mine-refresh" class="mine-refresh">Обновить шахту</button>
     <details class="mine-rules"><summary>Шансы и правила</summary><p lang="ru">Точный удар усиливает эффект раскола. Шансы одинаковы при любом ударе.</p><p lang="en">A perfect hit adds a stronger shatter effect. Every hit has the same odds.</p><p>Пусто — 50% · +2 билета — 35% · +5 — 13% · +10 — 2%.</p><p>Одна ячейка — одна попытка. Три попытки в день, без накопления. Обновление в 00:00 UTC (03:00 МСК). Нужны участие в открытом розыгрыше и подтверждённая подписка спонсора. Без розыгрыша попытки не тратятся.</p></details>
     </div>
-    <div id="echo-room" hidden>
+    <div id="echo-room" data-original-language hidden>
       <div class="echo-head">
-        <div><small lang="ru">Серия</small><small lang="en">Streak</small><b id="echo-score">0</b></div>
-        <div id="echo-status" role="status" aria-live="polite"></div>
-        <div><small lang="ru">Рекорд</small><small lang="en">Best</small><b id="echo-best">0</b></div>
+        <div><small id="echo-round-label"></small><b id="echo-round"></b><span> / 10</span></div>
+        <div class="echo-earned-wrap"><svg aria-hidden="true"><use href="ticket-art.svg?v=1#ticket"/></svg><b id="echo-earned"></b></div>
+        <div><small id="echo-best-label"></small><b id="echo-best">0</b></div>
       </div>
-      <div class="echo-tiers"><span id="echo-early"></span><span id="echo-late"></span><b><svg aria-hidden="true"><use href="ticket-art.svg?v=1#ticket"/></svg><span id="echo-earned"></span></b></div>
-      <div id="echo-track" aria-hidden="true"></div>
-      <div id="echo-pads"></div>
+      <div class="echo-cue">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path id="echo-glyph"/></svg>
+        <div><strong id="echo-rule"></strong><small id="echo-hint"></small></div>
+      </div>
+      <div class="echo-stage">
+        <div class="echo-prompt"><span id="echo-status" role="status" aria-live="polite"></span><span id="echo-count"></span></div>
+        <div id="echo-track" aria-hidden="true"></div>
+        <div id="echo-pads" role="group"></div>
+      </div>
       <button type="button" id="echo-play"></button>
       <p class="echo-note" id="echo-info" role="status"></p>
-      <div class="echo-skins"><span lang="ru">Цвета кристаллов за серию из 5 и 8 раундов</span><span lang="en">Crystal colors for streaks of 5 and 8 rounds</span>
-      <div id="echo-themes"><button type="button"></button><button type="button"></button><button type="button"></button></div></div>
+      <div class="echo-tiers"><span id="echo-early"></span><span id="echo-late"></span></div>
+      <div class="echo-skins">
+        <div class="echo-theme-label"><span id="echo-themes-title"></span><span><span id="echo-streak-label"></span> <b id="echo-score">0</b></span></div>
+        <div id="echo-themes"><button type="button"></button><button type="button"></button><button type="button"></button></div>
+      </div>
     </div>
   </section>
 
@@ -1288,8 +1359,8 @@
 
 <script src="sponsor-gate.js?v=sponsor-task-0248"></script>
 <script src="mine-art.js?v=expedition-1218"></script>
-<script src="mine.js?v=survey-0261"></script>
-<script src="mine-echo.js?v=echo-rules-0262-1219"></script>
+<script src="mine.js?v=echo-1219c"></script>
+<script src="mine-echo.js?v=echo-1219c"></script>
 <script src="mine-expedition.js?v=survey-0261"></script>
 <script src="prizes.js?v=1"></script>
 <script src="skin-upgrade.js?v=12"></script>
@@ -2234,10 +2305,14 @@
       caseTone(478, .032, .046, .044, 280, "triangle");
       if (hard) caseTone(825, .026, .03, .082, 350, "triangle");
     }
-    function echoNote(index) {
+    function echoNote(index, short = false) {
       const hz = [293.66,329.63,369.99,440,493.88,587.33,659.26,739.99,880][index];
-      if (hz) chime(hz,0,.065,.38);
+      if (hz) chime(hz, 0, short ? .049 : .065, short ? .21 : .38);
       else caseTone(215,.058,.23,0,110,"triangle");
+    }
+    function echoSuccess(complete, tickets) {
+      const phrase = complete ? [440, 554.37, 659.26, 880] : tickets ? [493.88, 659.26, 987.77] : [587.33, 880];
+      phrase.forEach((hz, i) => chime(hz, .06 + i * .09, .033, i === phrase.length-1 ? .42 : .2));
     }
     function mineReward(reward) {
       // Small, unevenly spaced fragments land before the receipt's bell motif.
@@ -2256,7 +2331,7 @@
         i === notes.length - 1 ? .45 : .24));
     }
     return { load, unlock, play, toggle, rig, brake, caseOpen, caseTick, caseWin, secretTurn, secretBurn, coinHit, clearCase,
-      mineSwing, mineHit, mineReward, echoNote, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
+      mineSwing, mineHit, mineReward, echoNote, echoSuccess, upgradeStart, upgradeTick, upgradeResult, selectMode, navigation };
   })();
 
   // One clock drives position, mechanical clicks, haptics and reveal. No delayed background wins.
